@@ -223,7 +223,7 @@ function sexify(h, kid){ if (!kid || !KIDS[kid] || !KIDS[kid].sex) return h; con
 function render(){
   /* Сгорание и копилку считаем только по сверенному с таблицей прогрессу ребёнка: на чужом айпаде копия может быть старой (23.11: у Ярика «сгорели» баллы на айпаде Ани, хотя день 22.11 он закрыл на своём) */
   if (S.parentPin) for (const k of kidIds()) { if (!FAM && !TEST && S.cfg.sync && typeof SNAP_OK !== 'undefined' && !SNAP_OK[k]) continue; burnCheck(k); piggyCheck(k); goalCheck(k); }
-  if (cur.kid && S.kids[cur.kid] && cur.view !== 'parent') ptPay(cur.kid);
+  if (cur.kid && S.kids[cur.kid] && cur.view !== 'parent') { ptPay(cur.kid); refundCheck(cur.kid); }
   cur.ds = cur.kid ? lessonDay(cur.kid) : U.today();
   if (typeof hpApply === 'function') hpApply();
   let v = FAM && famGate() ? famGate() : !S.parentPin ? vSetup() : cur.view === 'pin' ? vPin() : cur.view === 'home' ? vHome() : cur.view === 'lesson' ? vLesson() : cur.view === 'prizes' ? vPrizes() : cur.view === 'shop' ? vShop() : cur.view === 'books' ? vBooks() : cur.view === 'book' ? vBook() : cur.view === 'bkadd' ? vBkAdd() : cur.view === 'parent' ? vParent() : cur.view === 'always' ? vAlways() : cur.view === 'poem' ? vPoem() : cur.view === 'hwfix' ? vHwFix() : cur.view === 'lib' ? vLib() : cur.view === 'ptask' ? vPTask() : vLogin();
@@ -460,7 +460,11 @@ function startLesson(subj){
   }
   go('lesson', { subj });
 }
-function unitById(kid, subj, uid){ const c = KIDS[kid].cur[subj]; return (c.units || []).concat(c.alt || [], c.old || []).find(u => u.id === uid); }
+/* Тема урока по id. Если программу ребёнка сменили (Словоход 13 лет: 24.11 курс заменили, старые уроки остались в истории) — ищем тему во всех курсах, иначе главная падала и вход по коду «зависал» (Тим, 24–29.11) */
+let UNIT_ALL = null;
+function unitAny(uid){ if (!UNIT_ALL) { UNIT_ALL = {}; const add = c => { if (c) Object.keys(c).forEach(s => { const x = c[s] || {}; (x.units || []).concat(x.alt || [], x.old || []).forEach(u => { if (u && u.id && !UNIT_ALL[u.id]) UNIT_ALL[u.id] = u; }); }); };
+  Object.keys(KIDS_TPL).forEach(k => add(KIDS_TPL[k].cur)); if (typeof AGE_CUR !== 'undefined') Object.keys(AGE_CUR).forEach(a => add(AGE_CUR[a])); Object.keys(KIDS).forEach(k => add(KIDS[k].cur)); } return UNIT_ALL[uid]; }
+function unitById(kid, subj, uid){ const c = KIDS[kid].cur[subj] || {}; return (c.units || []).concat(c.alt || [], c.old || []).find(u => u.id === uid) || unitAny(uid); }
 /* «Найди ошибку помощника» (совет ChatGPT 25.11): готовое решение в 3 шага, в одном шаге ошибка — ребёнок выступает экспертом */
 function helperBug(kid, seed){ const r = U.rng(seed), y = TPL(kid) === 'yarik'; let st, res;
   if (y) { if (r.int(0, 1)) { const a = r.int(2, 6) * 10 + r.int(2, 8), b = r.int(1, 3) * 10 + r.int(2, 9); const at = a - a % 10, bt = b - b % 10, au = a % 10, bu = b % 10;
@@ -477,7 +481,7 @@ function helperBug(kid, seed){ const r = U.rng(seed), y = TPL(kid) === 'yarik'; 
   const q = `Помощник решал пример <b>${res}</b> и ошибся в одном шаге. Найди, в каком.<br>Шаг 1: ${shown[0][0]} = ${shown[0][1]}<br>Шаг 2: ${shown[1][0]} = ${shown[1][1]}<br>Шаг 3: ${shown[2][0]} = ${shown[2][1]}`;
   const opts = ['Шаг 1', 'Шаг 2', 'Шаг 3'], a = opts[bad];
   const t = C(q, a, opts.filter(o => o !== a).concat(['Ошибок нет']), `Ошибка в шаге ${bad + 1}: ${st[bad][0]} = ${st[bad][1]}, а не ${st[bad][1] + d}. Верный ответ: ${res} = ${st[2][1]}.`); t.ord = 1; t.kc = 1; t.rev = 'Найди ошибку помощника'; return t; }
-function lessonTasks(L, kid, subj){ if (ITEMS(subj)) { if (!L._c || L._c.src !== L.items) { const c = allChoice(L.items, L.seed || 3); c.src = L.items; Object.defineProperty(L, '_c', { value: c, enumerable: false, configurable: true, writable: true }); } return L._c; } if (!L._t) { const u = unitById(kid, subj, L.uid); let T = genTasks(u, L.seed, L.n);
+function lessonTasks(L, kid, subj){ if (ITEMS(subj)) { if (!L._c || L._c.src !== L.items) { const c = allChoice(L.items, L.seed || 3); c.src = L.items; Object.defineProperty(L, '_c', { value: c, enumerable: false, configurable: true, writable: true }); } return L._c; } if (!L._t) { const u = unitById(kid, subj, L.uid); if (!u) return []; let T = genTasks(u, L.seed, L.n);
     /* Математика: в конце урока 3 задания на повторение пройденных тем (вперемешку, со вводом ответа) */
     if (subj === 'math' && L.mix !== 0) { const list = unitsOf(kid, subj, L.tr || ''), j = list.indexOf(u); if (j > 0) { const r = U.rng(L.seed + 5); for (let k = 0; k < 3; k++) { const pu = list[r.int(Math.max(0, j - 12), j - 1)], x = genTasks(HARD[pu.id] ? { g: HARD[pu.id] } : pu, L.seed + 17 * k, 1)[0]; if (x) { x.rev = pu.t; T.push(x); } } } }
     if (subj === 'math' && L.mix !== 0) { const hb = helperBug(kid, (L.seed || 3) + 31); if (hb) T.splice(Math.min(T.length, Math.max(1, T.length - 3)), 0, hb); }
@@ -813,6 +817,10 @@ function baseList(kid){ const K = S.kids[kid]; return K && Array.isArray(K.allow
 function baseIcon(name){ const n = String(name).toLowerCase(); return /игр|комп|приставк|роблокс|майнкрафт/.test(n) ? 'game' : /youtube|ютуб|мульт|фильм|кино|сериал|тв|телевиз|видео/.test(n) ? 'video' : /телефон|планшет|айпад/.test(n) ? 'phone' : /прогул|улиц|двор|парк/.test(n) ? 'tree' : /друз|гост/.test(n) ? 'people' : /музык|песн/.test(n) ? 'music' : /мяч|футбол/.test(n) ? 'ball' : 'clock'; }
 function baseTime(kid){ const L = baseList(kid); return { game: (L[0] || {}).m || 0, yt: (L[1] || {}).m || 0, cut: 0, list: L }; }
 function dayWorked(kid, ds){ const D = S.kids[kid].days[ds]; if (!D || !D.les) return false; const n = (KIDS[kid].order || []).length || 6, done = Object.keys(D.les).filter(s => D.les[s] && D.les[s].phase === 'done' && (KIDS[kid].order || []).includes(s)).length; return done >= Math.ceil(n / 2); }
+/* Разовые возвраты баллов из-за наших ошибок (начисляются на устройстве ребёнка один раз) */
+const REFUNDS = [{ id: 'rf2911', kid: 'kmwtp4xie0', coins: 36, msg: 'Баллы вернули: 33 сгорели по нашей ошибке (не открывалась главная) + 3 за терпение. +36 на счёт!' }];
+function refundCheck(kid){ const K = S.kids[kid]; if (!K) return; K.applied = K.applied || [];
+  REFUNDS.forEach(r => { if (r.kid !== kid || K.applied.includes(r.id)) return; K.applied.push(r.id); K.coins = (K.coins || 0) + r.coins; K.burnMsg = r.msg; ev(kid, 'баллы возвращены', { coins: K.coins, price: r.coins, text: r.msg }); save(); }); }
 function burnCheck(kid){ const K = S.kids[kid], t = U.today(); if (!K.lastDone) { K.lastDone = t; K.burnDate = t; return; } if (K.burnDate === t) return; K.burnDate = t;
   let missed = 0, d = K.lastDone; while (U.addDays(d, 1) < t) { d = U.addDays(d, 1); if (!dayWorked(kid, d)) missed++; } /* день, где сделана хотя бы половина уроков, не пропуск (например, не успел до 21:00) */
   const before = K.burnBase == null ? missed : missed - K.burnBase; K.burnBase = missed;
