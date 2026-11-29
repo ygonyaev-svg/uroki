@@ -70,7 +70,7 @@ function srPts(kid, subj, L, T, pts){ if (!srDunOn(kid) || subj === 'read') retu
   const ok = L.ans.filter(a => a && a.ok && a.tries === 1), self = ok.filter(a => !a.help).length, helped = ok.length - self;
   L.selfN = self; L.helpN2 = helped;
   if (ok.length && helped) pts = Math.round(pts * (self * 2 + helped) / (ok.length * 2));
-  const pen = srCost(L.dn || 0); if (pen) { const fromL = Math.min(pen, pts), K = S.kids[kid], fromP = Math.min(pen - fromL, Math.max(0, K.piggy || 0)), fromC = Math.min(pen - fromL - fromP, Math.max(0, K.coins || 0)); pts -= fromL; if (fromP) K.piggy -= fromP; if (fromC) K.coins -= fromC; L.dnCut = fromL + fromP + fromC; }
+  const pen = srCost(L.dn || 0); if (pen) { const fromL = Math.min(pen, pts), K = S.kids[kid], fromC = Math.min(pen - fromL, Math.max(0, K.coins || 0)), fromP = Math.min(pen - fromL - fromC, Math.max(0, K.piggy || 0)); pts -= fromL; if (fromC) K.coins -= fromC; if (fromP) { K.piggy -= fromP; pigMinUpd(K); } L.dnCut = fromL + fromP + fromC; }
   try { ev(kid, 'читал задания сам', { subj: subjName(kid, subj, cur.ds), text: `прочитано вслух ${L.srN || 0} из ${T.length}, подсказано слов ${L.srH || 0}, «Не понимаю» ${L.dn || 0}, сам без подсказки верно ${self}, с подсказкой ${helped}` }); } catch (e) {}
   return pts; }
 function srResult(kid, L){ if (!srDunOn(kid) || L.selfN == null) return ''; let h = `<p class="hint">Сам, без подсказки, верно: <b>${L.selfN}</b>${L.helpN2 ? ` · с подсказкой: ${L.helpN2} (за них баллы вдвое меньше)` : ' — баллы полные!'}</p>`;

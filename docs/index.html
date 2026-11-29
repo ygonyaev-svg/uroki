@@ -947,6 +947,11 @@ body[data-v="parent"] .bar .link,body[data-v="parent"] .bar{ color:#1E3A8A !impo
 .steps li,.steps li .stp{ height:48px; font-size:16px; }
 .ptext{ background:rgba(255,255,255,.98); }
 .ptext p{ font-size:22px; line-height:1.6; }
+/* Копилка 29.11: ребёнок сам кладёт и забирает — крупные кнопки */
+.piggy .pigt{ flex:1 1 220px; }
+.piggy .pigrow{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.piggy .pigl{ font-weight:700; min-width:150px; }
+.piggy .pigrow .btn{ min-height:48px; min-width:64px; font-size:18px; }
 
 /* Задания от родителей */
 .ptbtn{ display:flex; align-items:center; gap:14px; width:100%; margin:14px 0 4px; padding:14px 16px; border-radius:20px; border:2px dashed rgba(20,33,61,.18); background:rgba(241,245,249,.92); color:#64748B; text-align:left; font:inherit; cursor:default; }
@@ -1182,7 +1187,7 @@ body.th-doll .card h2,body.th-doll .card h3{ color:#D6337F; }
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v207123fb */
+<script>/* va580867c */
 var FAM = 0;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -6416,7 +6421,7 @@ var PZ_DATA = [{"t":"st","w":3,"h":1,"mode":"r","n":2,"goal":2,"s":["v2_0","v3_0
 
 /* ===== Всегда доступно: Загадки, Головоломки, Задачи на смекалку =====
    Подключается через ALWAYS (см. app.js: alwaysTiles / vAlways). Стиль ES5 — для старого Safari.
-   Баллы маленькие, с дневным лимитом на каждый раздел; идут в копилку, как PRO. Засчитывается первый ответ. */
+   Баллы маленькие, с дневным лимитом на каждый раздел; идут на счёт, как PRO. Засчитывается первый ответ. */
 var ALWAYS = window.ALWAYS || (window.ALWAYS = []);
 var FUN_CAP = { zag: 5, pz: 6, zad: 6 };
 function funK(kid){ var K = S.kids[kid]; if (!K.fun) K.fun = { z: {}, p: {}, q: {}, day: '', got: {} }; var F = K.fun; if (F.day !== U.today()) { F.day = U.today(); F.got = {}; } return F; }
@@ -7670,7 +7675,7 @@ function chView(kid){
   return h + '</main>';
 }
 function chMenu(kid){
-  var C = chK(kid), h = '<section class="hello"><h1>♞ Шахматы</h1><p>Здесь можно заниматься всегда, даже в перерыв. ' + (LIB_NOTE + ' ') + (false ? 'За задачи, решённые с первой попытки без подсказки, — по 1 баллу в копилку (до ' + CHESS_DAY_MAX + ' в день, сегодня осталось ' + chDayLeft(kid) + ').' : '') + '</p></section>';
+  var C = chK(kid), h = '<section class="hello"><h1>♞ Шахматы</h1><p>Здесь можно заниматься всегда, даже в перерыв. ' + (LIB_NOTE + ' ') + (false ? 'За задачи, решённые с первой попытки без подсказки, — по 1 баллу (до ' + CHESS_DAY_MAX + ' в день, сегодня осталось ' + chDayLeft(kid) + ').' : '') + '</p></section>';
   var mine = T(kid) === 'yarik', i, L, n, tot, done;
   var cdone = 0; for (i = 0; i < CH_COURSE.length; i++) if (C.course[CH_COURSE[i].id]) cdone++;
   var courseTile = '<button class="tile chtile" data-act="chcourse"><span class="ico">♙</span><span class="tt"><span class="sn">Учимся играть' + (mine ? ' <em>начни здесь</em>' : '') + '</span><span class="ut">Как ходят фигуры, шах, мат, рокировка. Уроков пройдено: ' + cdone + ' из ' + CH_COURSE.length + '</span></span></button>';
@@ -7745,7 +7750,7 @@ function chPzSolved(kid, lv, pre){
   var C = chK(kid), key = lv + ':' + CHS.i, was = !!C.solved[key], pts = 0;
   if (!was) { C.solved[key] = 1; C.n = (C.n || 0) + 1; if (CHS.first) pts = chPts(kid, 1); }
   C.pos[lv] = CHS.i + 1;
-  CHS.ok = true; CHS.msg = pre + (CHS.first ? 'Отлично, с первой попытки!' : 'Решено!') + (pts ? ' +1 балл в копилку.' : was ? '' : '');
+  CHS.ok = true; CHS.msg = pre + (CHS.first ? 'Отлично, с первой попытки!' : 'Решено!') + (pts ? ' +1 балл.' : was ? '' : '');
   if (!was) ev(kid, 'шахматы', { subj:'Шахматы', unit: CH_LEVELS.filter(function(x){ return x.id === lv; })[0].t, text:'задача ' + (CHS.i + 1) + (CHS.first ? ' с первой попытки' : ' не с первой попытки'), coins: S.kids[kid].coins, price: pts || 0 });
   save(); render();
 }
@@ -8067,7 +8072,7 @@ function cgStars(lv, n, used){ if (used) return 1; const o = cgCount(cgParse(lv.
 function cgToday(kid){ return cgK(kid).pts[U.today()] || 0; }
 /* Баллы приходят в копилку, когда уроки дня сделаны; до этого лежат «в ожидании» */
 function cgPayPending(kid){ const C = cgK(kid); if (!C.pend) return; const t = U.today(); const D = S.kids[kid].days[t]; if (!(D && D.bonus) && !dayDone(kid, t)) return;
-  piggyAdd(S.kids[kid], C.pend); ev(kid, 'программирование', { subj: 'Программирование', text: `+${C.pend} баллов из ожидания в копилку` }); C.pend = 0; save(); }
+  piggyAdd(S.kids[kid], C.pend); ev(kid, 'программирование', { subj: 'Программирование', text: `+${C.pend} баллов из ожидания на счёт` }); C.pend = 0; save(); }
 
 /* --- плитка на главной --- */
 function codeTile(kid){ if (CODE_KIDS.indexOf(T(kid)) < 0) return ''; const C = cgK(kid); let won = 0; CG_LV.forEach(l => { if (C.lv[l.id] && C.lv[l.id].s) won++; });
@@ -8084,7 +8089,7 @@ function vCode(){ const kid = cur.kid, C = cgK(kid); cgPayPending(kid);
         return `<button class="cglv ${s ? 'won' : op ? 'open' : 'lock'}${z.l.hard ? ' hard' : ''}" data-act="cglv" data-id="${z.l.id}" ${op ? '' : 'aria-disabled="true"'}><b>${z.l.id}</b><i>${s ? '★★★'.slice(0, s) + '<s>' + '★★★'.slice(s) + '</s>' : op ? '▶' : '🔒'}</i></button>`; }).join('')}</div></section>`; }).join('');
   return `<main class="wrap ${LK(kid)} cg"><header class="bar"><button class="link" data-act="home">← На главную</button><span class="coins">${coinsHtml(S.kids[kid].coins)}</span></header>
     <section class="hello cghero"><img class="cgtoby" src="img/code-toby.webp" alt="" onerror="this.remove()"><div><p class="eyebrow">Игра</p><h1>Тоби-программист</h1><p>Щенок Тоби понимает только программы. Собери из блоков программу, и Тоби выполнит её шаг за шагом.</p>
-    <p class="hint">${LIB_NOTE}${C.pend ? ` Ждут в копилку: <b>${C.pend}</b> — придут, когда сделаешь уроки дня.` : ''}</p></div></section>${chs}</main>`; }
+    <p class="hint">${LIB_NOTE}${C.pend ? ` Ждут начисления: <b>${C.pend}</b> — придут, когда сделаешь уроки дня.` : ''}</p></div></section>${chs}</main>`; }
 
 /* --- экран уровня --- */
 let CG = null, CG_VIEW = 'map'; /* { id, prog, sel:{k,i}, run, vi, step, res, hint } */
@@ -8583,7 +8588,7 @@ function vPoem(){ const kid = cur.kid, D = dayRec(kid, cur.ds), P = D.poem; if (
      <button class="btn big" data-act="pfinish">${P.recRes >= .85 ? 'Закончить' : 'Закончить (выучу потом)'}</button>` + end; }
   /* done */
   const st = poemState(kid);
-  return head + `<article class="card win"><h2>Готово!</h2><p>Задания: <b>${P.score || 0} из ${P.total || 0}</b> с первого раза.</p><p>${P.coins ? `+${P.coins} ${U.pl(P.coins, 'балл', 'балла', 'баллов')} в копилку 🐷` : 'В этот раз без баллов — нужно больше верных ответов.'}</p>${P.learnedNow ? `<p>🏅 Стих выучен наизусть! +10 баллов.</p>` : st.learned.includes(p.id) ? '' : '<p class="hint">Наизусть ещё не выучено — завтра продолжим этот же стих.</p>'}<p class="hint">Знаю наизусть: ${st.learned.length ? st.learned.map(id => { const q = POEMS.find(x => x.id === id); return q ? '«' + U.esc(q.t) + '»' : ''; }).join(', ') : 'пока ничего'}.</p></article>
+  return head + `<article class="card win"><h2>Готово!</h2><p>Задания: <b>${P.score || 0} из ${P.total || 0}</b> с первого раза.</p><p>${P.coins ? `+${P.coins} ${U.pl(P.coins, 'балл', 'балла', 'баллов')} на счёт` : 'В этот раз без баллов — нужно больше верных ответов.'}</p>${P.learnedNow ? `<p>🏅 Стих выучен наизусть! +10 баллов.</p>` : st.learned.includes(p.id) ? '' : '<p class="hint">Наизусть ещё не выучено — завтра продолжим этот же стих.</p>'}<p class="hint">Знаю наизусть: ${st.learned.length ? st.learned.map(id => { const q = POEMS.find(x => x.id === id); return q ? '«' + U.esc(q.t) + '»' : ''; }).join(', ') : 'пока ничего'}.</p></article>
    <button class="btn big" data-act="home">К урокам</button>` + end; }
 /* Проверка наизусть: по строкам, слова сравниваются «по звучанию» — распознавание речи часто путает окончания и похожие слова. */
 function recPh(w){ w = pvN(w).replace(/-/g, ''); return w.replace(/[ьъ]/g, '').replace(/[ёо]/g, 'а').replace(/[еэяиы]/g, 'и').replace(/ю/g, 'у').replace(/тс|дс|тьс/g, 'ц').replace(/(.)\1/g, '$1').replace(/[бвгдзж]$/, c => 'пфктсш'['бвгдзж'.indexOf(c)]); }
@@ -8697,7 +8702,7 @@ function spotAct(act, b){ if (act !== 'spw' && act !== 'spnext') return false; c
    — про себя: на страницу есть минимальное время (не пролистать) и максимум (не «пересидеть»), а каждые две страницы —
      «Найди ошибку» по только что прочитанному. Не нашёл — эти страницы не засчитаны.
    Загадки, головоломки, задачи, шахматы и программирование теперь без баллов (играем для ума). Викторина ГП и «Мои книги» — это чтение, они остаются.
-   Баллы Читальни идут в копилку сверх дневного потолка DAY_CAP, но не больше LIB_DAY_MIN минут чтения в день. */
+   Баллы Читальни идут на счёт сверх дневного потолка DAY_CAP, но не больше LIB_DAY_MIN минут чтения в день. */
 var LIB_BLOCKS = [[15, 10], [20, 15], [30, 25]], LIB_DAY_MIN = 45, LIB_GAP = 30;
 var LIB_NOTE = 'Здесь играем для ума, без баллов. Заработать ещё можно только чтением — в Читальне.';
 var LR = null; /* живое распознавание страницы */
@@ -8779,11 +8784,11 @@ function libUpd(R0){ var kid = R0.kid, b = libK(kid).blk; if (!b) return;
 
 /* --- конец блока --- */
 function libFinish(kid){ var K = S.kids[kid], B = libK(kid), b = B.blk; if (!b || (b.sec || 0) < b.m * 60) return false;
-  libStop(); var pts = b.pts; K.piggy = (K.piggy || 0) + pts; if (!K.piggyWeek) K.piggyWeek = weekStart(U.today());
+  libStop(); var pts = b.pts; K.coins = (K.coins || 0) + pts;
   B.min = (B.min || 0) + b.m; B.pts = (B.pts || 0) + pts; var pg = libPage(kid), wpm = b.words && b.aloud ? Math.round(b.words / (b.sec / 60)) : '';
   K.texts = K.texts || 0;
   ev(kid, 'читальня', { subj: 'Чтение', unit: (pg && pg.t.title) || '', score: b.m + ' мин', wpm: wpm, text: (b.aloud ? 'вслух' : 'про себя') + ', страниц ' + (b.pages || 0) + (b.miss ? ', не засчитано ' + b.miss : '') + ', +' + pts + ' баллов', coins: K.coins });
-  B.msg = 'Блок ' + b.m + ' минут прочитан! +' + pts + ' в копилку.'; B.blk = null; save(); render(); window.scrollTo(0, 0); return true; }
+  B.msg = 'Блок ' + b.m + ' минут прочитан! +' + pts + ' на счёт.'; B.blk = null; save(); render(); window.scrollTo(0, 0); return true; }
 
 function libAct(act, b){
   if (act === 'libgo') { go('lib'); window.scrollTo(0, 0); return true; }
@@ -8853,14 +8858,14 @@ function hwAct(act, b){ if (act === 'hwgo') { go('hwfix', { hw: { s: b.dataset.s
 /* Подсказки по касанию: дети нажимают на непонятное (баллы, копилку, проценты…) — всплывает объяснение, можно послушать. */
 const TIPS = {
   coins: ['⭐ Баллы на счёте', 'Это твои баллы. 1 балл = 1 минута игры или мультиков сверх обычного времени. Их можно потратить на призы, которые ты выбрал{а}.'],
-  piggy: ['🐷 Копилка', 'Сюда падают баллы за уроки, стихи и чтение в Читальне. В воскресенье всё из копилки переходит на счёт, и сверху добавляется ещё десять процентов — подарок за то, что ты копил{а} и не тратил{а}. Забрать раньше можно, но тогда без прибавки.'],
+  piggy: ['🐷 Копилка', 'Все заработанные баллы сразу идут на твой счёт. В копилку ты кладёшь их сам{а}: сколько положил{а} — столько ушло со счёта. Каждое воскресенье к тому, что пролежало в копилке всю неделю, добавляется десять процентов — подарок за терпение. Забрать из копилки можно в любой момент, кнопкой «Взять на счёт».'],
   percent: ['% Процент', 'Процент — это одна сотая часть. Десять процентов от ста баллов — это десять баллов. Десять процентов от пятидесяти — пять. Чем больше накопил{а}, тем больше прибавка.'],
   drip: ['📈 Капитал растёт', 'Капитал — это всё, что у тебя есть: счёт и копилка вместе. За каждый верный ответ с первого раза капитал чуть-чуть растёт. Пять верных подряд — растёт в полтора раза быстрее, десять подряд — в два раза. Ошибка начинает серию заново.'],
   rest: ['☕ Перерыв', 'Голове нужен отдых. Каждые двадцать минут я спрошу, не устал{а} ли ты: можно продолжить или выбрать отдых. После часа занятий подряд — большой перерыв на два часа. Пройденные уроки и работа над ошибками открыты всегда.'],
   base: ['🎮 Обычное время', 'Каждый день у тебя есть: {list}. Это время есть всегда. Баллы добавляют минуты сверху.'],
   wpm: ['📖 Скорость чтения', 'Это сколько слов ты читаешь вслух за одну минуту. Чем больше читаешь, тем быстрее и легче получается.'],
   norm: ['📏 Норма', 'Норма — сколько слов в минуту обычно читают дети твоего класса к концу учебного года.'],
-  level: ['🏅 Уровень чтения', 'Уровень растёт, когда ты ставишь новый рекорд скорости и читаешь без ошибок. За каждый новый уровень — значок и десять баллов в копилку.'],
+  level: ['🏅 Уровень чтения', 'Уровень растёт, когда ты ставишь новый рекорд скорости и читаешь без ошибок. За каждый новый уровень — значок и десять баллов.'],
   acc: ['🎯 Точность', 'Точность — сколько слов из ста ты прочитал{а} правильно.'],
   prog: ['📊 Полоска', 'Полоска показывает, сколько уроков на сегодня уже сделано.'],
   mark: ['📝 Оценка', 'Оценка за урок, как в школе: пять — отлично, четыре — хорошо, три — нужно повторить. Считается только первый ответ.']
@@ -9397,7 +9402,7 @@ function srPts(kid, subj, L, T, pts){ if (!srDunOn(kid) || subj === 'read') retu
   const ok = L.ans.filter(a => a && a.ok && a.tries === 1), self = ok.filter(a => !a.help).length, helped = ok.length - self;
   L.selfN = self; L.helpN2 = helped;
   if (ok.length && helped) pts = Math.round(pts * (self * 2 + helped) / (ok.length * 2));
-  const pen = srCost(L.dn || 0); if (pen) { const fromL = Math.min(pen, pts), K = S.kids[kid], fromP = Math.min(pen - fromL, Math.max(0, K.piggy || 0)), fromC = Math.min(pen - fromL - fromP, Math.max(0, K.coins || 0)); pts -= fromL; if (fromP) K.piggy -= fromP; if (fromC) K.coins -= fromC; L.dnCut = fromL + fromP + fromC; }
+  const pen = srCost(L.dn || 0); if (pen) { const fromL = Math.min(pen, pts), K = S.kids[kid], fromC = Math.min(pen - fromL, Math.max(0, K.coins || 0)), fromP = Math.min(pen - fromL - fromC, Math.max(0, K.piggy || 0)); pts -= fromL; if (fromC) K.coins -= fromC; if (fromP) { K.piggy -= fromP; pigMinUpd(K); } L.dnCut = fromL + fromP + fromC; }
   try { ev(kid, 'читал задания сам', { subj: subjName(kid, subj, cur.ds), text: `прочитано вслух ${L.srN || 0} из ${T.length}, подсказано слов ${L.srH || 0}, «Не понимаю» ${L.dn || 0}, сам без подсказки верно ${self}, с подсказкой ${helped}` }); } catch (e) {}
   return pts; }
 function srResult(kid, L){ if (!srDunOn(kid) || L.selfN == null) return ''; let h = `<p class="hint">Сам, без подсказки, верно: <b>${L.selfN}</b>${L.helpN2 ? ` · с подсказкой: ${L.helpN2} (за них баллы вдвое меньше)` : ' — баллы полные!'}</p>`;
@@ -9506,7 +9511,7 @@ document.addEventListener('click', e => {
    - задачка/головоломка с вариантами ответа: ответ кнопками, баллы сразу (с 1-й попытки — все, со 2-й — половина);
    - кусок книги: ребёнок читает сам (не быстрее разумного темпа), затем вопрос с вариантами или подтверждение родителем.
    На главной ребёнка всегда есть кнопка «Задание от родителей»: неактивна, если заданий нет.
-   Баллы идут в копилку сверх дневного лимита: их размер решает родитель.
+   Баллы идут на счёт сверх дневного лимита: их размер решает родитель.
    Уроки (Ярик и Аня): задания живут на айпаде; ещё их можно прислать строкой листа «Указания» (тип «задание», подтверждение — тип «подтвердить»).
    Словоход: задания хранятся на сервере (лист «Задания», команда fam:'pt'), родитель ставит и подтверждает со своего телефона. */
 const PT_KINDS = { chore: ['Дело по дому', 'broom'], quiz: ['Задачка', 'puzzle'], read: ['Чтение', 'book'] };
@@ -9527,9 +9532,9 @@ function ptEv(kid, t, text, pts){ try { ev(kid, 'задание родителе
 /* --- баллы: начисляются на устройстве ребёнка, когда он входит (один раз на задание) --- */
 function ptPay(kid){ const K = S.kids[kid]; if (!K) return; K.ptPaid = K.ptPaid || []; let got = 0, names = [];
   ptOf(kid, ['ok']).forEach(t => { if (t.paid || K.ptPaid.includes(t.id)) return; const p = Math.max(0, Math.round(t.got == null ? t.pts : t.got)); K.ptPaid.push(t.id); if (K.ptPaid.length > 300) K.ptPaid = K.ptPaid.slice(-300);
-    if (p) { K.piggy = (K.piggy || 0) + p; if (!K.piggyWeek) K.piggyWeek = weekStart(U.today()); got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
+    if (p) { K.coins = (K.coins || 0) + p; got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
     t.paid = 1; ptTouch(t); ptEv(kid, t, 'баллы начислены', p); });
-  if (got) { K.ptMsg = (names.length === 1 ? 'Задание ' + names[0] + ' засчитано' : 'Задания ' + names.join(', ') + ' засчитаны') + ': +' + agree(got + ' баллов') + ' в копилку.'; save(); } }
+  if (got) { K.ptMsg = (names.length === 1 ? 'Задание ' + names[0] + ' засчитано' : 'Задания ' + names.join(', ') + ' засчитаны') + ': +' + agree(got + ' баллов') + ' на счёт.'; save(); } }
 
 /* --- синхронизация (только Словоход) --- */
 function ptSyncSoon(){ if (!FAM) return; clearTimeout(PT_T); PT_T = setTimeout(ptSync, 1500); }
@@ -9569,13 +9574,13 @@ function vPTask(){ const kid = cur.kid; if (!kid) return vLogin(); const t = cur
   return `<main class="wrap ${LK(kid)} ptk">${ptHead('ptlist')}<section class="lesson"><p class="eyebrow">${icon(PT_KINDS[t.kind][1])} Задание от родителей · ${PT_KINDS[t.kind][0]} · ${agree(t.pts + ' баллов')}</p>${ptBody(kid, t)}</section></main>`; }
 function vPTList(kid){ const L = ptOf(kid, ['new', 'wait']).sort((a, b) => (a.st === 'new' ? 0 : 1) - (b.st === 'new' ? 0 : 1)), D = ptOf(kid, ['ok', 'miss']).sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 5);
   const row = t => `<button class="tile pttile ${t.st === 'new' ? 'go' : t.st === 'wait' ? 'wait' : 'done'}" data-act="ptopen" data-id="${t.id}"><span class="ico">${icon(PT_KINDS[t.kind][1], 'big')}</span><span class="tt"><span class="sn">${U.esc(t.title || PT_KINDS[t.kind][0])}</span><span class="ut">${PT_KINDS[t.kind][0]} · ${t.st === 'ok' ? '+' + (t.got == null ? t.pts : t.got) + ' получено' : t.st === 'miss' ? 'без баллов' : agree(t.pts + ' баллов')}${t.st === 'wait' ? ' · ждёт проверки' : ''}</span></span></button>`;
-  return `<main class="wrap ${LK(kid)} ptk">${ptHead('home')}<section class="hello"><h1>Задания от родителей</h1><p>Сделай задание и получи баллы в копилку. Дела по дому засчитывают родители, когда проверят.</p></section>
+  return `<main class="wrap ${LK(kid)} ptk">${ptHead('home')}<section class="hello"><h1>Задания от родителей</h1><p>Сделай задание и получи баллы. Дела по дому засчитывают родители, когда проверят.</p></section>
   ${L.length ? `<section class="tiles">${L.map(row).join('')}</section>` : '<div class="card"><p>Сейчас заданий нет. Когда родители дадут новое, кнопка на главной станет яркой.</p></div>'}
   ${D.length ? `<h2 class="alwh">Уже сделано</h2><section class="tiles">${D.map(row).join('')}</section>` : ''}</main>`; }
 function ptBody(kid, t){ const P = cur.ptp || (cur.ptp = {}), say0 = `<button class="btn ghost small" data-act="ptsay">${icon('sound')} Не могу прочитать</button>`;
   const head = `<h1>${U.esc(t.title || PT_KINDS[t.kind][0])}</h1>${t.note && t.st === 'new' ? `<div class="note">Родители просят доделать: ${U.esc(t.note)}</div>` : ''}`;
-  if (t.st === 'ok' || t.st === 'miss') return head + `<div class="card win"><h2>${t.st === 'ok' ? 'Задание выполнено' : 'Задание закончено'}</h2><p>${t.st === 'ok' ? `Получено: <b>${t.got == null ? t.pts : t.got}</b> в копилку.` : 'В этот раз без баллов. В следующий раз получится!'}${t.kind === 'quiz' || (t.kind === 'read' && t.q) ? ` Правильный ответ: <b>${U.esc(t.opts[0])}</b>.` : ''}</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
-  if (t.st === 'wait') return head + (t.text && t.kind === 'chore' ? `<article class="card"><p>${U.esc(t.text).replace(/\n/g, '<br>')}</p></article>` : '') + `<div class="card"><h2>${icon('hourglass')} Ждём проверки</h2><p>Родители посмотрят и засчитают задание. Баллы сразу придут в копилку.</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
+  if (t.st === 'ok' || t.st === 'miss') return head + `<div class="card win"><h2>${t.st === 'ok' ? 'Задание выполнено' : 'Задание закончено'}</h2><p>${t.st === 'ok' ? `Получено: <b>${t.got == null ? t.pts : t.got}</b> баллов на счёт.` : 'В этот раз без баллов. В следующий раз получится!'}${t.kind === 'quiz' || (t.kind === 'read' && t.q) ? ` Правильный ответ: <b>${U.esc(t.opts[0])}</b>.` : ''}</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
+  if (t.st === 'wait') return head + (t.text && t.kind === 'chore' ? `<article class="card"><p>${U.esc(t.text).replace(/\n/g, '<br>')}</p></article>` : '') + `<div class="card"><h2>${icon('hourglass')} Ждём проверки</h2><p>Родители посмотрят и засчитают задание. Баллы сразу придут на счёт.</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
   if (t.kind === 'chore') return head + (t.text ? `<article class="card"><p class="pttext">${U.esc(t.text).replace(/\n/g, '<br>')}</p></article>` : '') + `<div class="row">${say0}</div><button class="btn big" data-act="ptdone">Сделал${GIRL(kid) ? 'а' : ''}</button><p class="hint">Отметь, когда всё сделаешь по-настоящему. Баллы придут, когда родители проверят.</p>`;
   if (t.kind === 'read' && !(P[t.id] && P[t.id].read)) { const st = (P[t.id] = P[t.id] || {}); if (!st.t0) st.t0 = Date.now(); const left = Math.max(0, ptMinSecs(kid, t) - Math.round((Date.now() - st.t0) / 1000));
     if (left > 0) { clearTimeout(window.PT_RT); window.PT_RT = setTimeout(() => { if (cur.view === 'ptask' && cur.ptid === t.id) softRender(); }, Math.min(left, 15) * 1000 + 300); }
@@ -9595,7 +9600,7 @@ function vPTParent(){ const pk = cur.parentKid;
   return kidSw + ptWaitCard(pk) + ptFormCard(pk) + ptListCard(pk); }
 function ptLine(t, btns){ return `<div class="ptrow"><div><b>${U.esc(t.title || PT_KINDS[t.kind][0])}</b><br><span class="hint">${PT_KINDS[t.kind][0]} · ${agree(t.pts + ' баллов')}${t.st === 'ok' ? ' · засчитано +' + (t.got == null ? t.pts : t.got) : t.st === 'miss' ? ' · ответ неверный, без баллов' : ''}</span></div><div class="ptbtns">${btns}</div></div>`; }
 function ptWaitCard(pk){ const W = ptOf(pk, ['wait']), name = KIDS[pk].name, line = ptLine;
-  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут в копилку.</p>${W.map(t => line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
+  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут на счёт.</p>${W.map(t => line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
 function ptListCard(pk){ const line = ptLine, N = ptOf(pk, ['new']), D = ptOf(pk, ['ok', 'miss']).sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 8);
   const act = `<div class="card"><h2>Активные задания</h2>${N.length ? N.map(t => line(t, `${t.kind === 'chore' ? `<button class="btn small ghost" data-act="ptok" data-id="${t.id}">Засчитать</button>` : ''}<button class="link" data-act="ptdel" data-id="${t.id}">Убрать</button>`)).join('') : `<p class="hint">Сейчас у ребёнка нет заданий — кнопка «Задание от родителей» у него неактивна.</p>`}</div>`;
   const done = D.length ? `<div class="card"><h2>Сделано недавно</h2>${D.map(t => line(t, '')).join('')}</div>` : '';
@@ -9611,7 +9616,7 @@ function ptFormCard(pk){ const F = ptForm(), name = KIDS[pk].name;
   const form = `<form class="card form ptform" data-form="ptnew"><h2>Новое задание · ${U.esc(name)}</h2><div class="row">${Object.keys(PT_KINDS).map(x => `<button type="button" class="chip ${k === x ? 'on' : ''}" data-act="ptkind" data-k="${x}">${icon(PT_KINDS[x][1])} ${PT_KINDS[x][0]}</button>`).join('')}</div>${fields}
     <p class="fkql">Сколько баллов</p><div class="row">${PT_PTS.map(p => `<button type="button" class="chip ${+F.pts === p ? 'on' : ''}" data-act="ptpts" data-p="${p}">${p}</button>`).join('')}</div>
     <label>Или своё число<input id="ptf_pts" inputmode="numeric" maxlength="3" autocomplete="off" value="${PT_PTS.includes(+F.pts) ? '' : F.pts}"></label>
-    <p class="hint">1 балл = 1 минута игры. Баллы за ваши задания идут в копилку сверх дневного лимита — сколько давать, решаете вы.${k === 'quiz' ? ' За ответ с первой попытки — все баллы, со второй — половина.' : ''}${k === 'chore' ? ' Баллы придут, когда вы нажмёте «Засчитать».' : ''}</p>
+    <p class="hint">1 балл = 1 минута игры. Баллы за ваши задания идут на счёт ребёнка сверх дневного лимита — сколько давать, решаете вы.${k === 'quiz' ? ' За ответ с первой попытки — все баллы, со второй — половина.' : ''}${k === 'chore' ? ' Баллы придут, когда вы нажмёте «Засчитать».' : ''}</p>
     <button class="btn big">Дать задание</button></form>`;
   return form; }
 function ptSubmit(){ ptFormRead(); const F = ptForm(), pk = cur.parentKid, k = F.kind;
@@ -9641,7 +9646,7 @@ function ptAct(act, b){ const kid = cur.kid;
     case 'ptkind': ptFormRead(); ptForm().kind = b.dataset.k; render(); return true;
     case 'ptchore': { ptFormRead(); const F = ptForm(); F.title = b.dataset.t; const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
     case 'ptpts': { ptFormRead(); ptForm().pts = +b.dataset.p; const el = document.getElementById('ptf_pts'); if (el) el.value = ''; const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
-    case 'ptok': { const t = ptGet(b.dataset.id); if (!t) return true; t.st = 'ok'; t.got = t.pts; t.note = ''; ptTouch(t); ptEv(t.kid, t, 'родитель засчитал', t.pts); alertMsg('Засчитано: +' + t.pts + '. Баллы придут ребёнку в копилку'); render(); return true; }
+    case 'ptok': { const t = ptGet(b.dataset.id); if (!t) return true; t.st = 'ok'; t.got = t.pts; t.note = ''; ptTouch(t); ptEv(t.kid, t, 'родитель засчитал', t.pts); alertMsg('Засчитано: +' + t.pts + '. Баллы придут ребёнку на счёт'); render(); return true; }
     case 'ptback': { const t = ptGet(b.dataset.id); if (!t) return true; const n = window.prompt('Что доделать? (можно оставить пустым)', '') ; if (n === null) return true; t.st = 'new'; t.note = String(n).trim().slice(0, 300) || 'Задание сделано не до конца.'; ptTouch(t); ptEv(t.kid, t, 'родитель вернул: ' + t.note, 0); render(); return true; }
     case 'ptdel': { const t = ptGet(b.dataset.id); if (!t || !window.confirm('Убрать задание «' + (t.title || PT_KINDS[t.kind][0]) + '»?')) return true; t.st = 'del'; ptTouch(t); ptEv(t.kid, t, 'родитель убрал задание', 0); ptPrune(); render(); return true; }
   }
@@ -9722,7 +9727,7 @@ function ev(kid, type, data){ const e = Object.assign({ t: new Date().toISOStrin
 function voiceEv(kid, L, what){ if (!L) return; const k = what + ':' + (L.phase || '') + ':' + (L.i || 0); L._vo = L._vo || {}; if (L._vo[k]) return; L._vo[k] = 1; ev(kid, 'озвучка', { subj: subjName(kid, cur.subj, cur.ds), unit: (unitById(kid, cur.subj, L.uid) || {}).t || '', text: what }); }
 /* «Капающий процент»: каждый верный ответ с первой попытки — где угодно в приложении — немного увеличивает накопленный капитал (счёт + копилка).
    +0,4% капитала за ответ (не меньше 0,2 балла); серия 5 верных подряд — ×1,5, серия 10 — ×2; ошибка обнуляет серию и ничего не даёт.
-   Потолок за день: 3% капитала, но не меньше 10 баллов. Капает в копилку (в воскресенье +10% сверху). */
+   Потолок за день: 3% капитала, но не меньше 10 баллов. Капает на счёт. */
 const DRIP_RATE = .004, DRIP_MIN = .2, DRIP_CAP = .03, DRIP_CAP_MIN = 10;
 function dripRec(K){ const d = U.today(); if (!K.drip || K.drip.d !== d) K.drip = { d, got: 0, frac: 0, streak: (K.drip && K.drip.streak) || 0, sess: (K.drip && K.drip.sess) || 0, cap: Math.max(DRIP_CAP_MIN, Math.round(((K.coins || 0) + (K.piggy || 0)) * DRIP_CAP)) }; return K.drip; }
 function dripOn(kid, type, d){ const K = S.kids[kid]; if (!K) return; if (/^(загадка|головоломка|задача на смекалку|шахматы|программирование)$/.test(type)) return; /* после уроков баллы — только чтением (правило Юры 22.11) */
@@ -9874,7 +9879,8 @@ function go(view, extra){ try { sayStop(); } catch (e) {} try { micStop(); } cat
   if (view === 'lesson' && cur.kid && cur.subj) { const D = S.kids[cur.kid].days[cur.ds], L = D && D.les[cur.subj]; if (L && L.scrollY && L.scrollY.ph === (L.phase || '') + (L.fphase || '')) { const y = L.scrollY.y; setTimeout(() => window.scrollTo(0, y), 60); } } }
 /* Запоминаем, докуда ребёнок долистал текст, чтобы вернуться на то же место */
 function rememberScroll(){ if (cur.view !== 'lesson' || !cur.kid || !cur.subj) return; const D = S.kids[cur.kid].days[cur.ds], L = D && D.les[cur.subj]; if (L) { L.scrollY = { ph: (L.phase || '') + (L.fphase || ''), y: window.scrollY || 0 }; save(); } }
-function coinsHtml(n){ const K = cur.kid && S.kids[cur.kid]; return `<span class="tipc" data-tip="coins"><span class="coin" aria-hidden="true"></span><b>${n}</b></span>${K ? `<span class="tipc pigh" data-tip="piggy">🐷<b>${K.piggy || 0}</b></span>` : ''}`; }
+/* В шапке — только свои баллы, одно число (Юрий 29.11: дети думали, что баллы и копилка — две разные суммы) */
+function coinsHtml(n){ return `<span class="tipc" data-tip="coins"><span class="coin" aria-hidden="true"></span><b>${n}</b></span>`; }
 
 /* ===== Экраны ===== */
 /* Пол ребёнка (анкета Словохода): «прочитал» / «прочитала». Без пола — по шаблону, как у Ярика и Ани */
@@ -9981,7 +9987,7 @@ function vHome(){
     const locked = !TEST && ((st === 'new' && restLeft(kid) > 0) || (st !== 'done' && s !== nextOpen(kid) && !(D.unlock || []).includes(s)));
     return `<button class="tile ${st} ${s === 'read' ? 'main' : ''} ${locked ? 'locked' : ''}" data-act="open" data-subj="${s}" ${locked ? 'aria-disabled="true"' : ''}><span class="ico">${icon(s === 'lang' && track('lang', cur.ds) === '_alt' ? 's_en' : ((s === 'world' && T(kid) === 'yarik') || (s === 'logic' && T(kid) === 'anya')) && track(s, cur.ds) === '_alt' ? 's_fin' : SUBJ_IC[s], 'big') || SUBJ_ICON[s]}</span><span class="tt"><span class="sn">${subjName(kid, s, cur.ds)}${s === 'read' && T(kid) === 'yarik' ? ' <em>главное</em>' : ''}</span><span class="ut">${U.esc(lessonTitle(kid, s, cur.ds))}</span></span>${g ? `<span class="mark m${g}">${g}</span>` : st === 'go' ? '<span class="state">начат</span>' : ''}</button>`; }).join('');
   return `<main class="wrap ${LK(kid)}"><header class="bar"><button class="link" data-act="logout">Выйти</button><button class="link voice" data-act="voice" title="Кто читает задания">🔊 ${K.voice === 'm' ? 'Мужской голос' : 'Женский голос'}</button><span class="coins">${coinsHtml(K.coins)}</span></header>
-  <div class="banner" aria-hidden="true">${THEME[TH(kid)].banner.map((e, i) => `<span style="animation-delay:${i * .3}s">${e}</span>`).join('')}</div><section class="hello"><p class="eyebrow">${THEME[TH(kid)].hello}</p><h1>Привет, ${KIDS[kid].name}!</h1><p>Сделано ${done} из ${subs.length}</p><div class="dayprog" aria-hidden="true">${subs.map((s, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>${cur.ds !== U.today() ? `<div class="note">Сначала закончи уроки за ${fmtDate(cur.ds)}. Новые откроются потом.</div>` : ''}${K.burnMsg ? `<div class="note">🔥 ${U.esc(K.burnMsg)} <button class="link" data-act="burnseen">Понятно</button></div>` : ''}${burnWarn(kid)}${rusNote(kid)}${dripCard(kid)}${restCard(kid)}${hwCard(kid)}${capLeft(K) ? '' : '<div class="note">✅ Баллы на сегодня собраны (' + DAY_CAP + ' из ' + DAY_CAP + '). Можно заниматься дальше для ума — новые баллы завтра.</div>'}${timeCard(kid)}${done ? '' : `<p class="hint">Уроки идут по порядку: следующий откроется, когда закончишь предыдущий. Открыть урок раньше можно за 10 баллов, но за него дадут только треть баллов, пока не сделаны все уроки дня. 1 балл = 1 минута игры. Заработанное копится в копилке 🐷 и в воскресенье переходит на счёт с прибавкой +10%.</p>`}
+  <div class="banner" aria-hidden="true">${THEME[TH(kid)].banner.map((e, i) => `<span style="animation-delay:${i * .3}s">${e}</span>`).join('')}</div><section class="hello"><p class="eyebrow">${THEME[TH(kid)].hello}</p><h1>Привет, ${KIDS[kid].name}!</h1><p>Сделано ${done} из ${subs.length}</p><div class="dayprog" aria-hidden="true">${subs.map((s, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>${cur.ds !== U.today() ? `<div class="note">Сначала закончи уроки за ${fmtDate(cur.ds)}. Новые откроются потом.</div>` : ''}${K.burnMsg ? `<div class="note">🔥 ${U.esc(K.burnMsg)} <button class="link" data-act="burnseen">Понятно</button></div>` : ''}${burnWarn(kid)}${rusNote(kid)}${dripCard(kid)}${restCard(kid)}${hwCard(kid)}${capLeft(K) ? '' : '<div class="note">✅ Баллы на сегодня собраны (' + DAY_CAP + ' из ' + DAY_CAP + '). Можно заниматься дальше для ума — новые баллы завтра.</div>'}${timeCard(kid)}${done ? '' : `<p class="hint">Уроки идут по порядку: следующий откроется, когда закончишь предыдущий. Открыть урок раньше можно за 10 баллов, но за него дадут только треть баллов, пока не сделаны все уроки дня. 1 балл = 1 минута игры. Хочешь копить — сам положи баллы в копилку: за каждую неделю там +10%.</p>`}
    <div class="prog tipc" data-tip="prog"><i style="width:${Math.round(done / subs.length * 100)}%"></i></div></section>
   ${ptHomeBtn(kid)}
   ${fineCard(kid)}${msgs.map(m => `<div class="note">✉ ${U.esc(noPapa(m.text))} <button class="link" data-act="seen" data-id="${m.id}">Прочитал(а)</button></div>`).join('')}
@@ -10013,7 +10019,7 @@ function sparkSvg(kid, vals, norm){ const W = 300, H = 90, P = 8, mx = Math.max(
 function paceCard(kid, r){ const K = S.kids[kid], norm = KIDS[kid].norm, best = readBestOf(kid), lv = readLv(kid, best), girl = GIRL(kid);
   const vals = K.reading.filter(x => x.lang === 'ru').slice(-10).map(x => x.wpm);
   const d = r.prev != null ? r.wpm - r.prev : null;
-  const praise = r.lvup ? `🎉 Новый уровень: <b>${lv.cur[2]} ${lv.cur[1]}</b>! Ты ${girl ? 'заслужила' : 'заслужил'} новый значок и +10 баллов в копилку.`
+  const praise = r.lvup ? `🎉 Новый уровень: <b>${lv.cur[2]} ${lv.cur[1]}</b>! Ты ${girl ? 'заслужила' : 'заслужил'} новый значок и +10 баллов.`
     : r.rec ? `🏆 Новый рекорд! Так быстро ты ещё не ${girl ? 'читала' : 'читал'}.`
     : d == null ? 'Первый замер. Дальше будем сравнивать с ним.'
     : d >= 3 ? `💪 Быстрее, чем в прошлый раз, на ${d} ${U.pl(d, 'слово', 'слова', 'слов')} в минуту! Молодец!`
@@ -10486,7 +10492,7 @@ function burnCheck(kid){ const K = S.kids[kid], t = U.today(); if (!K.lastDone) 
   const before = K.burnBase == null ? missed : missed - K.burnBase; K.burnBase = missed;
   if (missed < 1 || before < 1 || (K.coins <= 0 && !(K.piggy > 0))) return;
   K.okStreak = 0;
-  let lost = 0; for (let n = missed - before + 1; n <= missed; n++) { const pc = burnPct(n); if (K.coins > 0) { const l = Math.ceil(K.coins * pc / 100); K.coins -= l; lost += l; } if (K.piggy > 0) { const lp = Math.ceil(K.piggy * pc / 100); K.piggy -= lp; lost += lp; } }
+  let lost = 0; for (let n = missed - before + 1; n <= missed; n++) { const pc = burnPct(n); if (K.coins > 0) { const l = Math.ceil(K.coins * pc / 100); K.coins -= l; lost += l; } if (K.piggy > 0) { const lp = Math.ceil(K.piggy * pc / 100); K.piggy -= lp; lost += lp; } } pigMinUpd(K);
   const bt = baseTime(kid);
   if (lost <= 0) { save(); return; }
   K.burnMsg = `Ты пропустил(а) занятия — сгорело ${agree(lost + ' баллов')} (${burnPct(missed)}%). Каждый следующий пропуск подряд — на 10% больше.`;
@@ -10495,8 +10501,9 @@ function burnWarn(kid){ const K = S.kids[kid], t = U.today(); if (K.lastDone ===
   const n = Math.max(1, U.dayNum(t) - U.dayNum(K.lastDone)), pc = burnPct(n); return `<div class="note warn">⏳ Не закончишь сегодня все уроки — завтра сгорит ${pc}% баллов (${Math.ceil(K.coins * pc / 100)} из ${K.coins}).</div>`; }
 function timeCard(kid){ const K = S.kids[kid], bt = baseTime(kid);
   return `<div class="card timecard"><h2>Время на сегодня</h2><div class="tt2">${bt.list.filter(x => x.m > 0).map(x => `<span class="tipc" data-tip="base">${icon(baseIcon(x.name))} ${U.esc(x.name)} <b>${x.m} мин</b></span>`).join('')}<span class="tipc" data-tip="coins">⭐ Баллы <b>${K.coins}</b>&nbsp;(+1 минута за балл)</span></div>${piggyCard(kid)}</div>`; }
-/* ----- Копилка: заработанное за неделю копится и в воскресенье переходит на счёт с прибавкой +10%. Забрать раньше можно, но без прибавки. ----- */
-const PIGGY_RATE = .10;
+/* ----- Копилка (Юрий 29.11): всё заработанное сразу на счёт — ребёнок видит одно число. В копилку он сам перекладывает баллы со счёта и сам забирает.
+   За каждую неделю к тому, что пролежало в копилке с понедельника, в воскресенье добавляется 10% (не больше PIGGY_MAX). Прибавка остаётся в копилке. ----- */
+const PIGGY_RATE = .10, PIGGY_MAX = 50;
 /* Копилка на большой приз (Юрий 26.11): ребёнок откладывает баллы на конкретный приз — назад забрать нельзя.
    1-го числа к сумме, лежавшей весь прошлый месяц (b), прибавляется 10%. Отложенное не сгорает. */
 const GOAL_MIN = 1000, GOAL_RATE = .10;
@@ -10512,12 +10519,23 @@ function weekStart(ds){ const n = U.dayNum(ds), wd = (n + 3) % 7; /* 0 = пон�
 const DAY_CAP = 75;
 function dayGot(K){ const t = U.today(); if (!K.dg || K.dg.d !== t) K.dg = { d: t, n: 0 }; return K.dg; }
 function capLeft(K){ return Math.max(0, DAY_CAP - dayGot(K).n); }
-function piggyAdd(K, pts){ if (!pts) return 0; if (pts > 0) { const g = dayGot(K); pts = Math.min(pts, Math.max(0, DAY_CAP - g.n)); if (!pts) return 0; g.n += pts; } K.piggy = (K.piggy || 0) + pts; if (!K.piggyWeek) K.piggyWeek = weekStart(U.today()); return pts; }
-function piggyCheck(kid){ const K = S.kids[kid], t = U.today(), w = weekStart(t); if (!K.piggyWeek) { K.piggyWeek = w; return; }
-  const sunday = (U.dayNum(t) + 3) % 7 === 6; if (K.piggy > 0 && (K.piggyWeek !== w || (sunday && K.piggyPaid !== K.piggyWeek))) { const bonus = K.piggyEarly === K.piggyWeek ? 0 : Math.round(K.piggy * PIGGY_RATE), tot = K.piggy + bonus; K.coins += tot; K.piggyMsg = `🐷 Копилка открыта: ${agree(K.piggy + ' баллов')}${bonus ? ` + ${bonus} за терпение (10%)` : ''} = ${tot} на счёт!`; ev(kid, 'копилка', { coins: K.coins, price: tot, text: `накоплено ${K.piggy}, процент ${bonus}` }); K.piggy = 0; K.piggyPaid = K.piggyWeek; save(); }
-  if (K.piggyWeek !== w) { K.piggyWeek = w; save(); } }
-function piggyCard(kid){ const K = S.kids[kid], p = K.piggy || 0, b = Math.round(p * PIGGY_RATE);
-  return `<div class="piggy"><span class="pig" aria-hidden="true">🐷</span><span><span class="tipc" data-tip="piggy">Копилка: <b>${p}</b></span>${p ? ` · в воскресенье станет <b>${p + b}</b> <span class="tipc" data-tip="percent">(+10%)</span>` : ' · заработанное за уроки копится тут до воскресенья'}</span>${p ? '<button class="link" data-act="piggyearly">Забрать сейчас без процента</button>' : ''}</div>${K.piggyMsg ? `<div class="note">${U.esc(K.piggyMsg)} <button class="link" data-act="piggyseen">Ура!</button></div>` : ''}`; }
+function piggyAdd(K, pts){ if (!pts) return 0; if (pts > 0) { const g = dayGot(K); pts = Math.min(pts, Math.max(0, DAY_CAP - g.n)); if (!pts) return 0; g.n += pts; } K.coins = (K.coins || 0) + pts; return pts; }
+function pigMinUpd(K){ K.piggyMin = Math.min(K.piggyMin == null ? (K.piggy || 0) : K.piggyMin, K.piggy || 0); }
+function pigBonus(K){ return Math.min(PIGGY_MAX, Math.round(Math.min(K.piggyMin == null ? 0 : K.piggyMin, K.piggy || 0) * PIGGY_RATE)); }
+function piggyCheck(kid){ const K = S.kids[kid], t = U.today(), w = weekStart(t);
+  if (!K.pig2) { /* переход 29.11: недельная копилка со старыми правилами выплачивается на счёт (как обещали — с +10%, если не забирали раньше) */
+    const p = K.piggy || 0, bonus = p > 0 && K.piggyEarly !== K.piggyWeek ? Math.round(p * PIGGY_RATE) : 0;
+    if (p > 0) { K.coins = (K.coins || 0) + p + bonus; ev(kid, 'копилка', { coins: K.coins, price: p + bonus, text: `переход на новую копилку: накоплено ${p}, процент ${bonus}` }); }
+    K.piggyMsg = (p > 0 ? `Всё из копилки перешло на счёт: ${agree(p + ' баллов')}${bonus ? ` + ${bonus} за терпение` : ''}. ` : '') + 'Теперь все баллы сразу на счёте. Хочешь копить — положи баллы в копилку сам: за каждую неделю там +10%.';
+    K.piggy = 0; K.piggyMin = 0; K.piggyWeek = w; K.piggyPaid = w; K.pig2 = 1; save(); return; }
+  if (!K.piggyWeek) { K.piggyWeek = w; K.piggyMin = K.piggy || 0; save(); return; }
+  const sunday = (U.dayNum(t) + 3) % 7 === 6;
+  if ((K.piggyWeek !== w || sunday) && K.piggyPaid !== K.piggyWeek) { const bonus = pigBonus(K); if (bonus > 0) { K.piggy += bonus; K.piggyMsg = `Копилка выросла на ${bonus} за терпение (10%). В копилке теперь ${K.piggy}.`; ev(kid, 'копилка: +10%', { coins: K.coins, price: bonus, text: 'в копилке ' + K.piggy }); } K.piggyPaid = K.piggyWeek; save(); }
+  if (K.piggyWeek !== w) { K.piggyWeek = w; K.piggyMin = K.piggy || 0; save(); } }
+function pigBtns(act, max, all){ const ns = [10, 50, 100].filter(n => n < max); return ns.map(n => `<button class="btn small ghost" data-act="${act}" data-n="${n}">${n}</button>`).join('') + `<button class="btn small ghost" data-act="${act}" data-n="${max}">${all} (${max})</button>`; }
+function piggyCard(kid){ const K = S.kids[kid], p = K.piggy || 0, c = Math.max(0, K.coins || 0), b = pigBonus(K), now = Math.min(PIGGY_MAX, Math.round(p * PIGGY_RATE));
+  return `<div class="piggy"><span class="pig" aria-hidden="true">🐷</span><span class="pigt"><span class="tipc" data-tip="piggy">Копилка: <b>${p}</b></span>${p ? (b ? ` · в воскресенье добавится <b>+${b}</b> <span class="tipc" data-tip="percent">(10%)</span>` : ` · если не трогать до следующего воскресенья, добавится +${now}`) : ' · пусто. Положи сюда баллы со счёта — за каждую неделю здесь +10%.'}</span>
+  ${c > 0 ? `<div class="pigrow"><span class="pigl">Положить в копилку:</span>${pigBtns('pigput', c, 'Всё')}</div>` : ''}${p > 0 ? `<div class="pigrow"><span class="pigl">Взять на счёт:</span>${pigBtns('pigtake', p, 'Всё')}</div>` : ''}</div>${K.piggyMsg ? `<div class="note">${U.esc(K.piggyMsg)} <button class="link" data-act="piggyseen">Понятно</button></div>` : ''}`; }
 
 /* ----- Чтение ----- */
 let RD = null; /* текущая сессия чтения вслух */
@@ -10813,7 +10831,9 @@ document.addEventListener('click', e => {
     case 'key': pinKey(b.dataset.k); break;
     case 'logout': if (RD && (RD.active || RD.paused)) pauseRead(); RD = null; rememberScroll(); if (RT && RT.active) { RT.active = false; try { RT.rec.stop(); } catch (e) {} RT = null; } cur.kid = null; go('login'); break;
     case 'home': if (RD && (RD.active || RD.paused)) pauseRead(); RD = null; rememberScroll(); go('home'); break;
-    case 'piggyearly': { const K0 = S.kids[kid]; if (!(K0.piggy > 0)) break; if (!window.confirm(`Забрать ${K0.piggy} сейчас? Тогда прибавки +10% (${Math.round(K0.piggy * PIGGY_RATE)}) не будет.`)) break; K0.coins += K0.piggy; ev(kid, 'копилка досрочно', { coins: K0.coins, price: K0.piggy, text: 'без процента' }); K0.piggy = 0; save(); render(); break; }
+    case 'pigput': case 'pigtake': { const K0 = S.kids[kid], put = b.dataset.act === 'pigput', n = Math.min(Math.round(Number(b.dataset.n) || 0), Math.max(0, put ? K0.coins || 0 : K0.piggy || 0)); if (!(n > 0)) break;
+      if (put) { K0.coins -= n; K0.piggy = (K0.piggy || 0) + n; if (K0.piggyMin == null) K0.piggyMin = 0; } else { K0.piggy -= n; K0.coins += n; pigMinUpd(K0); } if (!K0.piggyWeek) K0.piggyWeek = weekStart(U.today());
+      K0.piggyMsg = ''; ev(kid, put ? 'положил в копилку' : 'взял из копилки', { coins: K0.coins, price: put ? -n : n, text: 'в копилке ' + K0.piggy }); save(); render(); break; }
     case 'voice': { const K0 = S.kids[kid]; K0.voice = K0.voice === 'm' ? 'f' : 'm'; save(); render(); say(K0.voice === 'm' ? 'Привет! Теперь задания читаю я.' : 'Привет! Теперь задания читаю я.', 'ru-RU'); break; }
     case 'fineseen': (S.kids[kid].fines || []).forEach(f => { f.seen = true; }); if (S.kids[kid].fines.length > 30) S.kids[kid].fines = S.kids[kid].fines.slice(-30); save(); render(); break;
     case 'piggyseen': S.kids[kid].piggyMsg = ''; save(); render(); break;

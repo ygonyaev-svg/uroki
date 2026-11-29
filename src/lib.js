@@ -6,7 +6,7 @@
    — про себя: на страницу есть минимальное время (не пролистать) и максимум (не «пересидеть»), а каждые две страницы —
      «Найди ошибку» по только что прочитанному. Не нашёл — эти страницы не засчитаны.
    Загадки, головоломки, задачи, шахматы и программирование теперь без баллов (играем для ума). Викторина ГП и «Мои книги» — это чтение, они остаются.
-   Баллы Читальни идут в копилку сверх дневного потолка DAY_CAP, но не больше LIB_DAY_MIN минут чтения в день. */
+   Баллы Читальни идут на счёт сверх дневного потолка DAY_CAP, но не больше LIB_DAY_MIN минут чтения в день. */
 var LIB_BLOCKS = [[15, 10], [20, 15], [30, 25]], LIB_DAY_MIN = 45, LIB_GAP = 30;
 var LIB_NOTE = 'Здесь играем для ума, без баллов. Заработать ещё можно только чтением — в Читальне.';
 var LR = null; /* живое распознавание страницы */
@@ -88,11 +88,11 @@ function libUpd(R0){ var kid = R0.kid, b = libK(kid).blk; if (!b) return;
 
 /* --- конец блока --- */
 function libFinish(kid){ var K = S.kids[kid], B = libK(kid), b = B.blk; if (!b || (b.sec || 0) < b.m * 60) return false;
-  libStop(); var pts = b.pts; K.piggy = (K.piggy || 0) + pts; if (!K.piggyWeek) K.piggyWeek = weekStart(U.today());
+  libStop(); var pts = b.pts; K.coins = (K.coins || 0) + pts;
   B.min = (B.min || 0) + b.m; B.pts = (B.pts || 0) + pts; var pg = libPage(kid), wpm = b.words && b.aloud ? Math.round(b.words / (b.sec / 60)) : '';
   K.texts = K.texts || 0;
   ev(kid, 'читальня', { subj: 'Чтение', unit: (pg && pg.t.title) || '', score: b.m + ' мин', wpm: wpm, text: (b.aloud ? 'вслух' : 'про себя') + ', страниц ' + (b.pages || 0) + (b.miss ? ', не засчитано ' + b.miss : '') + ', +' + pts + ' баллов', coins: K.coins });
-  B.msg = 'Блок ' + b.m + ' минут прочитан! +' + pts + ' в копилку.'; B.blk = null; save(); render(); window.scrollTo(0, 0); return true; }
+  B.msg = 'Блок ' + b.m + ' минут прочитан! +' + pts + ' на счёт.'; B.blk = null; save(); render(); window.scrollTo(0, 0); return true; }
 
 function libAct(act, b){
   if (act === 'libgo') { go('lib'); window.scrollTo(0, 0); return true; }

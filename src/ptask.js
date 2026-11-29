@@ -4,7 +4,7 @@
    - задачка/головоломка с вариантами ответа: ответ кнопками, баллы сразу (с 1-й попытки — все, со 2-й — половина);
    - кусок книги: ребёнок читает сам (не быстрее разумного темпа), затем вопрос с вариантами или подтверждение родителем.
    На главной ребёнка всегда есть кнопка «Задание от родителей»: неактивна, если заданий нет.
-   Баллы идут в копилку сверх дневного лимита: их размер решает родитель.
+   Баллы идут на счёт сверх дневного лимита: их размер решает родитель.
    Уроки (Ярик и Аня): задания живут на айпаде; ещё их можно прислать строкой листа «Указания» (тип «задание», подтверждение — тип «подтвердить»).
    Словоход: задания хранятся на сервере (лист «Задания», команда fam:'pt'), родитель ставит и подтверждает со своего телефона. */
 const PT_KINDS = { chore: ['Дело по дому', 'broom'], quiz: ['Задачка', 'puzzle'], read: ['Чтение', 'book'] };
@@ -25,9 +25,9 @@ function ptEv(kid, t, text, pts){ try { ev(kid, 'задание родителе
 /* --- баллы: начисляются на устройстве ребёнка, когда он входит (один раз на задание) --- */
 function ptPay(kid){ const K = S.kids[kid]; if (!K) return; K.ptPaid = K.ptPaid || []; let got = 0, names = [];
   ptOf(kid, ['ok']).forEach(t => { if (t.paid || K.ptPaid.includes(t.id)) return; const p = Math.max(0, Math.round(t.got == null ? t.pts : t.got)); K.ptPaid.push(t.id); if (K.ptPaid.length > 300) K.ptPaid = K.ptPaid.slice(-300);
-    if (p) { K.piggy = (K.piggy || 0) + p; if (!K.piggyWeek) K.piggyWeek = weekStart(U.today()); got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
+    if (p) { K.coins = (K.coins || 0) + p; got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
     t.paid = 1; ptTouch(t); ptEv(kid, t, 'баллы начислены', p); });
-  if (got) { K.ptMsg = (names.length === 1 ? 'Задание ' + names[0] + ' засчитано' : 'Задания ' + names.join(', ') + ' засчитаны') + ': +' + agree(got + ' баллов') + ' в копилку.'; save(); } }
+  if (got) { K.ptMsg = (names.length === 1 ? 'Задание ' + names[0] + ' засчитано' : 'Задания ' + names.join(', ') + ' засчитаны') + ': +' + agree(got + ' баллов') + ' на счёт.'; save(); } }
 
 /* --- синхронизация (только Словоход) --- */
 function ptSyncSoon(){ if (!FAM) return; clearTimeout(PT_T); PT_T = setTimeout(ptSync, 1500); }
@@ -67,13 +67,13 @@ function vPTask(){ const kid = cur.kid; if (!kid) return vLogin(); const t = cur
   return `<main class="wrap ${LK(kid)} ptk">${ptHead('ptlist')}<section class="lesson"><p class="eyebrow">${icon(PT_KINDS[t.kind][1])} Задание от родителей · ${PT_KINDS[t.kind][0]} · ${agree(t.pts + ' баллов')}</p>${ptBody(kid, t)}</section></main>`; }
 function vPTList(kid){ const L = ptOf(kid, ['new', 'wait']).sort((a, b) => (a.st === 'new' ? 0 : 1) - (b.st === 'new' ? 0 : 1)), D = ptOf(kid, ['ok', 'miss']).sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 5);
   const row = t => `<button class="tile pttile ${t.st === 'new' ? 'go' : t.st === 'wait' ? 'wait' : 'done'}" data-act="ptopen" data-id="${t.id}"><span class="ico">${icon(PT_KINDS[t.kind][1], 'big')}</span><span class="tt"><span class="sn">${U.esc(t.title || PT_KINDS[t.kind][0])}</span><span class="ut">${PT_KINDS[t.kind][0]} · ${t.st === 'ok' ? '+' + (t.got == null ? t.pts : t.got) + ' получено' : t.st === 'miss' ? 'без баллов' : agree(t.pts + ' баллов')}${t.st === 'wait' ? ' · ждёт проверки' : ''}</span></span></button>`;
-  return `<main class="wrap ${LK(kid)} ptk">${ptHead('home')}<section class="hello"><h1>Задания от родителей</h1><p>Сделай задание и получи баллы в копилку. Дела по дому засчитывают родители, когда проверят.</p></section>
+  return `<main class="wrap ${LK(kid)} ptk">${ptHead('home')}<section class="hello"><h1>Задания от родителей</h1><p>Сделай задание и получи баллы. Дела по дому засчитывают родители, когда проверят.</p></section>
   ${L.length ? `<section class="tiles">${L.map(row).join('')}</section>` : '<div class="card"><p>Сейчас заданий нет. Когда родители дадут новое, кнопка на главной станет яркой.</p></div>'}
   ${D.length ? `<h2 class="alwh">Уже сделано</h2><section class="tiles">${D.map(row).join('')}</section>` : ''}</main>`; }
 function ptBody(kid, t){ const P = cur.ptp || (cur.ptp = {}), say0 = `<button class="btn ghost small" data-act="ptsay">${icon('sound')} Не могу прочитать</button>`;
   const head = `<h1>${U.esc(t.title || PT_KINDS[t.kind][0])}</h1>${t.note && t.st === 'new' ? `<div class="note">Родители просят доделать: ${U.esc(t.note)}</div>` : ''}`;
-  if (t.st === 'ok' || t.st === 'miss') return head + `<div class="card win"><h2>${t.st === 'ok' ? 'Задание выполнено' : 'Задание закончено'}</h2><p>${t.st === 'ok' ? `Получено: <b>${t.got == null ? t.pts : t.got}</b> в копилку.` : 'В этот раз без баллов. В следующий раз получится!'}${t.kind === 'quiz' || (t.kind === 'read' && t.q) ? ` Правильный ответ: <b>${U.esc(t.opts[0])}</b>.` : ''}</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
-  if (t.st === 'wait') return head + (t.text && t.kind === 'chore' ? `<article class="card"><p>${U.esc(t.text).replace(/\n/g, '<br>')}</p></article>` : '') + `<div class="card"><h2>${icon('hourglass')} Ждём проверки</h2><p>Родители посмотрят и засчитают задание. Баллы сразу придут в копилку.</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
+  if (t.st === 'ok' || t.st === 'miss') return head + `<div class="card win"><h2>${t.st === 'ok' ? 'Задание выполнено' : 'Задание закончено'}</h2><p>${t.st === 'ok' ? `Получено: <b>${t.got == null ? t.pts : t.got}</b> баллов на счёт.` : 'В этот раз без баллов. В следующий раз получится!'}${t.kind === 'quiz' || (t.kind === 'read' && t.q) ? ` Правильный ответ: <b>${U.esc(t.opts[0])}</b>.` : ''}</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
+  if (t.st === 'wait') return head + (t.text && t.kind === 'chore' ? `<article class="card"><p>${U.esc(t.text).replace(/\n/g, '<br>')}</p></article>` : '') + `<div class="card"><h2>${icon('hourglass')} Ждём проверки</h2><p>Родители посмотрят и засчитают задание. Баллы сразу придут на счёт.</p></div><button class="btn big" data-act="ptlist">К заданиям</button>`;
   if (t.kind === 'chore') return head + (t.text ? `<article class="card"><p class="pttext">${U.esc(t.text).replace(/\n/g, '<br>')}</p></article>` : '') + `<div class="row">${say0}</div><button class="btn big" data-act="ptdone">Сделал${GIRL(kid) ? 'а' : ''}</button><p class="hint">Отметь, когда всё сделаешь по-настоящему. Баллы придут, когда родители проверят.</p>`;
   if (t.kind === 'read' && !(P[t.id] && P[t.id].read)) { const st = (P[t.id] = P[t.id] || {}); if (!st.t0) st.t0 = Date.now(); const left = Math.max(0, ptMinSecs(kid, t) - Math.round((Date.now() - st.t0) / 1000));
     if (left > 0) { clearTimeout(window.PT_RT); window.PT_RT = setTimeout(() => { if (cur.view === 'ptask' && cur.ptid === t.id) softRender(); }, Math.min(left, 15) * 1000 + 300); }
@@ -93,7 +93,7 @@ function vPTParent(){ const pk = cur.parentKid;
   return kidSw + ptWaitCard(pk) + ptFormCard(pk) + ptListCard(pk); }
 function ptLine(t, btns){ return `<div class="ptrow"><div><b>${U.esc(t.title || PT_KINDS[t.kind][0])}</b><br><span class="hint">${PT_KINDS[t.kind][0]} · ${agree(t.pts + ' баллов')}${t.st === 'ok' ? ' · засчитано +' + (t.got == null ? t.pts : t.got) : t.st === 'miss' ? ' · ответ неверный, без баллов' : ''}</span></div><div class="ptbtns">${btns}</div></div>`; }
 function ptWaitCard(pk){ const W = ptOf(pk, ['wait']), name = KIDS[pk].name, line = ptLine;
-  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут в копилку.</p>${W.map(t => line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
+  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут на счёт.</p>${W.map(t => line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
 function ptListCard(pk){ const line = ptLine, N = ptOf(pk, ['new']), D = ptOf(pk, ['ok', 'miss']).sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 8);
   const act = `<div class="card"><h2>Активные задания</h2>${N.length ? N.map(t => line(t, `${t.kind === 'chore' ? `<button class="btn small ghost" data-act="ptok" data-id="${t.id}">Засчитать</button>` : ''}<button class="link" data-act="ptdel" data-id="${t.id}">Убрать</button>`)).join('') : `<p class="hint">Сейчас у ребёнка нет заданий — кнопка «Задание от родителей» у него неактивна.</p>`}</div>`;
   const done = D.length ? `<div class="card"><h2>Сделано недавно</h2>${D.map(t => line(t, '')).join('')}</div>` : '';
@@ -109,7 +109,7 @@ function ptFormCard(pk){ const F = ptForm(), name = KIDS[pk].name;
   const form = `<form class="card form ptform" data-form="ptnew"><h2>Новое задание · ${U.esc(name)}</h2><div class="row">${Object.keys(PT_KINDS).map(x => `<button type="button" class="chip ${k === x ? 'on' : ''}" data-act="ptkind" data-k="${x}">${icon(PT_KINDS[x][1])} ${PT_KINDS[x][0]}</button>`).join('')}</div>${fields}
     <p class="fkql">Сколько баллов</p><div class="row">${PT_PTS.map(p => `<button type="button" class="chip ${+F.pts === p ? 'on' : ''}" data-act="ptpts" data-p="${p}">${p}</button>`).join('')}</div>
     <label>Или своё число<input id="ptf_pts" inputmode="numeric" maxlength="3" autocomplete="off" value="${PT_PTS.includes(+F.pts) ? '' : F.pts}"></label>
-    <p class="hint">1 балл = 1 минута игры. Баллы за ваши задания идут в копилку сверх дневного лимита — сколько давать, решаете вы.${k === 'quiz' ? ' За ответ с первой попытки — все баллы, со второй — половина.' : ''}${k === 'chore' ? ' Баллы придут, когда вы нажмёте «Засчитать».' : ''}</p>
+    <p class="hint">1 балл = 1 минута игры. Баллы за ваши задания идут на счёт ребёнка сверх дневного лимита — сколько давать, решаете вы.${k === 'quiz' ? ' За ответ с первой попытки — все баллы, со второй — половина.' : ''}${k === 'chore' ? ' Баллы придут, когда вы нажмёте «Засчитать».' : ''}</p>
     <button class="btn big">Дать задание</button></form>`;
   return form; }
 function ptSubmit(){ ptFormRead(); const F = ptForm(), pk = cur.parentKid, k = F.kind;
@@ -139,7 +139,7 @@ function ptAct(act, b){ const kid = cur.kid;
     case 'ptkind': ptFormRead(); ptForm().kind = b.dataset.k; render(); return true;
     case 'ptchore': { ptFormRead(); const F = ptForm(); F.title = b.dataset.t; const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
     case 'ptpts': { ptFormRead(); ptForm().pts = +b.dataset.p; const el = document.getElementById('ptf_pts'); if (el) el.value = ''; const y = window.scrollY; render(); window.scrollTo(0, y); return true; }
-    case 'ptok': { const t = ptGet(b.dataset.id); if (!t) return true; t.st = 'ok'; t.got = t.pts; t.note = ''; ptTouch(t); ptEv(t.kid, t, 'родитель засчитал', t.pts); alertMsg('Засчитано: +' + t.pts + '. Баллы придут ребёнку в копилку'); render(); return true; }
+    case 'ptok': { const t = ptGet(b.dataset.id); if (!t) return true; t.st = 'ok'; t.got = t.pts; t.note = ''; ptTouch(t); ptEv(t.kid, t, 'родитель засчитал', t.pts); alertMsg('Засчитано: +' + t.pts + '. Баллы придут ребёнку на счёт'); render(); return true; }
     case 'ptback': { const t = ptGet(b.dataset.id); if (!t) return true; const n = window.prompt('Что доделать? (можно оставить пустым)', '') ; if (n === null) return true; t.st = 'new'; t.note = String(n).trim().slice(0, 300) || 'Задание сделано не до конца.'; ptTouch(t); ptEv(t.kid, t, 'родитель вернул: ' + t.note, 0); render(); return true; }
     case 'ptdel': { const t = ptGet(b.dataset.id); if (!t || !window.confirm('Убрать задание «' + (t.title || PT_KINDS[t.kind][0]) + '»?')) return true; t.st = 'del'; ptTouch(t); ptEv(t.kid, t, 'родитель убрал задание', 0); ptPrune(); render(); return true; }
   }

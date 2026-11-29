@@ -121,7 +121,7 @@ function cgStars(lv, n, used){ if (used) return 1; const o = cgCount(cgParse(lv.
 function cgToday(kid){ return cgK(kid).pts[U.today()] || 0; }
 /* Баллы приходят в копилку, когда уроки дня сделаны; до этого лежат «в ожидании» */
 function cgPayPending(kid){ const C = cgK(kid); if (!C.pend) return; const t = U.today(); const D = S.kids[kid].days[t]; if (!(D && D.bonus) && !dayDone(kid, t)) return;
-  piggyAdd(S.kids[kid], C.pend); ev(kid, 'программирование', { subj: 'Программирование', text: `+${C.pend} баллов из ожидания в копилку` }); C.pend = 0; save(); }
+  piggyAdd(S.kids[kid], C.pend); ev(kid, 'программирование', { subj: 'Программирование', text: `+${C.pend} баллов из ожидания на счёт` }); C.pend = 0; save(); }
 
 /* --- плитка на главной --- */
 function codeTile(kid){ if (CODE_KIDS.indexOf(T(kid)) < 0) return ''; const C = cgK(kid); let won = 0; CG_LV.forEach(l => { if (C.lv[l.id] && C.lv[l.id].s) won++; });
@@ -138,7 +138,7 @@ function vCode(){ const kid = cur.kid, C = cgK(kid); cgPayPending(kid);
         return `<button class="cglv ${s ? 'won' : op ? 'open' : 'lock'}${z.l.hard ? ' hard' : ''}" data-act="cglv" data-id="${z.l.id}" ${op ? '' : 'aria-disabled="true"'}><b>${z.l.id}</b><i>${s ? '★★★'.slice(0, s) + '<s>' + '★★★'.slice(s) + '</s>' : op ? '▶' : '🔒'}</i></button>`; }).join('')}</div></section>`; }).join('');
   return `<main class="wrap ${LK(kid)} cg"><header class="bar"><button class="link" data-act="home">← На главную</button><span class="coins">${coinsHtml(S.kids[kid].coins)}</span></header>
     <section class="hello cghero"><img class="cgtoby" src="img/code-toby.webp" alt="" onerror="this.remove()"><div><p class="eyebrow">Игра</p><h1>Тоби-программист</h1><p>Щенок Тоби понимает только программы. Собери из блоков программу, и Тоби выполнит её шаг за шагом.</p>
-    <p class="hint">${LIB_NOTE}${C.pend ? ` Ждут в копилку: <b>${C.pend}</b> — придут, когда сделаешь уроки дня.` : ''}</p></div></section>${chs}</main>`; }
+    <p class="hint">${LIB_NOTE}${C.pend ? ` Ждут начисления: <b>${C.pend}</b> — придут, когда сделаешь уроки дня.` : ''}</p></div></section>${chs}</main>`; }
 
 /* --- экран уровня --- */
 let CG = null, CG_VIEW = 'map'; /* { id, prog, sel:{k,i}, run, vi, step, res, hint } */

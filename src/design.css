@@ -208,3 +208,8 @@ body[data-v="parent"] .bar .link,body[data-v="parent"] .bar{ color:#1E3A8A !impo
 .steps li,.steps li .stp{ height:48px; font-size:16px; }
 .ptext{ background:rgba(255,255,255,.98); }
 .ptext p{ font-size:22px; line-height:1.6; }
+/* Копилка 29.11: ребёнок сам кладёт и забирает — крупные кнопки */
+.piggy .pigt{ flex:1 1 220px; }
+.piggy .pigrow{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.piggy .pigl{ font-weight:700; min-width:150px; }
+.piggy .pigrow .btn{ min-height:48px; min-width:64px; font-size:18px; }
