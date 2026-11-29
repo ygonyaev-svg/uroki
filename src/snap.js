@@ -16,6 +16,9 @@ function snapMerge(L, R, rt){ try {
     ['shop', 'allow', 'xt', 'prizesSet'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
     const ids = {}; (L.msgs || []).forEach(m => { ids[m.id] = 1; }); (R.msgs || []).forEach(m => { if (!ids[m.id]) L.msgs.push(m); });
     const hw = {}; (L.hwText || []).forEach(h => { hw[h.id] = h; }); (R.hwText || []).forEach(h => { if (!hw[h.id]) L.hwText.push(h); else if (h.done) hw[h.id].done = h.done; });
+    /* 29.11: устаревшее устройство не должно второй раз штрафовать за пропуск — берём из снимка более позднюю дату занятий и дни, которых у себя нет */
+    if (R.lastDone && (!L.lastDone || R.lastDone > L.lastDone)) L.lastDone = R.lastDone; if (R.burnDate && (!L.burnDate || R.burnDate > L.burnDate)) { L.burnDate = R.burnDate; L.burnBase = R.burnBase; }
+    L.days = L.days || {}; for (const d of Object.keys(R.days || {})) if (!L.days[d]) L.days[d] = R.days[d];
     return L; }
   for (const d of Object.keys(L.days || {})) { const ll = (L.days[d] || {}).les || {}; for (const s of Object.keys(ll)) { const a = ll[s]; if (!a || a.phase === 'done') continue;
     const RD = R.days[d] || (R.days[d] = { les: {}, bonus: false }); RD.les = RD.les || {}; if (snapLesProg(a) > snapLesProg(RD.les[s])) RD.les[s] = a; } }
