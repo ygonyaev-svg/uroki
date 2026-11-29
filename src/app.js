@@ -1144,7 +1144,7 @@ document.addEventListener('click', e => {
   if (FAM && !cur.kid && ['xtadd', 'saveshop', 'delshop'].includes(act)) { const tk = act === 'xtadd' ? b.dataset.k : cur.parentKid; setTimeout(() => famSnapTouch(tk), 0); }
   const kid = cur.kid; const D = kid && dayRec(kid, cur.ds); const L = D && cur.subj && D.les[cur.subj];
   switch (act) {
-    case 'login': askPin(b.dataset.kid, () => { cur.kid = b.dataset.kid; snapCheck(cur.kid); ev(cur.kid, 'вход', {}); const K = S.kids[cur.kid]; if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); }); break;
+    case 'login': { const kd0 = b.dataset.kid; /* 29.11 Юрий: перед входом берём свежие данные и пароль с сервера — устройство со старыми данными не входит по старому паролю и не штрафует повторно */ const pre = (!TEST && typeof snapCheck === 'function' && S.cfg.sync && navigator.onLine) ? (delete SNAP_OK[kd0], Promise.race([snapCheck(kd0), new Promise(r => setTimeout(r, 5000))])) : Promise.resolve(); pre.then(() => askPin(b.dataset.kid, () => { cur.kid = b.dataset.kid; snapCheck(cur.kid); ev(cur.kid, 'вход', {}); const K = S.kids[cur.kid]; if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); })); } break;
     case 'parent': askPin('parent', () => go('parent', { kid: null, parentTab: 'home' })); break;
     case 'chpin': { const k0 = kid; askPin(k0, () => { cur.pinSet = { kid: k0 }; go('pin', { pinFor: k0, msg: 'Придумай новый код из 4 цифр' }); }, 'Введи свой старый код'); break; }
     case 'cancelpin': cur.pinSet = null; go(cur.kid ? 'home' : 'login'); break;
