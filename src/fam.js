@@ -71,7 +71,8 @@ function famAgeCfg(age){
 function famInit(){
   var k; for (k in KIDS) delete KIDS[k];
   var L = (S.fam && S.fam.kids) || [];
-  L.forEach(function(c){ var a = famAgeCfg(c.age), rd = c.rd == null || c.rd === '' ? (+c.age <= 6 ? 0 : +c.age === 7 ? 1 : 2) : +c.rd;
+  L.forEach(function(c){ var a = famAgeCfg(c.age), LVT = S.kids[c.id] && S.kids[c.id].lvt, rd = c.rd == null || c.rd === '' ? (+c.age <= 6 ? 0 : +c.age === 7 ? 1 : 2) : +c.rd;
+    if (LVT && LVT.read != null) rd = +LVT.read; /* входной тест (src/lvtest.js) важнее анкеты */
     /* Уровень чтения: тексты и объём чтения вслух; математика остаётся по возрасту */
     a.startWords = Math.round(a.startWords * [0.5, 0.8, 1, 1.4][rd]); a.norm = Math.round(a.norm * [0.7, 0.85, 1, 1.2][rd]);
     var q = function(k){ return famQv(c, k); }, sw = 1, nf = 1;
@@ -92,15 +93,18 @@ function famInit(){
     if (ac) a.cur = Object.assign({}, KIDS_TPL[a.tpl].cur, ac);
     /* Анкета «отстаёт» (mt 0–1) или «опережает» (mt 3) — математика из соседнего курса; «по возрасту» (mt 2) — своя. С 11 лет «опережает» — тоже свой курс: курс Ани (5 класс) для 12–13 лет был бы шагом назад */
     if (ac && ac.math && (mt == null || mt === 2)) { mk = null; if (mt === 2) { mk = 'age'; mp = 0; } }
+    if (LVT && LVT.math != null) mk = null; /* математика по входному тесту */
     if (mk && mk !== 'age') a.cur = Object.assign({}, a.cur || KIDS_TPL[a.tpl].cur, { math: KIDS_TPL[mk].cur.math });
-    var ls = famLangs(c), lset = ls.map(function(k){ return k + (+c.lg[k]); }).join(',');
+    if (LVT) a.cur = lvOverride(S.kids[c.id], a.cur || KIDS_TPL[a.tpl].cur); /* курсы математики и русского — по уровню теста, оформление — по возрасту */
+    var lgv = function(k){ return LVT && LVT.lg && LVT.lg[k] != null ? +LVT.lg[k] : +c.lg[k]; };
+    var ls = famLangs(c), lset = ls.map(function(k){ return k + lgv(k); }).join(',');
     if (ls.length) { var l0 = ls[0], l1 = ls[1], lc = { '': FAM_LANGS[l0][1] };
-      var lang = { name: FAM_LANGS[l0][0], src: 'Словоход', units: famLangCourse(l0, +c.lg[l0], c.age) };
-      if (l1) { lang.alt = famLangCourse(l1, +c.lg[l1], c.age); lang.altName = FAM_LANGS[l1][0]; lc._alt = FAM_LANGS[l1][1]; }
+      var lang = { name: FAM_LANGS[l0][0], src: 'Словоход', units: famLangCourse(l0, lgv(l0), c.age) };
+      if (l1) { lang.alt = famLangCourse(l1, lgv(l1), c.age); lang.altName = FAM_LANGS[l1][0]; lc._alt = FAM_LANGS[l1][1]; }
       a.cur = Object.assign({}, a.cur || KIDS_TPL[a.tpl].cur, { lang: lang }); a.lc = lc; }
     else { a.cur = Object.assign({}, a.cur || KIDS_TPL[a.tpl].cur); delete a.cur.lang; a.order = KIDS_TPL[a.tpl].order.filter(function(sj){ return sj !== 'lang'; }); } /* «Не изучать» везде — иностранного языка в плане нет */
-    a.read = famReadList((rd >= 2 && c.age >= 12 ? READ_T : rd >= 3 && c.age >= 9 ? READ_A : (rd <= 1 && c.age <= 7) || (rd === 0 && c.age <= 10) ? READ_S.concat(READ_Y) : rd <= 2 && c.age <= 10 ? READ_Y : KIDS_TPL[a.tpl].read).filter(function(t){ return !/Ярик/.test(t.text || ''); }), c.done); /* 6–7 лет и нечитающие до 10 — короткие тексты; 8–10 лет — классика 2–4 классов (Мамин-Сибиряк, Гаршин, Аксаков…); тексты «про Ярика» — только в Уроках */
-    KIDS[c.id] = Object.assign({}, KIDS_TPL[a.tpl], a, { name: c.name, rdLv: rd, age: +c.age, grade: c.age + ' ' + U.pl(+c.age, 'год', 'года', 'лет'), sex: c.sex || '', look: c.look || famLookOf(c) });
+    a.read = famReadList((rd >= 2 && c.age >= 12 ? READ_T : rd <= 1 && c.age >= 11 ? READ_Y : rd >= 3 && c.age >= 9 ? READ_A : (rd <= 1 && c.age <= 7) || (rd === 0 && c.age <= 10) ? READ_S.concat(READ_Y) : rd <= 2 && c.age <= 10 ? READ_Y : KIDS_TPL[a.tpl].read).filter(function(t){ return !/Ярик/.test(t.text || ''); }), c.done); /* 6–7 лет и нечитающие до 10 — короткие тексты; 8–10 лет — классика 2–4 классов (Мамин-Сибиряк, Гаршин, Аксаков…); тексты «про Ярика» — только в Уроках */
+    KIDS[c.id] = Object.assign({}, KIDS_TPL[a.tpl], a, { name: c.name, rdLv: rd, age: +c.age, grade: c.age + ' ' + U.pl(+c.age, 'год', 'года', 'лет'), sex: c.sex || '', look: c.look || famLookOf(c), lvSig: JSON.stringify(LVT || null) });
     var th = famThemeOf(c); if (th) THEME['k:' + c.id] = th; else delete THEME['k:' + c.id];
     if (!S.kids[c.id]) S.kids[c.id] = newKid(); if (c.pin) S.kids[c.id].pin = c.pin;
     var K = S.kids[c.id], ms = mk ? mt + '|' + mk : ''; if (ms && K.mathSet !== ms) { K.pos.math = mp; K.mathSet = ms; }
