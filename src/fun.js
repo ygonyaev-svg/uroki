@@ -1,6 +1,6 @@
 /* ===== Всегда доступно: Загадки, Головоломки, Задачи на смекалку =====
    Подключается через ALWAYS (см. app.js: alwaysTiles / vAlways). Стиль ES5 — для старого Safari.
-   Баллы маленькие, с дневным лимитом на каждый раздел; идут в копилку, как PRO. Засчитывается первый ответ. */
+   Баллы маленькие, с дневным лимитом на каждый раздел; идут на счёт, как PRO. Засчитывается первый ответ. */
 var ALWAYS = window.ALWAYS || (window.ALWAYS = []);
 var FUN_CAP = { zag: 5, pz: 6, zad: 6 };
 function funK(kid){ var K = S.kids[kid]; if (!K.fun) K.fun = { z: {}, p: {}, q: {}, day: '', got: {} }; var F = K.fun; if (F.day !== U.today()) { F.day = U.today(); F.got = {}; } return F; }
