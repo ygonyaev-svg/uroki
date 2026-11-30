@@ -1196,7 +1196,7 @@ body.th-doll .card h2,body.th-doll .card h3{ color:#D6337F; }
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v29858eb5 */
+<script>/* v542f4d59 */
 var FAM = 0;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -11760,7 +11760,15 @@ setInterval(() => { if (cur.kid && !TEST && cur.view !== 'parent' && ((sleepNow(
 const cur = { kid:null, view:'login', subj:null, ds:U.today(), K(){ return KIDS[this.kid]; }, pinFor:null, onPin:null, parentTab:'home', parentKid:'yarik', msg:'' };
 const app = () => document.getElementById('app');
 function go(view, extra){ try { sayStop(); } catch (e) {} try { micStop(); } catch (e) {} try { if (view !== 'lib') libStop(); } catch (e) {} Object.assign(cur, { view, bought: null, rview: null, rtask: null, rtry: null, rtCheck: null, rtDraft: '' }, extra || {}); render(); window.scrollTo(0, 0);
+  if (view === 'home' && cur.kid) homeScroll();
   if (view === 'lesson' && cur.kid && cur.subj) { const D = S.kids[cur.kid].days[cur.ds], L = D && D.les[cur.subj]; if (L && L.scrollY && L.scrollY.ph === (L.phase || '') + (L.fphase || '')) { const y = L.scrollY.y; setTimeout(() => window.scrollTo(0, y), 60); } } }
+/* 30.11 Ярик: после урока главная сама прокручивается к следующему уроку, а не открывается с самого верха.
+   Новые записки, штрафы и задания от родителей выше уроков не пропускаем. Повтор через полсекунды — если картинки сдвинули раскладку, а ребёнок ещё не листал. */
+function homeScroll(){ const pick = () => { const m = app(); if (cur.view !== 'home' || !m) return null; const t = m.querySelector('.tiles .tile:not(.done):not(.locked)') || m.querySelector('.card.win') || m.querySelector('.tiles'); if (!t) return null;
+    const a = m.querySelector('.note, .finec, .ptbtn.on'), top = el => el.getBoundingClientRect().top + (window.pageYOffset || 0);
+    let y = top(t) - 110; if (a && top(a) < top(t)) y = Math.min(y, top(a) - 16); return Math.max(0, Math.round(y)); };
+  let set = -1; setTimeout(() => { const y = pick(); if (y == null) return; window.scrollTo(0, y); set = window.pageYOffset || 0; }, 60);
+  setTimeout(() => { if (set < 0 || Math.abs((window.pageYOffset || 0) - set) > 4) return; const y = pick(); if (y != null && Math.abs(y - set) > 4) window.scrollTo(0, y); }, 600); }
 /* Запоминаем, докуда ребёнок долистал текст, чтобы вернуться на то же место */
 function rememberScroll(){ if (cur.view !== 'lesson' || !cur.kid || !cur.subj) return; const D = S.kids[cur.kid].days[cur.ds], L = D && D.les[cur.subj]; if (L) { L.scrollY = { ph: (L.phase || '') + (L.fphase || ''), y: window.scrollY || 0 }; save(); } }
 /* В шапке — только свои баллы, одно число (Юрий 29.11: дети думали, что баллы и копилка — две разные суммы) */
