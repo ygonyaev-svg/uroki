@@ -237,7 +237,7 @@ function render(){
   if (FAM) famBody();
   app().innerHTML = (TEST ? testBar() : '') + (FAM ? sexify(v, cur.view === 'parent' ? cur.parentKid : cur.kid) : v); afterRender();
 }
-function afterRender(){ lvAfter(); const f = app().querySelector('[autofocus]'); if (f) try { f.focus(); } catch (e) {} }
+function afterRender(){ lvAfter(); if (typeof moAfter === 'function') moAfter(); const f = app().querySelector('[autofocus]'); if (f) try { f.focus(); } catch (e) {} }
 
 function vSetup(){
   return `<main class="wrap narrow"><header class="hero"><p class="eyebrow">Первый запуск</p><h1>Уроки для Ярика и Ани</h1><p>Придумайте четыре цифры для родителя и для каждого ребёнка. Код родителя нужен, чтобы выдавать награды и смотреть отчёты.</p></header>

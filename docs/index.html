@@ -990,6 +990,60 @@ body[data-v="parent"] .bar .link,body[data-v="parent"] .bar{ color:#1E3A8A !impo
 .ptmsg{ margin-top:12px; }
 .ptform .fkql{ margin:12px 0 6px; font-weight:700; font-size:16px; }
 
+/* motion.css — «живой» интерфейс (30.11): пружинящие кнопки, вход экранов, монетки в копилку, искры за верный ответ, лёгкое движение иконок.
+   Только transform/opacity (не тормозит на старом iPad), всё выключается при «Уменьшить движение». Префикс mo- — чтобы не пересекаться с зимним оформлением. */
+.btn,.opt,.tile,.kidcard,.ptbtn,.key{ -webkit-tap-highlight-color:transparent; transition:transform .34s cubic-bezier(.34,1.8,.5,1), box-shadow .2s ease; }
+.btn:active,.opt:not(:disabled):active,.tile:not(.locked):active,.kidcard:active,.key:active{ transition-duration:.06s; }
+.opt:not(:disabled):active{ transform:translateY(4px) scale(.97); }
+.tile:not(.locked):active{ transform:scale(.96); }
+
+/* вход экрана: плавно проявляется, карточки и кнопки подъезжают по очереди */
+.mo-enter{ -webkit-animation:moFade .28s ease-out both; animation:moFade .28s ease-out both; }
+.mo-enter .mo-up{ -webkit-animation:moUp .42s cubic-bezier(.2,1.25,.4,1) both; animation:moUp .42s cubic-bezier(.2,1.25,.4,1) both; }
+@-webkit-keyframes moFade{ from{ opacity:0; } to{ opacity:1; } } @keyframes moFade{ from{ opacity:0; } to{ opacity:1; } }
+@-webkit-keyframes moUp{ from{ opacity:0; -webkit-transform:translateY(18px) scale(.98); } to{ opacity:1; -webkit-transform:none; } }
+@keyframes moUp{ from{ opacity:0; transform:translateY(18px) scale(.98); } to{ opacity:1; transform:none; } }
+/* новое задание в уроке — карточка мягко въезжает сбоку */
+.mo-next{ -webkit-animation:moNext .34s cubic-bezier(.2,1.1,.4,1) both; animation:moNext .34s cubic-bezier(.2,1.1,.4,1) both; }
+@-webkit-keyframes moNext{ from{ opacity:0; -webkit-transform:translateX(28px); } to{ opacity:1; -webkit-transform:none; } }
+@keyframes moNext{ from{ opacity:0; transform:translateX(28px); } to{ opacity:1; transform:none; } }
+
+/* монетки летят в счёт / из счёта */
+.mo-coin{ position:fixed; left:0; top:0; width:32px; height:32px; margin:-16px 0 0 -16px; z-index:60; pointer-events:none; vertical-align:0;
+  transition:-webkit-transform .72s cubic-bezier(.45,-0.35,.6,1), transform .72s cubic-bezier(.45,-0.35,.6,1), opacity .2s ease .62s; }
+.coins.mo-bump{ -webkit-animation:moBump .45s cubic-bezier(.3,1.8,.5,1); animation:moBump .45s cubic-bezier(.3,1.8,.5,1); }
+.coins.mo-dip{ -webkit-animation:moDip .4s ease; animation:moDip .4s ease; }
+@-webkit-keyframes moBump{ 40%{ -webkit-transform:scale(1.22); } } @keyframes moBump{ 40%{ transform:scale(1.22); } }
+@-webkit-keyframes moDip{ 40%{ -webkit-transform:translateY(3px) scale(.94); } } @keyframes moDip{ 40%{ transform:translateY(3px) scale(.94); } }
+.coins{ display:inline-block; }
+/* монетка в шапке иногда поблёскивает */
+.bar .coins .coin{ display:inline-block; -webkit-animation:moGlint 7s ease-in-out 2s infinite; animation:moGlint 7s ease-in-out 2s infinite; }
+@-webkit-keyframes moGlint{ 0%,86%,100%{ -webkit-transform:none; } 90%{ -webkit-transform:rotate(-18deg) scale(1.18); } 95%{ -webkit-transform:rotate(10deg) scale(1.08); } }
+@keyframes moGlint{ 0%,86%,100%{ transform:none; } 90%{ transform:rotate(-18deg) scale(1.18); } 95%{ transform:rotate(10deg) scale(1.08); } }
+
+/* искры вокруг верного ответа (свои ромбики, не эмодзи) */
+.mo-spark{ position:fixed; left:0; top:0; width:12px; height:12px; margin:-6px 0 0 -6px; z-index:59; pointer-events:none; border-radius:2px; background:#F7C142; box-shadow:0 0 0 2px rgba(255,255,255,.85);
+  transition:-webkit-transform .6s cubic-bezier(.15,.9,.3,1), transform .6s cubic-bezier(.15,.9,.3,1), opacity .35s ease .3s; }
+.mo-spark.c2{ background:#34C27A; } .mo-spark.c3{ background:#4C9BE8; } .mo-spark.c4{ background:#F2668B; }
+
+/* главная: иконки незаконченных уроков слегка покачиваются, каждая в своём ритме */
+body[data-v="home"] .tile.new .ico,body[data-v="home"] .tile.go .ico{ -webkit-animation:moBob 3.6s ease-in-out infinite; animation:moBob 3.6s ease-in-out infinite; }
+body[data-v="home"] .tile:nth-child(2n) .ico{ -webkit-animation-delay:-1.2s; animation-delay:-1.2s; }
+body[data-v="home"] .tile:nth-child(3n) .ico{ -webkit-animation-delay:-2.3s; animation-delay:-2.3s; }
+body[data-v="home"] .tile.locked .ico{ -webkit-animation:none; animation:none; }
+@-webkit-keyframes moBob{ 0%,100%{ -webkit-transform:none; } 50%{ -webkit-transform:translateY(-4px) rotate(-3deg); } }
+@keyframes moBob{ 0%,100%{ transform:none; } 50%{ transform:translateY(-4px) rotate(-3deg); } }
+/* «Все уроки сделаны» — карточка подпрыгивает */
+.card.win.mo-enter-win{ -webkit-animation:moWin .7s cubic-bezier(.3,1.7,.5,1) both; animation:moWin .7s cubic-bezier(.3,1.7,.5,1) both; }
+@-webkit-keyframes moWin{ from{ -webkit-transform:scale(.85); opacity:0; } to{ -webkit-transform:none; opacity:1; } }
+@keyframes moWin{ from{ transform:scale(.85); opacity:0; } to{ transform:none; opacity:1; } }
+
+@media (prefers-reduced-motion: reduce){
+  .mo-enter,.mo-enter .mo-up,.mo-next,.coins.mo-bump,.coins.mo-dip,.bar .coins .coin,body[data-v="home"] .tile .ico,.card.win.mo-enter-win{ -webkit-animation:none !important; animation:none !important; }
+  .btn,.opt,.tile,.kidcard,.ptbtn,.key{ transition:none; }
+  .mo-coin,.mo-spark{ display:none; }
+}
+
 /* ===== Аня: факультеты (цвета поверх «Школы волшебства») и викторина ===== */
 body.anya.h-s .wrap{ --acc:#1a6b3c; --accsoft:#e3efe6; --gold:#c0c7cf; }
 body.anya.h-s .btn{ background:linear-gradient(#1f7a46,#0f3d24); color:#e5e7eb; box-shadow:0 6px 0 #072414; }
@@ -1196,7 +1250,7 @@ body.th-doll .card h2,body.th-doll .card h3{ color:#D6337F; }
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v29858eb5 */
+<script>/* vff00d130 */
 var FAM = 0;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -11547,6 +11601,88 @@ function lvCard(k){ var K = S.kids[k], r = K && K.lvt, g = GIRL(k);
     : '<p class="hint">' + U.esc(KIDS[k].name) + ' ещё не проходил' + (g ? 'а' : '') + ' тест. Он занимает 10–15 минут и ставит уровень отдельно по чтению, русскому, математике и языкам.</p>') +
     '<button class="btn" data-act="lvstart" data-k="' + k + '">' + (r ? 'Пройти тест заново' : 'Пройти тест сейчас') + '</button><p class="hint">Дайте устройство ребёнку: тест начнётся сразу.</p></div>'; }
 
+/* motion.js — анимации интерфейса (30.11): вход экранов, смена задания, монетки летят в счёт, искры за верный ответ.
+   Работает после каждого render(); только transform/opacity и transition (старый iPad Safari, без Element.animate). */
+var MO = { view: null, kid: null, coins: {}, task: '', spark: '', x: null, y: null, t: 0 };
+function moOff(){ try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+(function(){
+  /* iOS включает :active только если на странице есть touchstart */
+  document.addEventListener('touchstart', function(){}, { passive: true });
+  function mark(e){ var p = e.touches && e.touches[0] ? e.touches[0] : e; MO.x = p.clientX; MO.y = p.clientY; MO.t = Date.now(); }
+  document.addEventListener('touchstart', mark, { passive: true, capture: true });
+  document.addEventListener('mousedown', mark, true);
+})();
+function moTapPt(){
+  if (MO.x != null && Date.now() - MO.t < 4000) return { x: MO.x, y: MO.y };
+  return { x: window.innerWidth / 2, y: window.innerHeight * 0.55 };
+}
+function moCountUp(b, from, to){
+  var n = 0, steps = 14; b.textContent = from;
+  var t = setInterval(function(){ n++; b.textContent = n >= steps ? to : Math.round(from + (to - from) * n / steps); if (n >= steps) clearInterval(t); }, 45);
+}
+function moCoins(from, to){
+  var box = document.querySelector('.bar .coins'); if (!box) return;
+  var b = box.querySelector('b'), r = box.getBoundingClientRect(), d = to - from;
+  var hx = r.left + 18, hy = r.top + r.height / 2, p = moTapPt();
+  var up = d > 0, n = Math.min(10, Math.max(3, Math.round(Math.abs(d) / 3)));
+  var sx = up ? p.x : hx, sy = up ? p.y : hy, ex = up ? hx : p.x, ey = up ? hy : p.y;
+  if (b && up) b.textContent = from;
+  for (var i = 0; i < n; i++) (function(i){
+    var c = document.createElement('span'); c.className = 'coin mo-coin';
+    var jx = (Math.random() - .5) * 60, jy = (Math.random() - .5) * 40;
+    c.style.webkitTransform = c.style.transform = 'translate(' + (sx + jx) + 'px,' + (sy + jy) + 'px) scale(1.15)';
+    document.body.appendChild(c);
+    setTimeout(function(){ c.style.webkitTransform = c.style.transform = 'translate(' + ex + 'px,' + ey + 'px) scale(.7)'; c.style.opacity = '0'; }, 30 + i * 60);
+    setTimeout(function(){ if (c.parentNode) c.parentNode.removeChild(c); }, 950 + i * 60);
+  })(i);
+  var land = 700 + (n - 1) * 60;
+  setTimeout(function(){ var bx = document.querySelector('.bar .coins'); if (!bx) return; bx.classList.remove('mo-bump', 'mo-dip'); void bx.offsetWidth; bx.classList.add(up ? 'mo-bump' : 'mo-dip'); var bb = bx.querySelector('b'); if (bb && up) moCountUp(bb, from, to); }, up ? 520 : 80);
+  if (b && up) setTimeout(function(){ var bb = document.querySelector('.bar .coins b'); if (bb && bb.textContent != String(to)) bb.textContent = to; }, land + 900);
+}
+function moSpark(el){
+  var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (var i = 0; i < 10; i++) (function(i){
+    var s = document.createElement('span'); s.className = 'mo-spark c' + (1 + i % 4);
+    var a = i / 10 * Math.PI * 2, R = Math.max(r.width, r.height) * .5 + 20 + Math.random() * 24;
+    s.style.webkitTransform = s.style.transform = 'translate(' + cx + 'px,' + cy + 'px) rotate(45deg) scale(.4)';
+    document.body.appendChild(s);
+    setTimeout(function(){ s.style.webkitTransform = s.style.transform = 'translate(' + (cx + Math.cos(a) * R) + 'px,' + (cy + Math.sin(a) * R * .7) + 'px) rotate(' + (45 + i * 30) + 'deg) scale(1)'; s.style.opacity = '0'; }, 20);
+    setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 800);
+  })(i);
+}
+function moAfter(){
+  try {
+    var root = app(), main = root && root.querySelector('main'), off = moOff();
+    var kid = cur.kid && S.kids[cur.kid] ? cur.kid : null, view = cur.view;
+    var changed = view !== MO.view || kid !== MO.kid;
+    /* вход экрана */
+    if (changed && main && !off) {
+      main.classList.add('mo-enter');
+      var els = main.querySelectorAll('.card,.tile,.kidcard,.opts .opt,.big'), k = 0;
+      for (var i = 0; i < els.length && k < 14; i++) { if (els[i].parentNode.closest && els[i].parentNode.closest('.mo-up')) continue; els[i].classList.add('mo-up'); els[i].style.webkitAnimationDelay = els[i].style.animationDelay = (60 + k * 45) + 'ms'; k++; }
+      var win = main.querySelector('.card.win'); if (win) { win.classList.remove('mo-up'); win.classList.add('mo-enter-win'); }
+      setTimeout(function(){ main.classList.remove('mo-enter'); var u = main.querySelectorAll('.mo-up'); for (var j = 0; j < u.length; j++) u[j].classList.remove('mo-up'); }, 60 + k * 45 + 480);
+    }
+    /* новое задание внутри урока */
+    var q = main && main.querySelector('.card.task .q'), qs = q ? (view + '|' + (q.textContent || '').slice(0, 80)) : '';
+    var counter = main && main.querySelector('.counter'), sig = qs + '|' + (counter ? counter.textContent : '');
+    if (!changed && q && sig !== MO.task && !off) { var card = q.closest ? q.closest('.card') : q.parentNode; card.classList.add('mo-next'); setTimeout(function(){ card.classList.remove('mo-next'); }, 400); }
+    MO.task = sig;
+    /* искры за верный ответ (только если ответ первый и без ошибки) */
+    var right = main && main.querySelector('.opt.right');
+    if (right && !main.querySelector('.opt.wrong') && !off && MO.spark !== sig) moSpark(right);
+    MO.spark = right ? sig : '';
+    /* монетки */
+    if (kid) {
+      var c = +S.kids[kid].coins || 0, was = MO.coins[kid];
+      if (was != null && c !== was && !changed && !off) moCoins(was, c);
+      else if (was != null && c > was && kid === MO.kid && !off) moCoins(was, c);
+      MO.coins[kid] = c;
+    }
+    MO.view = view; MO.kid = kid;
+  } catch (e) {}
+}
+
 /* ===== Настройка детей ===== */
 CUR_Y.lang = { name:'Языки', src:'Português: 2.º–3.º ano (gramática, ortografia) и English', units: PT_NAT, old: PT_Y, alt: EN_UNITS, altName:'English' };
 CUR_A.logic.alt = A_FIN; CUR_A.logic.altName = 'Финансы'; CUR_Y.world.alt = Y_FIN; CUR_Y.world.altName = 'Деньги'; CUR_Y.world.altSrc = 'Финансовая грамотность (по стандартам Jump$tart, K-5)';
@@ -11786,7 +11922,7 @@ function render(){
   if (FAM) famBody();
   app().innerHTML = (TEST ? testBar() : '') + (FAM ? sexify(v, cur.view === 'parent' ? cur.parentKid : cur.kid) : v); afterRender();
 }
-function afterRender(){ lvAfter(); const f = app().querySelector('[autofocus]'); if (f) try { f.focus(); } catch (e) {} }
+function afterRender(){ lvAfter(); if (typeof moAfter === 'function') moAfter(); const f = app().querySelector('[autofocus]'); if (f) try { f.focus(); } catch (e) {} }
 
 function vSetup(){
   return `<main class="wrap narrow"><header class="hero"><p class="eyebrow">Первый запуск</p><h1>Уроки для Ярика и Ани</h1><p>Придумайте четыре цифры для родителя и для каждого ребёнка. Код родителя нужен, чтобы выдавать награды и смотреть отчёты.</p></header>
