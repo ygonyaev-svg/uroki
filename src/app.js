@@ -211,7 +211,15 @@ setInterval(() => { if (cur.kid && !TEST && cur.view !== 'parent' && ((sleepNow(
 const cur = { kid:null, view:'login', subj:null, ds:U.today(), K(){ return KIDS[this.kid]; }, pinFor:null, onPin:null, parentTab:'home', parentKid:'yarik', msg:'' };
 const app = () => document.getElementById('app');
 function go(view, extra){ try { sayStop(); } catch (e) {} try { micStop(); } catch (e) {} try { if (view !== 'lib') libStop(); } catch (e) {} Object.assign(cur, { view, bought: null, rview: null, rtask: null, rtry: null, rtCheck: null, rtDraft: '' }, extra || {}); render(); window.scrollTo(0, 0);
+  if (view === 'home' && cur.kid) homeScroll();
   if (view === 'lesson' && cur.kid && cur.subj) { const D = S.kids[cur.kid].days[cur.ds], L = D && D.les[cur.subj]; if (L && L.scrollY && L.scrollY.ph === (L.phase || '') + (L.fphase || '')) { const y = L.scrollY.y; setTimeout(() => window.scrollTo(0, y), 60); } } }
+/* 30.11 Ярик: после урока главная сама прокручивается к следующему уроку, а не открывается с самого верха.
+   Новые записки, штрафы и задания от родителей выше уроков не пропускаем. Повтор через полсекунды — если картинки сдвинули раскладку, а ребёнок ещё не листал. */
+function homeScroll(){ const pick = () => { const m = app(); if (cur.view !== 'home' || !m) return null; const t = m.querySelector('.tiles .tile:not(.done):not(.locked)') || m.querySelector('.card.win') || m.querySelector('.tiles'); if (!t) return null;
+    const a = m.querySelector('.note, .finec, .ptbtn.on'), top = el => el.getBoundingClientRect().top + (window.pageYOffset || 0);
+    let y = top(t) - 110; if (a && top(a) < top(t)) y = Math.min(y, top(a) - 16); return Math.max(0, Math.round(y)); };
+  let set = -1; setTimeout(() => { const y = pick(); if (y == null) return; window.scrollTo(0, y); set = window.pageYOffset || 0; }, 60);
+  setTimeout(() => { if (set < 0 || Math.abs((window.pageYOffset || 0) - set) > 4) return; const y = pick(); if (y != null && Math.abs(y - set) > 4) window.scrollTo(0, y); }, 600); }
 /* Запоминаем, докуда ребёнок долистал текст, чтобы вернуться на то же место */
 function rememberScroll(){ if (cur.view !== 'lesson' || !cur.kid || !cur.subj) return; const D = S.kids[cur.kid].days[cur.ds], L = D && D.les[cur.subj]; if (L) { L.scrollY = { ph: (L.phase || '') + (L.fphase || ''), y: window.scrollY || 0 }; save(); } }
 /* В шапке — только свои баллы, одно число (Юрий 29.11: дети думали, что баллы и копилка — две разные суммы) */
