@@ -966,11 +966,14 @@ function readSteps(t, rest, L){ const s = ['Разминка', 'Читаю вс�
 function readLim(kid, L){ if (L && L.lim) return L.lim; const lim = wordsLimit(kid); if (!KIDS[kid].rplan) return lim; /* по плану текст подобран по силам — читается вслух целиком */ const n = rpWc(readText(kid).text); return n <= rpBand(kid).hi * 1.4 ? Math.max(lim, n) : lim; }
 function silentMin(kid, rest){ const w = rest.split(/\s+/).filter(Boolean).length; return Math.min(900, Math.round(w / (KIDS[kid].norm * 2.5) * 60)); }
 let RT = null; /* пересказ голосом */
+/* Android Chrome присылает пересказ накопительно (каждый результат повторяет предыдущий) — 29.11 у Филлипа вышло «у птиц у птиц у птиц…» и 0 из 6. Склеиваем без повторов. */
+function srJoin(res){ const parts = []; for (let i = 0; i < res.length; i++) { const t = String(res[i][0].transcript || '').trim(); if (!t) continue; const last = parts[parts.length - 1]; if (last && t.toLowerCase().startsWith(last.toLowerCase())) parts[parts.length - 1] = t; else if (last && last.toLowerCase().startsWith(t.toLowerCase())) continue; else parts.push(t); } return parts.join(' '); }
+function deRep(text){ let w = String(text).split(/\s+/).filter(Boolean); const k = x => normW(x); for (let n = 4; n >= 1; n--) { const out = []; for (let i = 0; i < w.length; i++) { out.push(w[i]); if (out.length >= 2 * n) { const a = out.slice(-2 * n, -n).map(k).join(' '), b = out.slice(-n).map(k).join(' '); if (a && a === b) out.splice(-n, n); } } w = out; } return w.join(' '); }
 function retellStart(){
   const ta = document.getElementById('rtxt'), had = ta ? ta.value.trim() : '';
   const R0 = RT = { active: true, base: had, cur: '', text: had, t0: Date.now() };
   const rec = new SR(); rec.lang = 'ru-RU'; rec.continuous = true; rec.interimResults = true; R0.rec = rec;
-  rec.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += ' ' + e.results[i][0].transcript; R0.cur = s; R0.text = (R0.base + ' ' + s).trim(); const el = document.getElementById('rtxt'); if (el) el.value = R0.text; };
+  rec.onresult = e => { const s = srJoin(e.results); R0.cur = s; R0.text = (R0.base + ' ' + s).trim(); const el = document.getElementById('rtxt'); if (el) el.value = R0.text; };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') R0.denied = true; };
   rec.onend = () => { R0.base += ' ' + R0.cur; R0.cur = ''; if (R0.active && !R0.denied) setTimeout(() => { try { rec.start(); } catch (e) {} }, 120); };
   try { rec.start(); } catch (e) {}
@@ -996,7 +999,7 @@ function retellTips(r){ const tips = []; if (r.words < 40) tips.push('Расск
   return tips.length ? `<p class="hint">${tips.join(' ')}</p>` : ''; }
 function retellResHtml(r){ return `<div class="fb ${r.score >= .6 ? 'ok' : 'try'}">Ты вспомнил(а) ${r.hit.length} из ${r.n} главных вещей. ${retellTips(r)}</div>`; }
 function retellCheck(){
-  const kid = cur.kid, L = dayRec(kid, cur.ds).les.read, t = readText(kid), el = document.getElementById('rtxt'), text = ((el && el.value) || '').trim();
+  const kid = cur.kid, L = dayRec(kid, cur.ds).les.read, t = readText(kid), el = document.getElementById('rtxt'), text = deRep(((el && el.value) || '').trim());
   if (RT) { RT.active = false; try { RT.rec && RT.rec.stop(); } catch (e) {} RT = null; }
   L.rtDraft = text; const r = retellScore(t, text);
   if (r.words < 12) { L.rtTries = (L.rtTries || 0) + 1; save(); render(); alertMsg('Расскажи подробнее — хотя бы несколько предложений'); return; }
@@ -1067,7 +1070,7 @@ function stopRead(){
       const lv1 = readLv(kid, K.readBest).i; if (lv1 > lv0 && b0 > 0) { res.lvup = lv1; (K.badges = K.badges || []).push({ t: 'read', lv: lv1, d: cur.ds, wpm }); piggyAdd(K, 10); ev(kid, 'новый уровень чтения', { subj: 'Чтение', unit: readLvList(kid)[lv1][1], wpm }); } }
     K.words += reached; K.reading.push({ d: cur.ds, title: readText(kid).title, wpm, acc, lang: 'ru', errs: errs.slice(0, 10) });
     ev(kid, 'чтение вслух', { subj: 'Чтение', unit: readText(kid).title, wpm, acc: acc == null ? '' : Math.round(acc * 100) + '%', words: reached, secs: res.secs, errs: useSR ? errs.join(', ') : 'темп по времени: айпад не слушал чтение' + (RD.denied ? ' (микрофон не разрешён)' : SR ? '' : ' (нет распознавания речи)') + `; ${reached} слов за ${res.secs} с` });
-  } else { const L = dayRec(kid, cur.ds).les[cur.subj]; L.fres = res; L.fphase = 'qs'; S.kids[kid].reading.push({ d: cur.ds, title: L.ftitle, wpm, acc, lang: L.tr === '_alt' ? 'en' : 'pt' }); ev(kid, 'чтение вслух', { subj: L.tr === '_alt' ? 'English' : 'Português', unit: L.ftitle, wpm, acc: acc == null ? '' : Math.round(acc * 100) + '%', errs: errs.join(', ') }); }
+  } else { const L = dayRec(kid, cur.ds).les[cur.subj]; L.fres = res; L.fphase = 'qs'; S.kids[kid].reading.push({ d: cur.ds, title: L.ftitle, wpm, acc, lang: LCODE(kid, L.tr).slice(0, 2) }); ev(kid, 'чтение вслух', { subj: LNAME(kid, L.tr), unit: L.ftitle, wpm, acc: acc == null ? '' : Math.round(acc * 100) + '%', errs: errs.join(', ') }); }
   save(); render();
 }
 function progressFactor(kid){ const K = S.kids[kid]; const n = K.reading.filter(x => x.lang === 'ru').length; return Math.min(1, .6 + n * .01); }
@@ -1082,6 +1085,8 @@ function readAnswer(v){
 /* ----- Чтение на португальском / английском внутри урока языков ----- */
 function foreignList(L){ const f = FLANG(cur.kid, L.tr); return f === 'en' ? READ_EN : f === 'pt' ? READ_PT : []; }
 /* Язык дорожки «Языки»: '' — основной (португальский), '_alt' — английский; в «Словоходе» задаёт анкета (KIDS[kid].lc) */
+/* Название языка для журнала — по коду дорожки (в «Словоходе» английский может быть основным, 29.11 у Тима писалось «Português») */
+function LNAME(kid, tr){ return { en:'English', pt:'Português', fr:'Français', es:'Español', de:'Deutsch', it:'Italiano' }[LCODE(kid, tr).slice(0, 2)] || LCODE(kid, tr); }
 function LCODE(kid, tr){ const lc = kid && KIDS[kid] && KIDS[kid].lc; return (lc && lc[tr || '']) || (tr === '_alt' ? 'en-GB' : 'pt-PT'); }
 function FLANG(kid, tr){ return LCODE(kid, tr).slice(0, 2); }
 function startForeign(kid, L){ const K = S.kids[kid]; const key = L.tr === '_alt' ? 'enRead' : 'ptRead'; const list = foreignList(L).filter(t => T(kid) === 'anya' || t.lvl === 1 || (K.pos[key] || 0) >= 3); const t = list[(K.pos[key] || 0) % list.length]; L.fid = t.id; L.ftitle = t.title; L.fphase = 'read'; L.fans = []; L.fq = t.qs.length; L.fi = 0; }
@@ -1097,7 +1102,7 @@ function vForeign(kid, L){
 }
 function foreignAnswer(v){ const kid = cur.kid, L = dayRec(kid, cur.ds).les[cur.subj], t = curForeign(L); const r = U.rng(U.h(L.fid + cur.ds)); const qs = t.qs.map(([q, a, ...w]) => ({ q, a, opts: r.shuffle([a, ...w]) })); const q = qs[L.fi];
   const a = L.fans[L.fi] || (L.fans[L.fi] = { tries: 0, wrong: [] }); if (a.final) return; a.tries++; const ok = v === q.a; if (!ok) a.wrong.push(v);
-  if (ok || a.tries >= 1) { a.final = true; a.ok = ok; ev(kid, 'ответ', { subj: L.tr === '_alt' ? 'English' : 'Português', unit: t.title, q: q.q, ans: v, right: q.a, ok: ok && a.tries === 1 ? 'верно' : ok ? 'со 2-й попытки' : 'ошибка' }); }
+  if (ok || a.tries >= 1) { a.final = true; a.ok = ok; ev(kid, 'ответ', { subj: LNAME(kid, L.tr), unit: t.title, q: q.q, ans: v, right: q.a, ok: ok && a.tries === 1 ? 'верно' : ok ? 'со 2-й попытки' : 'ошибка' }); }
   save(); render(); }
 
 /* ----- Магазин ----- */
