@@ -539,6 +539,15 @@ html.fam body:not(.yarik):not(.anya) .wrap.pp > p.hint{ background:var(--card); 
 .goal{ display:grid; gap:6px; } .goal .prog{ margin:0; }
 .goalin{ display:flex; gap:8px; align-items:center; } .goalin input{ width:110px; font-size:18px; padding:8px 10px; border-radius:12px; border:1px solid var(--soft); }
 .shop .goalit{ grid-column:1/-1; }
+/* Входной тест уровня (src/lvtest.js) */
+.lvt-c h1{ margin:.2em 0 .4em; }
+.lvt-big{ font-size:44px; font-weight:700; text-align:center; letter-spacing:.04em; margin:10px 0 16px; }
+.lvt-lead{ font-size:22px; line-height:1.5; margin-bottom:12px; padding:12px 14px; border-radius:12px; background:rgba(0,0,0,.04); }
+.lvt-pic{ font-size:34px; line-height:1.4; text-align:center; margin:8px 0 14px; word-spacing:6px; }
+.lvt-pic .ic{ width:44px; height:44px; }
+.lvt-pico .opt{ min-height:96px; }
+.lvt-pico .opt .ic{ width:64px; height:64px; }
+.lvt-text{ font-size:21px; line-height:1.6; margin:10px 0 18px; }
 
 /* ===== Яркое оформление (сгенерировано tools/theme_css.py) ===== */
 :root:root{ color-scheme:light; --paper:#f0f9ff; --grid:transparent; --ink:#1f2a44; --ink2:#55607a; --line:#e2e8f0; --card:#ffffff; --soft:#f1f5f9;
@@ -1039,7 +1048,7 @@ html.fam body:not(.yarik):not(.anya) .fkints .chip.on{ background:#2D4A32; color
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v67c19e9a */
+<script>/* v1ff913ed */
 var FAM = 1;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -10353,6 +10362,7 @@ function ppForm(k0, val){
 
 /* ----- Учёба подробно: карточки вместо таблиц ----- */
 function vReport(kid){
+  lvSync(kid);
   const K = S.kids[kid], d = KIDS[kid], g = GIRL(kid);
   const subs = Object.entries(d.cur).filter(([k, c]) => c.units).map(([k, c]) => { const rows = [['', c.units, c.name]].concat(c.alt ? [['_alt', c.alt, c.altName]] : []);
     return rows.map(([tr, list, nm]) => { const i = Math.min(K.pos[k + tr] || 0, list.length), n0 = list.filter(u => !u.cont).length; const tried = list.filter(u => K.stats[u.id]); const a = tried.length ? Math.round(tried.reduce((s, u) => s + acc(K, u.id), 0) / tried.length * 100) : null;
@@ -10363,7 +10373,7 @@ function vReport(kid){
   const rd = K.reading.slice(-6).reverse().map(r => `<li>${r.d.slice(5).split('-').reverse().join('.')} · ${U.esc(r.title)} — <b>${r.wpm}</b> сл/мин${r.acc == null ? '' : ', точность ' + Math.round(r.acc * 100) + '%'}${(r.errs || []).length ? `<br><span class="hint">ошибки: ${U.esc(r.errs.join(', '))}</span>` : ''}</li>`).join('');
   const fbs = S.log.filter(e => e.kid === d.name && e.type === 'урок завершён').slice(-8).reverse().map(e => `<li>${e.t.slice(5, 10).split('-').reverse().join('.')} · ${U.esc(U.noEmo(e.subj))}: ${e.grade} (${e.score})${e.diff ? ' · ' + U.esc(e.diff) : ''}${e.text ? ' · «' + U.esc(e.text) + '»' : ''}</li>`).join('');
   const errs = S.log.filter(e => e.kid === d.name && e.type === 'ответ' && e.ok === 'ошибка').slice(-10).reverse().map(e => `<li><b>${U.esc(U.noEmo(e.subj))}</b>: ${U.esc(strip(e.q))} — ответ «${U.esc(e.ans)}», надо «${U.esc(e.right)}»</li>`).join('');
-  return `<div class="card"><h2>${U.esc(d.name)}: прочитано слов ${K.words}</h2>${subs}</div>
+  return `${lvCard(kid)}<div class="card"><h2>${U.esc(d.name)}: прочитано слов ${K.words}</h2>${subs}</div>
   <div class="card"><h2>Чтение вслух</h2>${rd ? `<ul class="plain pp-list">${rd}</ul>` : `<p>Ещё не читал${g ? 'а' : ''}.</p>`}<p class="hint">Норма к концу года: ${d.norm} ${U.pl(d.norm, 'слово', 'слова', 'слов')} в минуту. Сейчас читает вслух по ${wordsLimit(kid)} ${U.pl(wordsLimit(kid), 'слову', 'слова', 'слов')} за урок.</p></div>
   ${weak ? `<div class="card"><h2>Над чем поработать</h2><ul class="plain pp-list">${weak}</ul></div>` : ''}
   <details class="card pp-more"><summary>Последние ошибки${errs ? '' : ' — нет'}</summary>${errs ? `<ul class="plain pp-list">${errs}</ul>` : ''}</details>
@@ -10495,7 +10505,8 @@ function famAgeCfg(age){
 function famInit(){
   var k; for (k in KIDS) delete KIDS[k];
   var L = (S.fam && S.fam.kids) || [];
-  L.forEach(function(c){ var a = famAgeCfg(c.age), rd = c.rd == null || c.rd === '' ? (+c.age <= 6 ? 0 : +c.age === 7 ? 1 : 2) : +c.rd;
+  L.forEach(function(c){ var a = famAgeCfg(c.age), LVT = S.kids[c.id] && S.kids[c.id].lvt, rd = c.rd == null || c.rd === '' ? (+c.age <= 6 ? 0 : +c.age === 7 ? 1 : 2) : +c.rd;
+    if (LVT && LVT.read != null) rd = +LVT.read; /* входной тест (src/lvtest.js) важнее анкеты */
     /* Уровень чтения: тексты и объём чтения вслух; математика остаётся по возрасту */
     a.startWords = Math.round(a.startWords * [0.5, 0.8, 1, 1.4][rd]); a.norm = Math.round(a.norm * [0.7, 0.85, 1, 1.2][rd]);
     var q = function(k){ return famQv(c, k); }, sw = 1, nf = 1;
@@ -10516,15 +10527,18 @@ function famInit(){
     if (ac) a.cur = Object.assign({}, KIDS_TPL[a.tpl].cur, ac);
     /* Анкета «отстаёт» (mt 0–1) или «опережает» (mt 3) — математика из соседнего курса; «по возрасту» (mt 2) — своя. С 11 лет «опережает» — тоже свой курс: курс Сони (5 класс) для 12–13 лет был бы шагом назад */
     if (ac && ac.math && (mt == null || mt === 2)) { mk = null; if (mt === 2) { mk = 'age'; mp = 0; } }
+    if (LVT && LVT.math != null) mk = null; /* математика по входному тесту */
     if (mk && mk !== 'age') a.cur = Object.assign({}, a.cur || KIDS_TPL[a.tpl].cur, { math: KIDS_TPL[mk].cur.math });
-    var ls = famLangs(c), lset = ls.map(function(k){ return k + (+c.lg[k]); }).join(',');
+    if (LVT) a.cur = lvOverride(S.kids[c.id], a.cur || KIDS_TPL[a.tpl].cur); /* курсы математики и русского — по уровню теста, оформление — по возрасту */
+    var lgv = function(k){ return LVT && LVT.lg && LVT.lg[k] != null ? +LVT.lg[k] : +c.lg[k]; };
+    var ls = famLangs(c), lset = ls.map(function(k){ return k + lgv(k); }).join(',');
     if (ls.length) { var l0 = ls[0], l1 = ls[1], lc = { '': FAM_LANGS[l0][1] };
-      var lang = { name: FAM_LANGS[l0][0], src: 'Словоход', units: famLangCourse(l0, +c.lg[l0], c.age) };
-      if (l1) { lang.alt = famLangCourse(l1, +c.lg[l1], c.age); lang.altName = FAM_LANGS[l1][0]; lc._alt = FAM_LANGS[l1][1]; }
+      var lang = { name: FAM_LANGS[l0][0], src: 'Словоход', units: famLangCourse(l0, lgv(l0), c.age) };
+      if (l1) { lang.alt = famLangCourse(l1, lgv(l1), c.age); lang.altName = FAM_LANGS[l1][0]; lc._alt = FAM_LANGS[l1][1]; }
       a.cur = Object.assign({}, a.cur || KIDS_TPL[a.tpl].cur, { lang: lang }); a.lc = lc; }
     else { a.cur = Object.assign({}, a.cur || KIDS_TPL[a.tpl].cur); delete a.cur.lang; a.order = KIDS_TPL[a.tpl].order.filter(function(sj){ return sj !== 'lang'; }); } /* «Не изучать» везде — иностранного языка в плане нет */
-    a.read = famReadList((rd >= 2 && c.age >= 12 ? READ_T : rd >= 3 && c.age >= 9 ? READ_A : (rd <= 1 && c.age <= 7) || (rd === 0 && c.age <= 10) ? READ_S.concat(READ_Y) : rd <= 2 && c.age <= 10 ? READ_Y : KIDS_TPL[a.tpl].read).filter(function(t){ return !/Глеб/.test(t.text || ''); }), c.done); /* 6–7 лет и нечитающие до 10 — короткие тексты; 8–10 лет — классика 2–4 классов (Мамин-Сибиряк, Гаршин, Аксаков…); тексты «про Глеба» — только в Уроках */
-    KIDS[c.id] = Object.assign({}, KIDS_TPL[a.tpl], a, { name: c.name, rdLv: rd, age: +c.age, grade: c.age + ' ' + U.pl(+c.age, 'год', 'года', 'лет'), sex: c.sex || '', look: c.look || famLookOf(c) });
+    a.read = famReadList((rd >= 2 && c.age >= 12 ? READ_T : rd <= 1 && c.age >= 11 ? READ_Y : rd >= 3 && c.age >= 9 ? READ_A : (rd <= 1 && c.age <= 7) || (rd === 0 && c.age <= 10) ? READ_S.concat(READ_Y) : rd <= 2 && c.age <= 10 ? READ_Y : KIDS_TPL[a.tpl].read).filter(function(t){ return !/Глеб/.test(t.text || ''); }), c.done); /* 6–7 лет и нечитающие до 10 — короткие тексты; 8–10 лет — классика 2–4 классов (Мамин-Сибиряк, Гаршин, Аксаков…); тексты «про Глеба» — только в Уроках */
+    KIDS[c.id] = Object.assign({}, KIDS_TPL[a.tpl], a, { name: c.name, rdLv: rd, age: +c.age, grade: c.age + ' ' + U.pl(+c.age, 'год', 'года', 'лет'), sex: c.sex || '', look: c.look || famLookOf(c), lvSig: JSON.stringify(LVT || null) });
     var th = famThemeOf(c); if (th) THEME['k:' + c.id] = th; else delete THEME['k:' + c.id];
     if (!S.kids[c.id]) S.kids[c.id] = newKid(); if (c.pin) S.kids[c.id].pin = c.pin;
     var K = S.kids[c.id], ms = mk ? mt + '|' + mk : ''; if (ms && K.mathSet !== ms) { K.pos.math = mp; K.mathSet = ms; }
@@ -11065,6 +11079,218 @@ function prizeArtName(it){ var s = (it.id || '') + ' ' + (it.name || ''); for (v
 function prizeArt(it, cls){ return '<img class="prart ' + (cls || '') + '" src="img/art/pr-' + prizeArtName(it) + '.webp" alt="" loading="lazy" onerror="this.remove()">'; }
 function scrArt(name, cls){ return '<img class="scrart ' + (cls || '') + '" src="img/art/' + name + '.webp" alt="" onerror="this.remove()">'; }
 
+/* ===== Входной тест уровня по предметам (29.11.2026, Юрий) =====
+   Дети-экспаты: возраст не совпадает с уровнем (13 лет, а русский — на уровне 1 класса; математика — наоборот впереди).
+   Короткий адаптивный тест (двоичный поиск по ступеням, на ступени 2 верных из 3) ставит уровень ОТДЕЛЬНО по каждому предмету:
+   чтение → русский → математика → иностранные языки. Программа предмета берётся по уровню, а оформление, тексты-подача
+   и интерфейс остаются по возрасту. Ребёнок свой уровень «1 класс» не видит — только родитель.
+   Словоход: тест сам запускается при первом входе ребёнка (и у уже занимающихся — один раз). Уроки и Словоход: родитель
+   запускает заново в «Учёба» → «Входной тест». Результат: S.kids[k].lvt = { math, rus: 0–7 (0 — подготовка, 1–7 — класс),
+   read: 0–3 (как анкета), wpm, lg: { pt, en: 0–3 }, at }. */
+var LVT_G = ['подготовка к школе', '1 класс', '2 класс', '3 класс', '4 класс', '5 класс', '6 класс', '7 класс'];
+var LVT_RD = ['пока не читает или читает по слогам', 'читает медленно, с трудом', 'читает уверенно', 'читает много и быстро'];
+var LVT_LG = ['с нуля', 'немного знает', 'общается в школе', 'говорит свободно'];
+var LVT_SUBJ = { read: 'Чтение', rus: 'Русский язык', math: 'Математика', pt: 'Португальский', en: 'Английский' };
+function lvR(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function lvPick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function lvMix(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function lvN(x){ return String(x).replace('-', '−').replace('.', ','); }
+/* Числовой ответ и три правдоподобных неверных */
+function lvNum(q, a, extra){ var c = (extra || []).concat([a + 1, a - 1, a + 10, a - 10, a + 2, a - 2, a + 100]), w = [];
+  c.forEach(function(x){ x = Math.round(x * 1000) / 1000; if (x !== a && x >= 0 && w.indexOf(x) < 0 && w.length < 3) w.push(x); });
+  return { q: q, a: lvN(a), w: w.map(lvN) }; }
+function lvDec(x){ return Math.round(x * 100) / 100; }
+var LVT_THINGS = [['🍎', 'яблок'], ['🐟', 'рыбок'], ['⭐', 'звёздочек'], ['⚽', 'мячей']];
+
+/* Математика по ступеням: 0 — подготовка (счёт до 10) … 7 — 7 класс (уравнения, формулы) */
+var LVT_MATH = [
+  [function(){ var n = lvR(4, 9), t = lvPick(LVT_THINGS), o = lvNum('Сколько ' + t[1] + '?', n, [n + 1, n - 1, n + 2]); o.pic = new Array(n + 1).join(t[0] + ' '); return o; },
+   function(){ var a = lvMix([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 4), m = Math.max.apply(null, a); return { q: 'Какое число самое большое?', a: String(m), w: a.filter(function(x){ return x !== m; }).map(String) }; },
+   function(){ var a = lvR(2, 5), b = lvR(1, 4); return lvNum('Сколько будет ' + a + ' + ' + b + '?', a + b); }],
+  [function(){ var a = lvR(6, 9), b = lvR(11 - a, 9); return lvNum('Сколько будет ' + a + ' + ' + b + '?', a + b); },
+   function(){ var c = lvR(11, 17), d = lvR(c - 9, 9); return lvNum('Сколько будет ' + c + ' − ' + d + '?', c - d); },
+   function(){ var a = lvR(11, 15), b = lvR(3, 6); return lvNum('У Пети было ' + a + ' конфет. ' + b + ' из них он отдал другу. Сколько конфет осталось у Пети?', a - b); }],
+  [function(){ var a = lvR(2, 6) * 10 + lvR(5, 9), b = lvR(1, 2) * 10 + lvR(5, 9); return lvNum('Сколько будет ' + a + ' + ' + b + '?', a + b, [a + b - 10]); },
+   function(){ var a = lvR(5, 9) * 10 + lvR(0, 4), b = lvR(1, 3) * 10 + lvR(5, 9); return lvNum('Сколько будет ' + a + ' − ' + b + '?', a - b, [a - b + 10]); },
+   function(){ var g = lvR(11, 16), b = lvR(10, 15); return lvNum('В классе ' + g + ' девочек и ' + b + ' мальчиков. Сколько всего детей в классе?', g + b); }],
+  [function(){ var a = lvR(6, 9), b = lvR(6, 9); return lvNum('Сколько будет ' + a + ' × ' + b + '?', a * b, [a * b + a, a * b - b]); },
+   function(){ var a = lvR(6, 9), b = lvR(6, 9); return lvNum('Сколько будет ' + (a * b) + ' : ' + a + '?', b, [b + 1, b - 1, a]); },
+   function(){ var a = lvR(2, 4) * 100 + lvR(5, 7) * 10 + lvR(5, 9), b = lvR(1, 3) * 100 + lvR(5, 8) * 10 + lvR(3, 9); return lvNum('Сколько будет ' + a + ' + ' + b + '?', a + b, [a + b - 100, a + b - 10]); }],
+  [function(){ var a = lvR(2, 4) * 100 + lvR(1, 8) * 10 + lvR(2, 9), b = lvR(3, 7); return lvNum('Сколько будет ' + a + ' × ' + b + '?', a * b, [a * b - 10, a * b + 100]); },
+   function(){ var b = lvR(3, 7), c = lvR(102, 189); return lvNum('Сколько будет ' + (b * c) + ' : ' + b + '?', c, [c + 10, c - 10, c + 1]); },
+   function(){ var a = lvR(4, 8) * 1000 + lvR(1, 3) * 100 + lvR(0, 4) * 10, b = lvR(1, 3) * 1000 + lvR(5, 9) * 100 + lvR(5, 9) * 10; return lvNum('Сколько будет ' + U_sp(a) + ' − ' + U_sp(b) + '?', a - b, [a - b + 1000, a - b + 100]); }],
+  [function(){ var a = lvR(11, 39) / 10, b = lvR(105, 199) / 100, s = lvDec(a + b); return { q: 'Сколько будет ' + lvN(a) + ' + ' + lvN(b) + '?', a: lvN(s), w: [lvN(lvDec(s + 1)), lvN(lvDec(a + b / 10)), lvN(lvDec(s - 0.1))] }; },
+   function(){ var n = lvPick([7, 8, 9, 11]), a = lvR(1, 3), b = lvR(1, 3); return { q: 'Сколько будет ' + a + '/' + n + ' + ' + b + '/' + n + '?', a: (a + b) + '/' + n, w: [(a + b) + '/' + (2 * n), (a + b + 1) + '/' + n, (a * b) + '/' + n] }; },
+   function(){ var a = lvPick([1.5, 2.5, 0.25, 1.25, 0.75]), b = 4; return lvNum('Сколько будет ' + lvN(a) + ' × ' + b + '?', a * b, [a * b / 10, a * b + 1, a * b * 10]); }],
+  [function(){ var a = lvR(5, 9), b = lvR(a + 2, 15); return { q: 'Сколько будет −' + a + ' + ' + b + '?', a: String(b - a), w: [lvN(-(a + b)), lvN(a - b), String(a + b)] }; },
+   function(){ var a = lvR(2, 7), b = lvR(3, 8); return { q: 'Сколько будет (−' + a + ') · (−' + b + ')?', a: String(a * b), w: [lvN(-a * b), String(a + b), lvN(-(a + b))] }; },
+   function(){ return lvPick([{ q: 'Сколько будет 1/2 + 1/3?', a: '5/6', w: ['2/5', '2/6', '1/6'] }, { q: 'Сколько будет 1/4 + 1/6?', a: '5/12', w: ['2/10', '1/5', '2/24'] }, { q: 'Сколько будет 2/3 − 1/4?', a: '5/12', w: ['1/1', '1/12', '3/7'] }]); }],
+  [function(){ var x = lvR(3, 9), b = lvR(2, 9), c = 2 * x + b; return lvNum('Реши уравнение: 2x + ' + b + ' = ' + c + '. Чему равен x?', x, [c - b, x + 1, (c + b) / 2]); },
+   function(){ var b = lvR(2, 8), c = lvR(2, 9), x = b + c; return lvNum('Реши уравнение: 3x − ' + b + ' = 2x + ' + c + '. Чему равен x?', x, [Math.abs(c - b) || x + 2, x + 1, x - 1]); },
+   function(){ var a = lvPick([3, 4, 5]); return { q: 'Раскрой скобки: (x + ' + a + ')²', a: 'x² + ' + 2 * a + 'x + ' + a * a, w: ['x² + ' + a * a, 'x² + ' + a + 'x + ' + a * a, 'x² + ' + 2 * a + 'x + ' + 2 * a] }; },
+   function(){ return { q: 'Сколько будет 2³ · 2²?', a: '32', w: ['64', '10', '12'] }; }]
+];
+function U_sp(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
+/* Русский язык: понимание слов + грамматика по классам. [вопрос, ответ, неверные…] */
+var LVT_RUS = [
+  [['Какое слово лишнее?', 'стол', 'кот', 'собака', 'лиса'], ['Какое слово начинается со звука [м]?', 'мама', 'папа', 'дом', 'кот'], ['Сколько слогов в слове «машина»?', '3', '2', '4', '1'], ['Какое слово лишнее?', 'мяч', 'яблоко', 'груша', 'слива']],
+  [['Как правильно написать?', 'жираф', 'жыраф', 'жирав', 'жераф'], ['Как правильно написать?', 'чашка', 'чяшка', 'чашька', 'чяшька'], ['Как правильно написать?', 'щука', 'щюка', 'шука', 'щукя'], ['Как правильно написать предложение?', 'Мы живём в Лиссабоне.', 'мы живём в лиссабоне.', 'Мы живём в лиссабоне.', 'мы живём в Лиссабоне.'], ['Сколько гласных букв в слове «лиса»?', '2', '1', '3', '4']],
+  [['Какое слово написано правильно?', 'дуб', 'дуп', 'дубь', 'дупь'], ['Подбери слово с противоположным значением к слову «весёлый».', 'грустный', 'смешной', 'быстрый', 'добрый'], ['Какое слово отвечает на вопрос «что делает?»', 'бежит', 'бег', 'быстрый', 'дорога'], ['Какое слово написано правильно?', 'берёза', 'бирёза', 'берёса', 'бярёза'], ['Где правильно разделено для переноса слово «пальто»?', 'паль-то', 'па-льто', 'пальт-о', 'п-альто']],
+  [['Какое слово — имя прилагательное?', 'зелёный', 'лес', 'растёт', 'тихо'], ['Какого рода слово «тень»?', 'женского', 'мужского', 'среднего', 'у него нет рода'], ['Какое слово с приставкой?', 'переход', 'ходок', 'ходить', 'ход'], ['Что значит слово «ветхий»?', 'очень старый, разваливается', 'новый и прочный', 'большой и тяжёлый', 'весёлый'], ['Найди корень в слове «подснежник».', 'снеж', 'под', 'ник', 'подснеж']],
+  [['Какое окончание пропущено: «Мы гуляли в тёмн… лесу»?', 'ом', 'ам', 'ым', 'ем'], ['Как правильно: «Он пиш…т письмо»?', 'пишет', 'пишит', 'пишот', 'пишат'], ['Как правильно: «Мне нужно учит…ся»?', 'учиться', 'учится', 'учитса', 'учитьса'], ['Что значит «неприступная крепость»?', 'её очень трудно захватить', 'она стоит у дороги', 'она старая и пустая', 'в неё никто не ходит'], ['Как правильно: «Птица сидит на берёз…»?', 'берёзе', 'берёзи', 'берёзу', 'берёзы']],
+  [['Как правильно?', 'чёрный', 'чорный', 'чёрнный', 'черный с о'], ['Как правильно?', 'ненавидеть', 'не навидеть', 'ни навидеть', 'ненавидить'], ['Найди подлежащее: «Утром в саду запели птицы».', 'птицы', 'утром', 'в саду', 'запели'], ['Что значит «бежать опрометью»?', 'очень быстро, не оглядываясь', 'медленно и осторожно', 'по кругу', 'на цыпочках'], ['Сколько грамматических основ в предложении «Солнце село, и стало темно»?', '2', '1', '3', '4']],
+  [['Как правильно?', 'деревянный', 'деревяный', 'дереванный', 'деревяннный'], ['Как правильно?', 'приехать', 'преехать', 'проехать в гости к бабушке нельзя', 'пиехать'], ['Как правильно?', 'прекрасный', 'прикрасный', 'прекрастный', 'прекрассный'], ['Как правильно образовать сравнительную степень от слова «хороший»?', 'лучше', 'хорошее', 'более хорошее', 'хорошейше'], ['Как правильно?', 'пол-апельсина', 'пол апельсина', 'полапельсина', 'пол_апельсина']],
+  [['Найди деепричастие.', 'читая', 'читающий', 'читать', 'чтение'], ['Найди причастие.', 'бегущий', 'бегом', 'бег', 'бегая'], ['Как правильно?', 'прочитанная книга', 'прочитаная книга', 'прочитанная кника', 'прачитанная книга'], ['Как правильно: «Мы пошли гулять (не)смотря на дождь»?', 'несмотря', 'не смотря', 'нисмотря', 'не-смотря'], ['Как правильно?', 'по-моему', 'по моему', 'помоему', 'по-моиму']]
+];
+/* правки после самопроверки: убраны варианты-«шутки», которые подсказывают ответ */
+LVT_RUS[5][0] = ['Как правильно?', 'чёрный', 'чорный', 'чёрнный', 'чьорный'];
+LVT_RUS[6][1] = ['Как правильно?', 'приехать', 'преехать', 'пириехать', 'приехоть'];
+
+/* Чтение: 1 — слово → картинка, 2 — предложение, 3 — короткий текст (темп ≥ 40 сл/мин), 4 — длинный текст с подвохом (≥ 90 сл/мин) */
+var LVT_WORDS = [['собака', '🐶'], ['лиса', '🦊'], ['ёж', '🦔'], ['рыба', '🐟'], ['сова', '🦉'], ['дом', '🏠'], ['мяч', '⚽'], ['луна', '🌙'], ['ключ', '🔑'], ['панда', '🐼'], ['заяц', '🐰'], ['яблоко', '🍎'], ['медведь', '🐻'], ['волк', '🐺'], ['черепаха', '🐢'], ['лягушка', '🐸'], ['дельфин', '🐬'], ['подарок', '🎁'], ['дерево', '🌳']];
+var LVT_SENT = [
+  ['Маша положила в корзину яблоко и пошла к бабушке.', 'Что Маша положила в корзину?', 'яблоко', 'грушу', 'хлеб', 'мяч'],
+  ['Утром выпал снег, и дети взяли санки.', 'Что взяли дети?', 'санки', 'мяч', 'лыжи', 'зонт'],
+  ['Кот спрятался под диван, потому что испугался грома.', 'Почему кот спрятался?', 'испугался грома', 'хотел есть', 'замёрз', 'играл'],
+  ['Папа починил велосипед, и Петя поехал в парк.', 'Куда поехал Петя?', 'в парк', 'в школу', 'в магазин', 'на речку'],
+  ['Вечером бабушка испекла пирог с вишней.', 'Какой пирог испекла бабушка?', 'с вишней', 'с яблоками', 'с капустой', 'с мясом']
+];
+var LVT_TEXT = [
+  { min: 40, text: 'Летом Оля жила у дедушки в деревне. Каждое утро она ходила к речке и кормила уток хлебом. Однажды утки не приплыли. Оля долго ждала, а потом увидела, что к берегу подходит большая собака соседа. Утки боялись её и спрятались в камышах.',
+    qs: [['Почему утки не приплыли?', 'боялись собаки', 'не хотели хлеба', 'улетели на юг', 'уснули'], ['Где Оля жила летом?', 'у дедушки в деревне', 'у бабушки в городе', 'на море', 'в лагере']] },
+  { min: 90, text: 'Маяк стоял на скале у самого моря. Смотритель Андрей зажигал огонь каждый вечер, даже когда погода была ясной и тихой. Соседи из посёлка удивлялись: зачем тратить керосин, если корабли и так видят берег? Андрей только улыбался. Однажды осенью с моря пришёл густой туман. Рыбаки возвращались домой и не видели даже собственных рук. Тогда они заметили слабый жёлтый свет высоко над водой и повернули лодки к нему. Все вернулись целыми. На следующее утро соседи принесли смотрителю целую корзину рыбы и больше никогда не спрашивали, зачем он зажигает огонь в хорошую погоду.',
+    qs: [['Почему рыбаки вернулись целыми?', 'увидели свет маяка', 'туман быстро рассеялся', 'их встретили соседи', 'им помог ветер'], ['Почему соседи перестали удивляться смотрителю?', 'поняли, что маяк нужен в любую погоду', 'смотритель подарил им рыбу', 'смотритель уехал из посёлка', 'маяк сломался']] }
+];
+
+/* Иностранные языки: 1 — слова, 2 — простые фразы, 3 — грамматика свободного владения */
+var LVT_LANG = {
+  pt: [
+    [['🐶 — это по-португальски…', 'cão', 'gato', 'peixe', 'coelho'], ['🍎 — это по-португальски…', 'maçã', 'pera', 'pão', 'água'], ['🏠 — это по-португальски…', 'casa', 'carro', 'escola', 'mesa'], ['Что значит «obrigado»?', 'спасибо', 'пожалуйста', 'привет', 'пока'], ['Что значит «vermelho»?', 'красный', 'синий', 'зелёный', 'жёлтый']],
+    [['Eu ___ português.', 'falo', 'fala', 'falamos', 'falar'], ['Ela ___ dez anos.', 'tem', 'é', 'está', 'faz'], ['Что значит «Estou com fome»?', 'Я хочу есть', 'Я устал', 'Мне холодно', 'Я спешу'], ['Onde ___ a tua mochila?', 'está', 'é', 'tem', 'são'], ['Ontem nós ___ ao parque.', 'fomos', 'vamos', 'iremos', 'ir']],
+    [['Se eu ___ dinheiro, comprava uma bicicleta.', 'tivesse', 'tenho', 'terei', 'tive'], ['Espero que tu ___ bem.', 'estejas', 'estás', 'estar', 'estiveste'], ['Quando ___ a casa, telefona-me.', 'chegares', 'chegas', 'chegaste', 'chegavas'], ['Qual é o sinónimo de «contente»?', 'feliz', 'triste', 'zangado', 'cansado'], ['O livro ___ pelo meu avô.', 'foi escrito', 'escreveu', 'foi escrever', 'escrevia']]
+  ],
+  en: [
+    [['🐶 — это по-английски…', 'dog', 'cat', 'fish', 'bird'], ['🍎 — это по-английски…', 'apple', 'pear', 'bread', 'water'], ['🏠 — это по-английски…', 'house', 'car', 'school', 'table'], ['Что значит «thank you»?', 'спасибо', 'пожалуйста', 'привет', 'пока'], ['Что значит «red»?', 'красный', 'синий', 'зелёный', 'жёлтый']],
+    [['She ___ ten years old.', 'is', 'are', 'am', 'be'], ['I ___ football every day.', 'play', 'plays', 'playing', 'am play'], ['Yesterday we ___ to the park.', 'went', 'go', 'goes', 'going'], ['Что значит «I am hungry»?', 'Я хочу есть', 'Я устал', 'Мне холодно', 'Я спешу'], ['There ___ two cats in the garden.', 'are', 'is', 'am', 'be']],
+    [['If I ___ rich, I would travel the world.', 'were', 'am', 'will be', 'be'], ['She has lived here ___ 2020.', 'since', 'for', 'from', 'at'], ['I wish I ___ more free time.', 'had', 'have', 'will have', 'having'], ['When we arrived, the film ___ already ___.', 'had … started', 'has … started', 'did … start', 'is … starting'], ['He suggested ___ a taxi.', 'taking', 'to take', 'take', 'took']]
+  ]
+};
+
+/* ---------- Ход теста ---------- */
+var LV = null;
+function lvLangsOf(kid){ if (!FAM) return ['pt', 'en']; var c = famKid(kid); return c ? famLangs(c).filter(function(l){ return LVT_LANG[l]; }) : []; }
+function lvStart(kid, back){
+  var age = +(KIDS[kid].age || (kid === 'anya' ? 11 : 8)), e = Math.max(0, Math.min(7, age - 6));
+  LV = { kid: kid, back: back || 'home', age: age, subs: ['read', 'rus', 'math'].concat(lvLangsOf(kid)), si: -1, res: { lg: {} }, intro: true };
+  LV.start = { read: age >= 9 ? 2 : 1, rus: Math.max(0, e - 2), math: Math.max(0, e - 1) };
+  lvNextSubj(); cur.kid = kid; go('lvtest');
+}
+function lvMax(s){ return s === 'math' ? 7 : s === 'rus' ? 7 : s === 'read' ? 4 : 3; }
+function lvMin(s){ return s === 'math' || s === 'rus' ? 0 : 1; }
+function lvNextSubj(){
+  LV.si++; var s = LV.subs[LV.si];
+  /* не читает — русский и языки письменно не проверить: русский с грамоты, язык оставляем по анкете родителя */
+  while (s && LV.res.read === 0 && s !== 'math') { if (s === 'rus') LV.res.rus = 0; LV.si++; s = LV.subs[LV.si]; }
+  if (!s) { LV.done = true; return lvFinish(); }
+  var lo = lvMin(s) - 1, hi = lvMax(s) + 1, st = LV.start[s] != null ? LV.start[s] : lvMin(s);
+  LV.st = { s: s, lo: lo, hi: hi, m: Math.max(lvMin(s), Math.min(lvMax(s), st)), ok: 0, bad: 0, used: {} }; LV.intro = true; lvItem();
+}
+function lvItem(){ var st = LV.st, s = st.s, m = st.m, it;
+  if (s === 'math') { var gs = LVT_MATH[m].filter(function(f, i){ return !st.used[m + ':' + i]; }); if (!gs.length) gs = LVT_MATH[m]; var gi = LVT_MATH[m].indexOf(lvPick(gs)); st.used[m + ':' + gi] = 1; it = LVT_MATH[m][gi](); it.say = 1; }
+  else if (s === 'rus') { var r = lvFresh(LVT_RUS[m], st, m); it = { q: r[0], a: r[1], w: r.slice(2) }; }
+  else if (s === 'read') {
+    if (m === 1) { var wd = lvFresh(LVT_WORDS, st, m), ot = lvMix(LVT_WORDS.filter(function(x){ return x !== wd; })).slice(0, 3); it = { q: 'Прочитай слово и найди картинку', big: wd[0], a: wd[1], w: ot.map(function(x){ return x[1]; }), pico: 1 }; }
+    else if (m === 2) { var se = lvFresh(LVT_SENT, st, m); it = { q: se[1], lead: se[0], a: se[2], w: se.slice(3) }; }
+    else { var T = LVT_TEXT[m - 3]; it = { text: T.text, min: T.min, qs: T.qs, qi: 0, whole: 1 }; }
+  } else { var lq = lvFresh(LVT_LANG[s][m - 1], st, m); it = { q: lq[0], a: lq[1], w: lq.slice(2) }; }
+  if (it.w) it.opts = lvMix([it.a].concat(it.w));
+  LV.it = it; if (it.text) it.t0 = 0;
+}
+function lvFresh(list, st, m){ var free = list.filter(function(x, i){ return !st.used[m + ':' + i]; }); if (!free.length) free = list; var x = lvPick(free); st.used[m + ':' + list.indexOf(x)] = 1; return x; }
+/* Ответ: на ступени нужно 2 верных (из не более 3); текст решает сразу */
+function lvAnswer(v){ var it = LV.it, st = LV.st, pass = null;
+  if (it.whole) { var q = it.qs[it.qi]; it.okAll = (it.okAll !== false) && v === q[1]; it.qi++; if (it.qi < it.qs.length) { it.opts = null; return render(); }
+    pass = it.okAll && it.wpm >= it.min; if (it.okAll && st.m === 3) LV.res.wpm = it.wpm; if (it.okAll && st.m === 4) LV.res.wpm = it.wpm; }
+  else { if (v === it.a) st.ok++; else st.bad++; if (st.ok >= 2) pass = true; else if (st.bad >= 2) pass = false; }
+  if (pass === null) { lvItem(); return render(); }
+  if (pass) st.lo = st.m; else st.hi = st.m; st.ok = st.bad = 0;
+  if (st.hi - st.lo <= 1) { lvSubjDone(); return render(); }
+  st.m = pass ? Math.min(st.hi - 1, st.m + Math.max(1, Math.floor((st.hi - st.m) / 2))) : Math.max(st.lo + 1, st.m - Math.max(1, Math.floor((st.m - st.lo) / 2)));
+  lvItem(); render(); }
+function lvSubjDone(){ var st = LV.st, s = st.s, L = st.lo;
+  if (s === 'math' || s === 'rus') LV.res[s] = Math.max(0, L);
+  else if (s === 'read') LV.res.read = Math.max(0, Math.min(3, L - 1)); /* слова — 0, предложения — 1, текст — 2, длинный текст быстро — 3 */
+  else LV.res.lg[s] = Math.max(0, L);
+  lvNextSubj(); }
+function lvFinish(){ var k = LV.kid, K = S.kids[k], r = LV.res; r.at = U.today(); if (!Object.keys(r.lg).length) delete r.lg;
+  K.lvt = r; K.lvAsk = 0;
+  ev(k, 'тест уровня', { text: lvSummary(k, r).join('; ') });
+  if (FAM) famInit(); else lvApplyAll(); save(); }
+function lvSummary(k, r){ var out = [];
+  if (r.read != null) out.push('Чтение: ' + LVT_RD[r.read] + (r.wpm ? ' (' + r.wpm + ' сл/мин про себя)' : ''));
+  if (r.rus != null) out.push('Русский язык: уровень «' + LVT_G[r.rus] + '»');
+  if (r.math != null) out.push('Математика: уровень «' + LVT_G[r.math] + '»');
+  Object.keys(r.lg || {}).forEach(function(l){ out.push(LVT_SUBJ[l] + ': ' + LVT_LG[r.lg[l]]); });
+  return out; }
+
+/* ---------- Программа по уровню ---------- */
+/* Уровень → курс предмета: 0 — 6 лет (подготовка), 2 — курс Глеба (2 кл), 5 — курс Сони (5 кл), прочие — курсы возрастов */
+function lvCourse(g, sj){ var a = g + 6, src = a === 8 ? CUR_Y : a === 11 ? CUR_A : (typeof AGE_CUR !== 'undefined' ? AGE_CUR[a] : null);
+  return src && src[sj] && src[sj].units ? src[sj] : null; }
+function lvU0(c){ return c && c.units && c.units[0] ? c.units[0].id : ''; }
+/* Подставить курсы по тесту в cur; если курс предмета сменился — начать его с первой темы */
+function lvOverride(K, cur0){ var L = K && K.lvt, c = cur0; if (!L) return c; K.lvU = K.lvU || {};
+  ['math', 'rus'].forEach(function(sj){ if (L[sj] == null) return; var co = lvCourse(+L[sj], sj); if (!co) return;
+    var id = lvU0(co); if (K.lvU[sj] !== id && lvU0(c[sj]) !== id) { delete K.pos[sj]; delete K.pos[sj + '_alt']; }
+    K.lvU[sj] = id; c = Object.assign({}, c); c[sj] = co; });
+  return c; }
+/* Уроки (Глеб и Соня): курсы математики и русского по тесту; чтение и языки — только в отчёт родителю */
+function lvApplyAll(){ if (FAM) return; [['yarik', CUR_Y], ['anya', CUR_A]].forEach(function(p){ var K = S.kids && S.kids[p[0]]; if (!K) return;
+  KIDS_TPL[p[0]].cur = lvOverride(K, p[1]); KIDS_TPL[p[0]].lvSig = JSON.stringify(K.lvt || null); }); }
+/* Тест мог прийти со снимком с другого устройства — пересобрать курсы */
+function lvSync(kid){ var K = S.kids[kid], d = KIDS[kid]; if (!K || !d) return; var s = JSON.stringify(K.lvt || null); if (d.lvSig === s) return;
+  if (FAM) { famInit(); if (KIDS[kid]) KIDS[kid].lvSig = s; } else lvApplyAll(); }
+function lvNeed(kid){ var K = S.kids[kid]; return !TEST && K && !K.lvt && (FAM || K.lvAsk); }
+
+/* ---------- Экраны ---------- */
+function vLvTest(){
+  if (!LV || LV.kid !== cur.kid) return vHome();
+  var nm = U.esc(KIDS[LV.kid].name), it = LV.it;
+  if (LV.done) return '<main class="wrap lvt"><article class="card lvt-c center"><h1>Готово!</h1><p>Спасибо, ' + nm + '. Теперь задания подобраны так, чтобы было интересно и по силам.</p>' +
+    '<button class="btn big" data-act="lvend">К урокам</button></article></main>';
+  var s = LV.st.s, nS = LV.subs.length, head = '<div class="counter">Проверим, что ты уже знаешь · ' + U.esc(LVT_SUBJ[s]) + ' · часть ' + (LV.si + 1) + ' из ' + nS + '</div>';
+  if (LV.intro) return '<main class="wrap lvt">' + head + '<article class="card lvt-c center"><h1>' + U.esc(LVT_SUBJ[s]) + '</h1><p>' + (LV.si === 0 ? 'Это не контрольная и не оценка. Отвечай честно, а если не знаешь — нажми «Не знаю». Так приложение поймёт, с чего тебе начинать.' : 'Следующая часть.') +
+    (s === 'read' ? ' Читай про себя, не спеши.' : '') + '</p><button class="btn big" data-act="lvgo2">Начать</button></article></main>';
+  if (it.text && !it.wpm) return '<main class="wrap lvt">' + head + '<article class="card lvt-c"><p class="hint">Прочитай рассказ. Когда дочитаешь — нажми кнопку внизу. Потом будут вопросы, а текст спрячется.</p><div class="text lvt-text">' + U.esc(it.text) + '</div>' +
+    '<button class="btn big" data-act="lvread">Я прочитал' + (GIRL(LV.kid) ? 'а' : '') + '</button></article></main>';
+  var q = it.text ? it.qs[it.qi] : null, qq = q ? q[0] : it.q, opts = q ? (it.opts || (it.opts = lvMix(q.slice(1)))) : it.opts;
+  return '<main class="wrap lvt">' + head + '<article class="card task lvt-c">' + (it.lead ? '<div class="lvt-lead">' + U.esc(it.lead) + '</div>' : '') +
+    '<div class="q">' + U.esc(qq) + (it.say ? ' <button class="btn ghost small" data-act="lvsay" aria-label="Послушать">🔊</button>' : '') + '</div>' +
+    (it.big ? '<div class="lvt-big">' + U.esc(it.big) + '</div>' : '') + (it.pic ? '<div class="lvt-pic">' + it.pic + '</div>' : '') +
+    '<div class="opts' + (it.pico ? ' lvt-pico' : '') + '">' + opts.map(function(o){ return '<button class="opt" data-act="lvans" data-v="' + U.esc(o) + '">' + U.esc(o) + '</button>'; }).join('') + '</div>' +
+    '<p class="center"><button class="btn ghost" data-act="lvans" data-v="">Не знаю</button></p></article></main>';
+}
+function lvAct(act, b){
+  if (!/^lv/.test(act) || !LV) return act === 'lvstart' ? (lvStart(b.dataset.k, 'parent'), true) : false;
+  switch (act) {
+    case 'lvgo2': LV.intro = false; render(); return true;
+    case 'lvread': { var it = LV.it, sec = Math.max(1, (Date.now() - it.t0) / 1000), n = it.text.split(/\s+/).length; it.wpm = Math.round(n / sec * 60); render(); return true; }
+    case 'lvans': lvAnswer(b.dataset.v || ''); return true;
+    case 'lvsay': try { say(LV.it.q); } catch (e) {} return true;
+    case 'lvend': { var k = LV.kid; LV = null; cur.kid = k; var K = S.kids[k]; if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); return true; }
+    case 'lvstart': lvStart(b.dataset.k, 'parent'); return true;
+  }
+  return false;
+}
+/* Время чтения текста — с момента, когда текст появился на экране */
+function lvAfter(){ if (LV && LV.it && LV.it.text && !LV.it.wpm && !LV.intro && !LV.it.t0) LV.it.t0 = Date.now(); }
+/* Карточка для родителя (раздел «Учёба») */
+function lvCard(k){ var K = S.kids[k], r = K && K.lvt, g = GIRL(k);
+  return '<div class="card lvt-p"><h2>Входной тест</h2>' + (r ? '<ul class="plain pp-list">' + lvSummary(k, r).map(function(x){ return '<li>' + U.esc(x) + '</li>'; }).join('') + '</ul><p class="hint">Пройден ' + r.at.split('-').reverse().join('.') + '. Программа по математике и русскому подобрана по этому уровню, а не по возрасту' + (FAM ? '; чтение и языки — тоже' : '') + '. Оформление остаётся по возрасту.</p>'
+    : '<p class="hint">' + U.esc(KIDS[k].name) + ' ещё не проходил' + (g ? 'а' : '') + ' тест. Он занимает 10–15 минут и ставит уровень отдельно по чтению, русскому, математике и языкам.</p>') +
+    '<button class="btn" data-act="lvstart" data-k="' + k + '">' + (r ? 'Пройти тест заново' : 'Пройти тест сейчас') + '</button><p class="hint">Дайте устройство ребёнку: тест начнётся сразу.</p></div>'; }
+
 /* ===== Настройка детей ===== */
 CUR_Y.lang = { name:'Языки', src:'Português: 2.º–3.º ano (gramática, ortografia) и English', units: PT_NAT, old: PT_Y, alt: EN_UNITS, altName:'English' };
 CUR_A.logic.alt = A_FIN; CUR_A.logic.altName = 'Финансы'; CUR_Y.world.alt = Y_FIN; CUR_Y.world.altName = 'Деньги'; CUR_Y.world.altSrc = 'Финансовая грамотность (по стандартам Jump$tart, K-5)';
@@ -11107,7 +11333,7 @@ function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s &&
 function save(){ try { if (S.kids) for (const k of Object.keys(S.kids)) if (KIDS[k]) posMark(k); } catch (e) {} try { if (TEST) { localStorage.setItem(KEY + '.test', JSON.stringify(S)); return; } if (typeof snapMark === 'function') snapMark(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const SYNC_URL = 'https://script.google.com/macros/s/AKfycbzlcMocKjYfldhFSe25-6w9_HVEN0sXMmlJrbj1VWuqMhHvQo5Fs-M0J7zZW2sDYEM3sw/exec';
 S = load();
-if (FAM) famInit();
+if (FAM) famInit(); else lvApplyAll();
 if (!S.cfg.sync) S.cfg.sync = SYNC_URL;
 if (!S.shopV2) { const fix = { s1: ['15 минут игры', 15], s2: ['30 минут мультиков', 30], t3: ['🎮 30 минут любимой игры', 30] }; for (const it of S.shop) if (fix[it.id]) { it.name = fix[it.id][0]; it.price = fix[it.id][1]; } if (!S.shop.some(x => x.id === 'g60')) S.shop.splice(2, 0, { id: 'g60', name: '🎮 Час игры', price: 60 }); S.shopV2 = true; }
 S.shop = (S.shop || []).filter(x => !/пап/i.test(x.name));
@@ -11294,17 +11520,17 @@ function render(){
   if (cur.kid && S.kids[cur.kid] && cur.view !== 'parent') { ptPay(cur.kid); refundCheck(cur.kid); }
   cur.ds = cur.kid ? lessonDay(cur.kid) : U.today();
   if (typeof hpApply === 'function') hpApply();
-  let v = FAM && famGate() ? famGate() : !S.parentPin ? vSetup() : cur.view === 'pin' ? vPin() : cur.view === 'home' ? vHome() : cur.view === 'lesson' ? vLesson() : cur.view === 'prizes' ? vPrizes() : cur.view === 'shop' ? vShop() : cur.view === 'books' ? vBooks() : cur.view === 'book' ? vBook() : cur.view === 'bkadd' ? vBkAdd() : cur.view === 'parent' ? vParent() : cur.view === 'always' ? vAlways() : cur.view === 'poem' ? vPoem() : cur.view === 'hwfix' ? vHwFix() : cur.view === 'lib' ? vLib() : cur.view === 'ptask' ? vPTask() : vLogin();
+  let v = FAM && famGate() ? famGate() : !S.parentPin ? vSetup() : cur.view === 'pin' ? vPin() : cur.view === 'home' ? vHome() : cur.view === 'lesson' ? vLesson() : cur.view === 'prizes' ? vPrizes() : cur.view === 'shop' ? vShop() : cur.view === 'books' ? vBooks() : cur.view === 'book' ? vBook() : cur.view === 'bkadd' ? vBkAdd() : cur.view === 'parent' ? vParent() : cur.view === 'always' ? vAlways() : cur.view === 'poem' ? vPoem() : cur.view === 'hwfix' ? vHwFix() : cur.view === 'lib' ? vLib() : cur.view === 'ptask' ? vPTask() : cur.view === 'lvtest' ? vLvTest() : vLogin();
   if (!TEST && cur.kid && S.parentPin && cur.view !== 'parent' && cur.view !== 'pin' && sleepNow()) { try { if (RD && RD.active) pauseRead(); } catch (e) {} try { micStop(); } catch (e) {} try { libStop(); } catch (e) {} v = vSleep(); }
   else if (!TEST && cur.kid && S.parentPin && cur.view !== 'parent' && cur.view !== 'pin' && restLeft(cur.kid)) { try { if (RD && RD.active) pauseRead(); } catch (e) {} try { micStop(); } catch (e) {} try { libStop(); } catch (e) {} v = vRestScreen(cur.kid); }
   else if (!TEST && cur.kid && S.parentPin && cur.view !== 'parent' && cur.view !== 'pin' && restAsk(cur.kid) && !(RD && RD.active) && !(LR && LR.active)) v = vAsk(cur.kid);
-  document.body.className = cur.kid && ['home', 'lesson', 'shop', 'prizes', 'books', 'book', 'bkadd', 'always', 'hwfix', 'lib'].includes(cur.view) ? LK(cur.kid) + (typeof lookBody === 'function' ? lookBody(cur.kid) : '') + (typeof hpBodyCls === 'function' ? hpBodyCls(cur.kid) : '') : '';
+  document.body.className = cur.kid && ['home', 'lesson', 'shop', 'prizes', 'books', 'book', 'bkadd', 'always', 'hwfix', 'lib', 'lvtest'].includes(cur.view) ? LK(cur.kid) + (typeof lookBody === 'function' ? lookBody(cur.kid) : '') + (typeof hpBodyCls === 'function' ? hpBodyCls(cur.kid) : '') : '';
   document.body.setAttribute('data-v', cur.view || '');
   if (typeof lookVars === 'function') lookVars(document.body.className ? cur.kid : null);
   if (FAM) famBody();
   app().innerHTML = (TEST ? testBar() : '') + (FAM ? sexify(v, cur.view === 'parent' ? cur.parentKid : cur.kid) : v); afterRender();
 }
-function afterRender(){ const f = app().querySelector('[autofocus]'); if (f) try { f.focus(); } catch (e) {} }
+function afterRender(){ lvAfter(); const f = app().querySelector('[autofocus]'); if (f) try { f.focus(); } catch (e) {} }
 
 function vSetup(){
   return `<main class="wrap narrow"><header class="hero"><p class="eyebrow">Первый запуск</p><h1>Уроки для Глеба и Сони</h1><p>Придумайте четыре цифры для родителя и для каждого ребёнка. Код родителя нужен, чтобы выдавать награды и смотреть отчёты.</p></header>
@@ -12224,7 +12450,7 @@ document.addEventListener('click', e => {
   if (FAM && !cur.kid && ['xtadd', 'saveshop', 'delshop'].includes(act)) { const tk = act === 'xtadd' ? b.dataset.k : cur.parentKid; setTimeout(() => famSnapTouch(tk), 0); }
   const kid = cur.kid; const D = kid && dayRec(kid, cur.ds); const L = D && cur.subj && D.les[cur.subj];
   switch (act) {
-    case 'login': { const kd0 = b.dataset.kid; /* 29.11 Юрий: перед входом берём свежие данные и пароль с сервера — устройство со старыми данными не входит по старому паролю и не штрафует повторно */ const pre = (!TEST && typeof snapCheck === 'function' && S.cfg.sync && navigator.onLine) ? (delete SNAP_OK[kd0], Promise.race([snapCheck(kd0), new Promise(r => setTimeout(r, 5000))])) : Promise.resolve(); pre.then(() => askPin(b.dataset.kid, () => { cur.kid = b.dataset.kid; snapCheck(cur.kid); ev(cur.kid, 'вход', {}); const K = S.kids[cur.kid]; if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); })); } break;
+    case 'login': { const kd0 = b.dataset.kid; /* 29.11 Юрий: перед входом берём свежие данные и пароль с сервера — устройство со старыми данными не входит по старому паролю и не штрафует повторно */ const pre = (!TEST && typeof snapCheck === 'function' && S.cfg.sync && navigator.onLine) ? (delete SNAP_OK[kd0], Promise.race([snapCheck(kd0), new Promise(r => setTimeout(r, 5000))])) : Promise.resolve(); pre.then(() => askPin(b.dataset.kid, () => { cur.kid = b.dataset.kid; snapCheck(cur.kid); ev(cur.kid, 'вход', {}); const K = S.kids[cur.kid]; lvSync(cur.kid); if (lvNeed(cur.kid)) lvStart(cur.kid); else if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); })); } break;
     case 'parent': askPin('parent', () => go('parent', { kid: null, parentTab: 'home' })); break;
     case 'chpin': { const k0 = kid; askPin(k0, () => { cur.pinSet = { kid: k0 }; go('pin', { pinFor: k0, msg: 'Придумай новый код из 4 цифр' }); }, 'Введи свой старый код'); break; }
     case 'cancelpin': cur.pinSet = null; go(cur.kid ? 'home' : 'login'); break;
@@ -12332,7 +12558,7 @@ document.addEventListener('click', e => {
       save(); go(cur.prBack || 'home'); break; }
     case 'saveunits': for (const kd of kidIds()) for (const [k, c] of Object.entries(KIDS[kd].cur)) for (const tr of ['', '_alt']) { const el = document.getElementById(`sel_${kd}_${k}${tr}`); if (el) S.kids[kd].pos[k + tr] = +el.value; } save(); alertMsg('Темы сохранены'); break;
     case 'savesync': S.cfg.sync = document.getElementById('syncurl').value.trim(); save(); flush(); pull(); alertMsg('Сохранено'); break;
-    default: { if (ppAct(act, b)) break; if (typeof lookAct === 'function' && lookAct(act, b)) break; if (testAct(act, b)) break; if (spotAct(act, b)) break; if (libAct(act, b)) break; if (hwAct(act, b)) break; if (poemAct(act, b)) break; if (FAM && famAct(act, b)) break; if (ptAct(act, b)) break; const F = cur.view === 'always' && alwaysGet(cur.aid); if (F && F.act) F.act(act, b); }
+    default: { if (ppAct(act, b)) break; if (typeof lookAct === 'function' && lookAct(act, b)) break; if (testAct(act, b)) break; if (lvAct(act, b)) break; if (spotAct(act, b)) break; if (libAct(act, b)) break; if (hwAct(act, b)) break; if (poemAct(act, b)) break; if (FAM && famAct(act, b)) break; if (ptAct(act, b)) break; const F = cur.view === 'always' && alwaysGet(cur.aid); if (F && F.act) F.act(act, b); }
   }
 });
 function alertMsg(t, ms){ const d = document.createElement('div'); d.className = 'toast'; try { t = String(t).replace(/\s*\p{Extended_Pictographic}\uFE0F?\s*/gu, '. ').replace(/^\.\s*|\.\s*$/g, '').replace(/([.!?…:])\.\s/g, '$1 '); } catch (e) {} d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2200); }

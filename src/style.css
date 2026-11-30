@@ -521,3 +521,12 @@ html.fam body:not(.yarik):not(.anya) .wrap.pp > p.hint{ background:var(--card); 
 .goal{ display:grid; gap:6px; } .goal .prog{ margin:0; }
 .goalin{ display:flex; gap:8px; align-items:center; } .goalin input{ width:110px; font-size:18px; padding:8px 10px; border-radius:12px; border:1px solid var(--soft); }
 .shop .goalit{ grid-column:1/-1; }
+/* Входной тест уровня (src/lvtest.js) */
+.lvt-c h1{ margin:.2em 0 .4em; }
+.lvt-big{ font-size:44px; font-weight:700; text-align:center; letter-spacing:.04em; margin:10px 0 16px; }
+.lvt-lead{ font-size:22px; line-height:1.5; margin-bottom:12px; padding:12px 14px; border-radius:12px; background:rgba(0,0,0,.04); }
+.lvt-pic{ font-size:34px; line-height:1.4; text-align:center; margin:8px 0 14px; word-spacing:6px; }
+.lvt-pic .ic{ width:44px; height:44px; }
+.lvt-pico .opt{ min-height:96px; }
+.lvt-pico .opt .ic{ width:64px; height:64px; }
+.lvt-text{ font-size:21px; line-height:1.6; margin:10px 0 18px; }

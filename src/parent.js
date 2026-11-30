@@ -150,6 +150,7 @@ function ppForm(k0, val){
 
 /* ----- Учёба подробно: карточки вместо таблиц ----- */
 function vReport(kid){
+  lvSync(kid);
   const K = S.kids[kid], d = KIDS[kid], g = GIRL(kid);
   const subs = Object.entries(d.cur).filter(([k, c]) => c.units).map(([k, c]) => { const rows = [['', c.units, c.name]].concat(c.alt ? [['_alt', c.alt, c.altName]] : []);
     return rows.map(([tr, list, nm]) => { const i = Math.min(K.pos[k + tr] || 0, list.length), n0 = list.filter(u => !u.cont).length; const tried = list.filter(u => K.stats[u.id]); const a = tried.length ? Math.round(tried.reduce((s, u) => s + acc(K, u.id), 0) / tried.length * 100) : null;
@@ -160,7 +161,7 @@ function vReport(kid){
   const rd = K.reading.slice(-6).reverse().map(r => `<li>${r.d.slice(5).split('-').reverse().join('.')} · ${U.esc(r.title)} — <b>${r.wpm}</b> сл/мин${r.acc == null ? '' : ', точность ' + Math.round(r.acc * 100) + '%'}${(r.errs || []).length ? `<br><span class="hint">ошибки: ${U.esc(r.errs.join(', '))}</span>` : ''}</li>`).join('');
   const fbs = S.log.filter(e => e.kid === d.name && e.type === 'урок завершён').slice(-8).reverse().map(e => `<li>${e.t.slice(5, 10).split('-').reverse().join('.')} · ${U.esc(U.noEmo(e.subj))}: ${e.grade} (${e.score})${e.diff ? ' · ' + U.esc(e.diff) : ''}${e.text ? ' · «' + U.esc(e.text) + '»' : ''}</li>`).join('');
   const errs = S.log.filter(e => e.kid === d.name && e.type === 'ответ' && e.ok === 'ошибка').slice(-10).reverse().map(e => `<li><b>${U.esc(U.noEmo(e.subj))}</b>: ${U.esc(strip(e.q))} — ответ «${U.esc(e.ans)}», надо «${U.esc(e.right)}»</li>`).join('');
-  return `<div class="card"><h2>${U.esc(d.name)}: прочитано слов ${K.words}</h2>${subs}</div>
+  return `${lvCard(kid)}<div class="card"><h2>${U.esc(d.name)}: прочитано слов ${K.words}</h2>${subs}</div>
   <div class="card"><h2>Чтение вслух</h2>${rd ? `<ul class="plain pp-list">${rd}</ul>` : `<p>Ещё не читал${g ? 'а' : ''}.</p>`}<p class="hint">Норма к концу года: ${d.norm} ${U.pl(d.norm, 'слово', 'слова', 'слов')} в минуту. Сейчас читает вслух по ${wordsLimit(kid)} ${U.pl(wordsLimit(kid), 'слову', 'слова', 'слов')} за урок.</p></div>
   ${weak ? `<div class="card"><h2>Над чем поработать</h2><ul class="plain pp-list">${weak}</ul></div>` : ''}
   <details class="card pp-more"><summary>Последние ошибки${errs ? '' : ' — нет'}</summary>${errs ? `<ul class="plain pp-list">${errs}</ul>` : ''}</details>
