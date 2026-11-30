@@ -127,6 +127,8 @@ const BOOK_A = [
 var READ_T = [];
 { const X = BOOK_X.map(b => Object.assign({}, b)); X.forEach(b => delete b.k);
   BOOK_Y.push(...X.filter((b, i) => BOOK_X[i].k === 'y'));
+  /* Зимние сказки (декабрь) — первыми в очереди младших: «Морозко», «Снегурочка» */
+  { const W = /^b(mz|sn)\d/; const w = BOOK_Y.filter(b => W.test(b.id)); for (let i = BOOK_Y.length - 1; i >= 0; i--) if (W.test(BOOK_Y[i].id)) BOOK_Y.splice(i, 1); BOOK_Y.unshift(...w); }
   const XA = X.filter((b, i) => BOOK_X[i].k === 'a'), np = XA.filter(b => /^bnp/.test(b.id)), rest = XA.filter(b => !/^bnp/.test(b.id));
   READ_T = X.filter((b, i) => BOOK_X[i].k === 't');
   const ka = BOOK_A.findIndex(b => b.id === 'bka4') + 1; BOOK_A.splice(ka, 0, ...np); BOOK_A.push(...rest); }
