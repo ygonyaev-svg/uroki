@@ -1,0 +1,16 @@
+/* Новогоднее оформление (класс .xmas ставит xmas.js с 1.12 по 7.01) */
+.xmas .wrap{ position:relative; z-index:1; }
+.xgar{ position:fixed; left:0; right:0; top:0; top:env(safe-area-inset-top); height:44px; z-index:2; pointer-events:none; overflow:hidden; }
+.xgar svg{ width:100%; height:44px; display:block; }
+.xb{ -webkit-animation:xblink 2.4s ease-in-out infinite; animation:xblink 2.4s ease-in-out infinite; }
+.xb1{ -webkit-animation-delay:.8s; animation-delay:.8s; } .xb2{ -webkit-animation-delay:1.6s; animation-delay:1.6s; }
+@-webkit-keyframes xblink{ 0%,100%{ opacity:1; } 50%{ opacity:.45; } }
+@keyframes xblink{ 0%,100%{ opacity:1; } 50%{ opacity:.45; } }
+.xsnow{ position:fixed; left:0; top:0; width:100%; height:100%; z-index:0; pointer-events:none; overflow:hidden; }
+.xsnow i{ position:absolute; top:-30px; display:block; -webkit-animation:xfall linear infinite; animation:xfall linear infinite; }
+.xsnow svg{ display:block; -webkit-filter:drop-shadow(0 0 2px rgba(30,58,95,.35)); filter:drop-shadow(0 0 2px rgba(30,58,95,.35)); }
+@-webkit-keyframes xfall{ 0%{ -webkit-transform:translate3d(0,0,0) rotate(0); } 50%{ -webkit-transform:translate3d(24px,55vh,0) rotate(120deg); } 100%{ -webkit-transform:translate3d(-12px,110vh,0) rotate(240deg); } }
+@keyframes xfall{ 0%{ transform:translate3d(0,0,0) rotate(0); } 50%{ transform:translate3d(24px,55vh,0) rotate(120deg); } 100%{ transform:translate3d(-12px,110vh,0) rotate(240deg); } }
+.xmas .wrap > .bar:first-child, .xmas .wrap > header:first-child{ margin-top:30px; }
+@media (prefers-reduced-motion: reduce){ .xsnow{ display:none; } .xb{ -webkit-animation:none; animation:none; } }
+@media print{ .xgar,.xsnow{ display:none; } }
