@@ -1,6 +1,6 @@
 /* motion.js — анимации интерфейса (30.11): вход экранов, смена задания, монетки летят в счёт, искры за верный ответ.
    Работает после каждого render(); только transform/opacity и transition (старый iPad Safari, без Element.animate). */
-var MO = { view: null, kid: null, coins: {}, task: '', spark: '', x: null, y: null, t: 0, homeDay: {} };
+var MO = { view: null, kid: null, coins: {}, pig: {}, bars: {}, task: '', spark: '', x: null, y: null, t: 0, homeDay: {} };
 function moOld(){ return document.body.classList.contains('anya'); }
 function moOff(){ try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 (function(){
@@ -18,10 +18,10 @@ function moCountUp(b, from, to){
   var n = 0, steps = 9; b.textContent = from;
   var t = setInterval(function(){ n++; b.textContent = n >= steps ? to : Math.round(from + (to - from) * n / steps); if (n >= steps) clearInterval(t); }, 45);
 }
-function moCoins(from, to){
+function moCoins(from, to, pt){
   var box = document.querySelector('.bar .coins'); if (!box) return;
   var b = box.querySelector('b'), r = box.getBoundingClientRect(), d = to - from;
-  var hx = r.left + 18, hy = r.top + r.height / 2, p = moTapPt();
+  var hx = r.left + 18, hy = r.top + r.height / 2, p = pt || moTapPt();
   var up = d > 0, n = moOld() ? 2 : Math.min(5, Math.max(2, Math.round(Math.abs(d) / 5)));
   var sx = up ? p.x : hx, sy = up ? p.y : hy, ex = up ? hx : p.x, ey = up ? hy : p.y;
   if (b && up) b.textContent = from;
@@ -37,6 +37,7 @@ function moCoins(from, to){
   setTimeout(function(){ var bx = document.querySelector('.bar .coins'); if (!bx) return; bx.classList.remove('mo-bump', 'mo-dip'); void bx.offsetWidth; bx.classList.add(up ? 'mo-bump' : 'mo-dip'); var bb = bx.querySelector('b'); if (bb && up) moCountUp(bb, from, to); }, up ? 400 : 60);
   if (b && up) setTimeout(function(){ var bb = document.querySelector('.bar .coins b'); if (bb && bb.textContent != String(to)) bb.textContent = to; }, land + 900);
 }
+function moPop(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 700); }
 function moSpark(el){
   var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   for (var i = 0; i < 6; i++) (function(i){
@@ -74,13 +75,21 @@ function moAfter(){
     var right = main && main.querySelector('.opt.right');
     if (right && !main.querySelector('.opt.wrong') && !off && !moOld() && MO.spark !== sig) moSpark(right);
     MO.spark = right ? sig : '';
-    /* монетки */
+    /* монетки; копилка и приз — свои точки полёта */
     if (kid) {
-      var c = +S.kids[kid].coins || 0, was = MO.coins[kid];
-      if (was != null && c !== was && !changed && !off) moCoins(was, c);
-      else if (was != null && c > was && kid === MO.kid && !off) moCoins(was, c);
-      MO.coins[kid] = c;
+      var K = S.kids[kid], c = +K.coins || 0, was = MO.coins[kid], pg = +K.piggy || 0, pw = MO.pig[kid];
+      var pig = main && main.querySelector('.piggy .pig'), won = main && main.querySelector('.card.win');
+      var pt = null;
+      if (pig && pw != null && pg !== pw) { var pr = pig.getBoundingClientRect(); pt = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 }; if (!off) moPop(pig, pg > pw ? 'mo-pigin' : 'mo-pigout'); var pb = main.querySelector('.piggy .pigt b'); if (pb && !off) moCountUp(pb, pw, pg); }
+      else if (won && view === 'prizes' && was != null && c < was) { var wr = won.getBoundingClientRect(); pt = { x: wr.left + wr.width / 2, y: wr.top + Math.min(wr.height / 2, 80) }; if (!off) { won.classList.add('mo-enter-win'); setTimeout(function(){ moSpark(won); }, 520); } }
+      if (was != null && c !== was && (!changed || c > was || pt) && kid === MO.kid && !off) moCoins(was, c, pt);
+      MO.coins[kid] = c; MO.pig[kid] = pg;
     }
+    /* полоски прогресса доезжают от прежнего значения */
+    if (main) { var bars = main.querySelectorAll('.prog i'), nb = {}; for (var bi = 0; bi < bars.length; bi++) (function(el, key){
+      var w = el.style.width, old = MO.bars[key]; nb[key] = w;
+      if (old != null && old !== w && !off) { el.style.transition = 'none'; el.style.width = old; void el.offsetWidth; el.style.transition = 'width .6s cubic-bezier(.3,1.2,.5,1)'; el.style.width = w; if (w === '100%') setTimeout(function(){ moPop(el.parentNode, 'mo-full'); }, 600); }
+    })(bars[bi], view + '|' + bi); for (var kk in nb) MO.bars[kk] = nb[kk]; }
     MO.view = view; MO.kid = kid;
   } catch (e) {}
 }

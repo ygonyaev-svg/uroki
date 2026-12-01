@@ -57,3 +57,17 @@ body.anya[data-v="home"] .tile.mo-nexttile .ico{ -webkit-animation:none; animati
   .btn,.opt,.tile,.kidcard,.ptbtn,.key{ transition:none; }
   .mo-coin,.mo-spark{ display:none; }
 }
+
+/* копилка: свинка подпрыгивает, когда кладёшь, и наклоняется, когда забираешь */
+.piggy .pig{ display:inline-block; }
+.mo-pigin{ -webkit-animation:moPigIn .5s cubic-bezier(.3,1.7,.5,1) .35s; animation:moPigIn .5s cubic-bezier(.3,1.7,.5,1) .35s; }
+.mo-pigout{ -webkit-animation:moPigOut .45s ease; animation:moPigOut .45s ease; }
+@-webkit-keyframes moPigIn{ 40%{ -webkit-transform:translateY(-6px) scale(1.18); } 70%{ -webkit-transform:scale(.96); } }
+@keyframes moPigIn{ 40%{ transform:translateY(-6px) scale(1.18); } 70%{ transform:scale(.96); } }
+@-webkit-keyframes moPigOut{ 50%{ -webkit-transform:rotate(-16deg); } }
+@keyframes moPigOut{ 50%{ transform:rotate(-16deg); } }
+/* полоска прогресса: при 100% — короткая вспышка */
+.prog.mo-full{ -webkit-animation:moFull .6s ease; animation:moFull .6s ease; }
+@-webkit-keyframes moFull{ 40%{ -webkit-transform:scaleY(1.6); opacity:.85; } }
+@keyframes moFull{ 40%{ transform:scaleY(1.6); opacity:.85; } }
+@media (prefers-reduced-motion: reduce){ .mo-pigin,.mo-pigout,.prog.mo-full{ -webkit-animation:none !important; animation:none !important; } }
