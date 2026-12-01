@@ -223,7 +223,7 @@ function cgRun(){ const kid = cur.kid, lv = CG_LV[cgIdx(CG.id)], grids = cgGrids
     let pts = 0, pend = false; if (stars > prev && !CG.used) { const room = 0; /* без баллов: заработок только чтением (22.11) */ pts = Math.min(stars - prev, room); }
     if (stars > prev) rec.s = stars;
     if (pts) { C.pts[U.today()] = cgToday(kid) + pts; const t = U.today(), D = S.kids[kid].days[t]; if ((D && D.bonus) || dayDone(kid, t)) piggyAdd(S.kids[kid], pts); else { C.pend = (C.pend || 0) + pts; pend = true; } }
-    ev(kid, 'программирование', { subj: 'Программирование', unit: `Уровень ${lv.id}`, score: stars + '★', ok: CG.used ? 'по решению' : 'верно', text: `попыток ${rec.t + 1}, блоков ${n}${pts ? `, +${pts} баллов` : ''}` });
+    ev(kid, 'программирование', { subj: 'Программирование', unit: `Уровень ${lv.id}`, score: stars + '★', ok: CG.used ? 'по решению' : 'верно', text: `попыток ${(rec.t || 0) + 1}, блоков ${n}${pts ? `, +${pts} баллов` : ''}` });
     const chL = CG_LV.filter(l => l.ch === lv.ch), chDone = chL.every(l => C.lv[l.id] && C.lv[l.id].s); const badge = chDone && prev === 0 ? CG_CH[lv.ch - 1].badge : '';
     if (badge) ev(kid, 'программирование', { subj: 'Программирование', unit: `Глава ${lv.ch} пройдена`, text: badge });
     CG.res = { ok: true, stars: stars, pts: pts, pend: pend, vr: vr, badge: badge }; save(); render();
