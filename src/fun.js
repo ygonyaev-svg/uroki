@@ -2,12 +2,27 @@
    Подключается через ALWAYS (см. app.js: alwaysTiles / vAlways). Стиль ES5 — для старого Safari.
    Баллы маленькие, с дневным лимитом на каждый раздел; идут на счёт, как PRO. Засчитывается первый ответ. */
 var ALWAYS = window.ALWAYS || (window.ALWAYS = []);
-var FUN_CAP = { zag: 5, pz: 6, zad: 6 };
-function funK(kid){ var K = S.kids[kid]; if (!K.fun) K.fun = { z: {}, p: {}, q: {}, day: '', got: {} }; var F = K.fun; if (F.day !== U.today()) { F.day = U.today(); F.got = {}; } return F; }
+var FUN_CAP = { zag: 30, pz: 30, zad: 30, chess: 30 };
+/* Правило Юры 30.11: за загадки, головоломки, смекалку и шахматы — баллы по сложности (≈2 за штуку),
+   общий лимит раздела 30 в день, ОТДЕЛЬНО от дневного потолка уроков (DAY_CAP). Только за первое верное решение.
+   Защита от угадывания: ответ быстрее FUN_FAST мс — без баллов; если из 4 последних ответов раздела 3 неверные — следующий верный без баллов. */
+var FUN_POOL = 30, FUN_POOLK = { zag: 1, pz: 1, zad: 1, chess: 1 }, FUN_FAST = { zag: 4000, zad: 6000 };
+function funK(kid){ var K = S.kids[kid]; if (!K.fun) K.fun = { z: {}, p: {}, q: {}, day: '', got: {} }; var F = K.fun; if (F.day !== U.today()) { F.day = U.today(); F.got = {}; F.h = {}; } if (!F.h) F.h = {}; return F; }
+/* Отметить показ вопроса — для проверки «слишком быстро» */
+function funShown(key, id){ if (!cur.funT || cur.funT.id !== id) cur.funT = { id: id, t: Date.now() }; }
+/* Результат ответа: ok — верно ли; возвращает причину отказа в баллах ('' — баллы можно) */
+function funGuard(kid, key, ok, id){ var F = funK(kid), h = F.h[key] || '', why = '';
+  if (ok) { if (FUN_FAST[key] && cur.funT && cur.funT.id === id && Date.now() - cur.funT.t < FUN_FAST[key]) why = 'fast'; else if ((h.slice(-4).match(/0/g) || []).length >= 3) why = 'guess'; }
+  F.h[key] = (h + (ok ? '1' : '0')).slice(-8); return why; }
+var FUN_WHY = { fast: 'Слишком быстро — за ответ без раздумий баллов нет. Читай загадку до конца.', guess: 'Много ошибок подряд — похоже на угадывание, за этот ответ баллов нет. Подумай над следующим как следует.' };
 /* Общая функция для всех «всегда доступных» разделов (и шахмат): начисляет не больше дневного лимита, возвращает реально начисленное */
-function funPts(kid, key, pts, cap){ if (!kid || !pts) return 0; if (key !== 'hp') return 0; /* игры — без баллов, заработок только чтением (22.11) */ var F = funK(kid), got = F.got[key] || 0; var add = Math.max(0, Math.min(pts, (cap || FUN_CAP[key] || 5) - got)); if (add) { add = piggyAdd(S.kids[kid], add); F.got[key] = got + add; } save(); return add; }
-function funLeft(kid, key){ if (key !== 'hp') return 0; var F = funK(kid); return Math.max(0, (FUN_CAP[key] || 5) - (F.got[key] || 0)); }
-function funCapNote(kid, key){ if (key !== 'hp') return LIB_NOTE; var l = Math.min(funLeft(kid, key), capLeft(S.kids[kid])); return l ? 'Сегодня можно заработать ещё <b>' + l + '</b> ' + U.pl(l, 'балл', 'балла', 'баллов') + '.' : 'Баллы на сегодня собраны — дальше играем просто для ума 🙂'; }
+function funPts(kid, key, pts, cap){ if (!kid || !pts) return 0; var F = funK(kid), K = S.kids[kid], add;
+  if (FUN_POOLK[key]) { add = Math.max(0, Math.min(pts, FUN_POOL - (F.got.pool || 0))); if (add) { K.coins = (K.coins || 0) + add; F.got.pool = (F.got.pool || 0) + add; F.got[key] = (F.got[key] || 0) + add; } save(); return add; }
+  var got = F.got[key] || 0; add = Math.max(0, Math.min(pts, (cap || FUN_CAP[key] || 5) - got)); if (add) { add = piggyAdd(K, add); F.got[key] = got + add; } save(); return add; }
+function funLeft(kid, key){ var F = funK(kid); if (FUN_POOLK[key]) return Math.max(0, FUN_POOL - (F.got.pool || 0)); return Math.max(0, (FUN_CAP[key] || 5) - (F.got[key] || 0)); }
+function funCapNote(kid, key){ var l = FUN_POOLK[key] ? funLeft(kid, key) : Math.min(funLeft(kid, key), capLeft(S.kids[kid]));
+  var pre = FUN_POOLK[key] ? 'За верное решение — баллы (трудное дороже), до ' + FUN_POOL + ' в день на загадки, головоломки, смекалку и шахматы вместе, сверх баллов за уроки. ' : '';
+  return pre + (l ? 'Сегодня можно заработать ещё <b>' + l + '</b> ' + U.pl(l, 'балл', 'балла', 'баллов') + '.' : 'Баллы на сегодня собраны — дальше играем просто для ума 🙂'); }
 function funTab(act, cur0, list){ return '<div class="fntabs">' + list.map(function(t){ return '<button class="chip ' + (String(cur0) === String(t[0]) ? 'on' : '') + '" data-act="' + act + '" data-l="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
 function funLvl(kid){ return T(kid) === 'anya' ? 2 : 1; }
 function funOrder(kid, list, salt){ var r = U.rng(kid + salt); return r.shuffle(list.map(function(x, i){ return i; })); }
@@ -22,17 +37,17 @@ function zgOpt(w){ return '<span class="zge">' + (ZAG_EMO[w] || '❔') + '</span
 ALWAYS.push({ id: 'zag', order: 10,
   open: function(kid){ cur.fz = null; cur.zgL = funLvl(kid); },
   tile: function(kid){ if (!kid) return ''; var F = funK(kid), n = 0; for (var k in F.z) if (F.z[k]) n++;
-    return '<button class="tile fun zag" data-act="always" data-id="zag"><span class="ico">🦉</span><span class="tt"><span class="sn">Загадки</span><span class="ut">Народные загадки — лёгкие и трудные. Отгадано: ' + n + ' из ' + ZG.length + '. До +' + FUN_CAP.zag + ' в день</span></span></button>'; },
+    return '<button class="tile fun zag" data-act="always" data-id="zag"><span class="ico">🦉</span><span class="tt"><span class="sn">Загадки</span><span class="ut">Народные загадки — лёгкие и трудные. Отгадано: ' + n + ' из ' + ZG.length + '. Верно — +2, трудная +3</span></span></button>'; },
   view: function(kid){ var F = funK(kid), lv = cur.zgL || funLvl(kid), L = zgList(kid, lv), z = cur.fz && ZG.filter(function(x){ return x.id === cur.fz.id; })[0];
     if (!z) z = L.filter(function(x){ return !(x.id in F.z); })[0];
     var solved = L.filter(function(x){ return F.z[x.id]; }).length, seen = L.filter(function(x){ return x.id in F.z; }).length;
     var h = '<section class="hello"><p class="eyebrow">Всегда доступно</p><h1>🦉 Загадки</h1><p class="hint">Народные загадки. Подумай как следует: засчитывается только первый ответ. ' + funCapNote(kid, 'zag') + '</p>' +
       funTab('zgtab', lv, [[1, '🙂 Лёгкие · 7–9 лет'], [2, '🧠 Трудные · 10–12 лет']]) + '<p>Отгадано: <b>' + solved + '</b> из ' + L.length + (seen > solved ? ' · не угадано: ' + (seen - solved) : '') + '</p></section>';
     if (!z) return h + '<div class="card win"><h2>Все загадки этого уровня пройдены!</h2><p>Попробуй другой уровень. Скоро добавим новые.</p></div>';
-    var r = cur.fz && cur.fz.id === z.id ? cur.fz : null, opts = U.rng(z.id + kid).shuffle([z.a].concat(z.w));
+    var r = cur.fz && cur.fz.id === z.id ? cur.fz : null; if (!r) funShown('zag', z.id); var opts = U.rng(z.id + kid).shuffle([z.a].concat(z.w));
     h += '<article class="card task zgcard">' + zgPic(kid, z) + '<div class="q zgtext">' + U.esc(z.q).replace(/\. /g, '.<br>') + '</div><div class="row">' + sayGate('zg' + z.id, '<button class="btn ghost small" data-act="zgsay">🔊 Послушать</button>') + '</div>' +
       '<div class="opts zgopts">' + opts.map(function(o){ var cls = r ? (o === z.a ? 'right' : o === r.v ? 'wrong' : '') : ''; return '<button class="opt ' + cls + '" data-act="zgans" data-v="' + U.esc(o) + '"' + (r ? ' disabled' : '') + '>' + zgOpt(o) + '</button>'; }).join('') + '</div>';
-    if (r) h += '<div class="fb ' + (r.ok ? 'ok' : 'try') + '">' + (r.ok ? 'Верно! Это ' + U.esc(z.a.toLowerCase()) + '. ' + (r.pts ? '+' + r.pts + ' ' + U.pl(r.pts, 'балл', 'балла', 'баллов') : '') : 'Не угадал(а). Правильный ответ: <b>' + U.esc(z.a) + '</b> ' + (ZAG_EMO[z.a] || '')) + '</div>' + (r.pts ? funBurst(r.pts) : '');
+    if (r) h += '<div class="fb ' + (r.ok ? 'ok' : 'try') + '">' + (r.ok ? 'Верно! Это ' + U.esc(z.a.toLowerCase()) + '. ' + (r.pts ? '+' + r.pts + ' ' + U.pl(r.pts, 'балл', 'балла', 'баллов') : r.why ? FUN_WHY[r.why] : '') : 'Не угадал(а). Правильный ответ: <b>' + U.esc(z.a) + '</b> ' + (ZAG_EMO[z.a] || '')) + '</div>' + (r.pts ? funBurst(r.pts) : '');
     h += (z.own ? '<p class="src">Загадка придумана для этого приложения.</p>' : '<p class="src">Народная загадка.</p>') + '</article>';
     if (r) h += '<button class="btn big" data-act="zgnext">Следующая загадка →</button>';
     return h; },
@@ -40,8 +55,8 @@ ALWAYS.push({ id: 'zag', order: 10,
     if (act === 'zgtab') { cur.zgL = +b.getAttribute('data-l'); cur.fz = null; render(); }
     else if (act === 'zgsay') { var F = funK(kid), lv = cur.zgL || funLvl(kid); var z = cur.fz ? ZG.filter(function(x){ return x.id === cur.fz.id; })[0] : zgList(kid, lv).filter(function(x){ return !(x.id in F.z); })[0]; if (z) say(z.q); }
     else if (act === 'zgans') { if (cur.fz) return; var F2 = funK(kid), lv2 = cur.zgL || funLvl(kid), z2 = zgList(kid, lv2).filter(function(x){ return !(x.id in F2.z); })[0]; if (!z2) return;
-      var v = b.getAttribute('data-v'), ok = v === z2.a; F2.z[z2.id] = ok ? 1 : 0; var pts = ok ? funPts(kid, 'zag', z2.lv === 2 ? 2 : 1) : 0;
-      cur.fz = { id: z2.id, v: v, ok: ok, pts: pts }; ev(kid, 'загадка', { subj: 'Загадки', q: z2.q, ans: v, right: z2.a, ok: ok ? 'верно' : 'ошибка', coins: S.kids[kid].coins, text: pts ? '+' + pts + ' баллов' : '' }); save(); render(); }
+      var v = b.getAttribute('data-v'), ok = v === z2.a; F2.z[z2.id] = ok ? 1 : 0; var why = funGuard(kid, 'zag', ok, z2.id), pts = ok && !why ? funPts(kid, 'zag', z2.lv === 2 ? 3 : 2) : 0;
+      cur.fz = { id: z2.id, v: v, ok: ok, pts: pts, why: why }; ev(kid, 'загадка', { subj: 'Загадки', q: z2.q, ans: v, right: z2.a, ok: ok ? 'верно' : 'ошибка', coins: S.kids[kid].coins, text: pts ? '+' + pts + ' баллов' : '' }); save(); render(); }
     else if (act === 'zgnext') { cur.fz = null; render(); window.scrollTo(0, 0); } }
 });
 
@@ -62,7 +77,7 @@ var PZ = PZ_DATA.concat(CN).map(function(p, i){ p.id = 'p' + U.h(JSON.stringify(
 function pzTxt(p){ if (p.txt) return p.txt; var w = function(n){ return n + ' ' + U.pl(n, 'спичку', 'спички', 'спичек'); };
   if (p.t === 'eq') return 'Равенство из спичек неверное. ' + (p.n === 1 ? 'Переложи <b>одну</b> спичку' : 'Переложи <b>' + w(p.n) + '</b>') + ', чтобы оно стало верным. Знак «=» не трогаем.';
   return (p.mode === 'r' ? 'Убери <b>' + w(p.n) + '</b>' : 'Переложи <b>' + w(p.n) + '</b>') + ', чтобы получилось ровно <b>' + p.goal + '</b> ' + U.pl(p.goal, 'одинаковый квадрат', 'одинаковых квадрата', 'одинаковых квадратов') + '. Лишних спичек оставаться не должно — каждая спичка должна быть стороной квадрата.'; }
-function pzPts(p){ return p.n >= 3 ? 3 : p.n; }
+function pzPts(p){ return p.n >= 2 ? 3 : 2; }
 /* Поле: слоты (места) и их геометрия */
 function pzBoard(p){ var sl = {}, fixed = [], i, k;
   if (p.t === 'st') { for (var y = 0; y <= p.h; y++) for (var x = 0; x < p.w; x++) sl['h' + x + '_' + y] = [x, y, x + 1, y]; for (y = 0; y < p.h; y++) for (x = 0; x <= p.w; x++) sl['v' + x + '_' + y] = [x, y, x, y + 1]; return { sl: sl, fixed: fixed, box: [0, 0, p.w, p.h] }; }
@@ -121,7 +136,7 @@ function pzSvg(p, st, showSol){ var B = pzBoard(p), b = B.box, m = B.coin ? .7 :
 ALWAYS.push({ id: 'pz', order: 30,
   open: function(kid){ cur.fp = null; cur.pzL = funLvl(kid); cur.pzSkip = []; },
   tile: function(kid){ if (!kid) return ''; var F = funK(kid), n = 0; for (var k in F.p) if (F.p[k]) n++;
-    return '<button class="tile fun pz" data-act="always" data-id="pz"><span class="ico">🧩</span><span class="tt"><span class="sn">Головоломки</span><span class="ut">Спички и монетки: передвинь, чтобы сложилось. Решено: ' + n + ' из ' + PZ.length + '. До +' + FUN_CAP.pz + ' в день</span></span></button>'; },
+    return '<button class="tile fun pz" data-act="always" data-id="pz"><span class="ico">🧩</span><span class="tt"><span class="sn">Головоломки</span><span class="ut">Спички и монетки: передвинь, чтобы сложилось. Решено: ' + n + ' из ' + PZ.length + '. Верно — +2 или +3</span></span></button>'; },
   view: function(kid){ var F = funK(kid), lv = cur.pzL || funLvl(kid), L = pzList(kid, lv), p = pzCur(kid), solved = L.filter(function(x){ return F.p[x.id]; }).length;
     var h = '<section class="hello"><p class="eyebrow">Всегда доступно</p><h1>🧩 Головоломки</h1><p class="hint">Перетащи спичку или монетку пальцем на новое место (или нажми на неё, а потом на пустое место). Когда всё готово — «Проверить». Проверка одна, как в уроках. ' + funCapNote(kid, 'pz') + '</p>' +
       funTab('pztab', lv, [[1, '🙂 Уровень 1'], [2, '🧠 Уровень 2']]) + '<p>Решено: <b>' + solved + '</b> из ' + L.length + '</p></section>';
@@ -129,7 +144,7 @@ ALWAYS.push({ id: 'pz', order: 30,
     var st = cur.fp, mv = pzMoved(p, st.occ), need = p.t === 'st' && p.mode === 'r';
     h += '<article class="card task pzcard"><div class="q">' + pzTxt(p) + '</div>' + (st.res && !st.res.ok ? '<p class="pzlbl">Твой вариант:</p>' : '') + '<div class="pzwrap" id="pzwrap">' + pzSvg(p, st, false) + '</div>';
     if (!st.res) h += '<p class="pzcount">' + (need ? 'Убрано' : 'Передвинуто') + ': <b>' + mv + '</b> из ' + p.n + (need ? ' · нажми на спичку, чтобы убрать её (нажми на пустое место — вернуть)' : '') + '</p><div class="row"><button class="btn" data-act="pzcheck"' + ((need ? mv === p.n : mv >= 1) ? '' : ' disabled') + '>Проверить</button><button class="btn ghost" data-act="pzreset">↺ Начать заново</button>' + (mv ? '' : '<button class="link" data-act="pzskip">Отложить, другая</button>') + '</div>';
-    else h += '<div class="fb ' + (st.res.ok ? 'ok' : 'try') + '">' + (st.res.ok ? 'Получилось! ' + (st.res.pts ? '+' + st.res.pts + ' ' + U.pl(st.res.pts, 'балл', 'балла', 'баллов') : '') : 'Не получилось. Сверху — твой вариант. Ниже — как было сначала и правильное решение.') + '</div>' + (st.res.ok ? funBurst(st.res.pts) : '<p class="pzlbl">Было сначала:</p><div class="pzwrap">' + pzSvg(p, { occ: pzStart(p), sel: null }, false) + '</div><p class="pzlbl">Решение: красный пунктир — откуда взять, зелёное — куда положить.</p><div class="pzwrap sol">' + pzSvg(p, st, true) + '</div>');
+    else h += '<div class="fb ' + (st.res.ok ? 'ok' : 'try') + '">' + (st.res.ok ? 'Получилось! ' + (st.res.pts ? '+' + st.res.pts + ' ' + U.pl(st.res.pts, 'балл', 'балла', 'баллов') : st.res.why ? FUN_WHY[st.res.why] : '') : 'Не получилось. Сверху — твой вариант. Ниже — как было сначала и правильное решение.') + '</div>' + (st.res.ok ? funBurst(st.res.pts) : '<p class="pzlbl">Было сначала:</p><div class="pzwrap">' + pzSvg(p, { occ: pzStart(p), sel: null }, false) + '</div><p class="pzlbl">Решение: красный пунктир — откуда взять, зелёное — куда положить.</p><div class="pzwrap sol">' + pzSvg(p, st, true) + '</div>');
     h += '</article>' + (st.res ? '<button class="btn big" data-act="pznext">Следующая головоломка →</button>' : '');
     return h; },
   act: function(act, b){ var kid = cur.kid; if (!kid) return; var p = pzCur(kid);
@@ -137,7 +152,7 @@ ALWAYS.push({ id: 'pz', order: 30,
     else if (act === 'pzreset' && p && !cur.fp.res) { cur.fp.occ = pzStart(p); cur.fp.sel = null; render(); }
     else if (act === 'pzskip' && p) { cur.pzSkip = (cur.pzSkip || []).concat([p.id]); cur.fp = null; render(); }
     else if (act === 'pznext') { cur.fp = null; render(); window.scrollTo(0, 0); }
-    else if (act === 'pzcheck' && p && !cur.fp.res) { var F = funK(kid), ok = pzSolved(p, cur.fp.occ); F.p[p.id] = ok ? 1 : 0; var pts = ok ? funPts(kid, 'pz', pzPts(p)) : 0; cur.fp.res = { ok: ok, pts: pts }; cur.fp.sel = null;
+    else if (act === 'pzcheck' && p && !cur.fp.res) { var F = funK(kid), ok = pzSolved(p, cur.fp.occ); F.p[p.id] = ok ? 1 : 0; var why = funGuard(kid, 'pz', ok, p.id), pts = ok && !why ? funPts(kid, 'pz', pzPts(p)) : 0; cur.fp.res = { ok: ok, pts: pts, why: why }; cur.fp.sel = null;
       ev(kid, 'головоломка', { subj: 'Головоломки', q: strip(pzTxt(p)) + (p.e ? ' ' + p.e : ''), ans: p.t === 'eq' ? (eqRead(p, cur.fp.occ) || '?') : '', ok: ok ? 'верно' : 'ошибка', coins: S.kids[kid].coins, text: pts ? '+' + pts + ' баллов' : '' }); save(); render(); } }
 });
 /* Перетаскивание (касание и мышь). На SVG-элементах не используем data-act/dataset — старый Safari. */
@@ -176,15 +191,15 @@ function zdCur(kid){ var F = funK(kid), lv = cur.zdL || funLvl(kid); if (cur.fq)
 ALWAYS.push({ id: 'zad', order: 40,
   open: function(kid){ cur.fq = null; cur.zdL = funLvl(kid); },
   tile: function(kid){ if (!kid) return ''; var F = funK(kid), n = 0; for (var k in F.q) if (F.q[k]) n++;
-    return '<button class="tile fun zad" data-act="always" data-id="zad"><span class="ico">🧮</span><span class="tt"><span class="sn">Задачи на смекалку</span><span class="ut">Хитрые задачи в духе старых сборников. Уровень ' + funLvl(kid) + '. Решено: ' + n + '. До +' + FUN_CAP.zad + ' в день</span></span></button>'; },
+    return '<button class="tile fun zad" data-act="always" data-id="zad"><span class="ico">🧮</span><span class="tt"><span class="sn">Задачи на смекалку</span><span class="ut">Хитрые задачи в духе старых сборников. Уровень ' + funLvl(kid) + '. Решено: ' + n + '. Верно — +1…3 балла</span></span></button>'; },
   view: function(kid){ var F = funK(kid), lv = cur.zdL || funLvl(kid), L = zdList(kid, lv), z = zdCur(kid), solved = L.filter(function(x){ return F.q[x.id]; }).length;
     var h = '<section class="hello"><p class="eyebrow">Всегда доступно</p><h1>🧮 Задачи на смекалку</h1><p class="hint">Читай внимательно — в задачах бывают ловушки. Засчитывается первый ответ. ' + funCapNote(kid, 'zad') + '</p>' +
       funTab('zdtab', lv, [[1, 'Уровень 1 · 2–3 класс'], [2, 'Уровень 2 · 5 класс']]) + '<p>Решено: <b>' + solved + '</b> из ' + L.length + '</p></section>';
     if (!z) return h + '<div class="card win"><h2>Все задачи этого уровня решены!</h2><p>Скоро добавим новые.</p></div>';
-    var r = cur.fq;
+    var r = cur.fq; if (!r) funShown('zad', z.id);
     h += '<article class="card task"><span class="sticker" aria-hidden="true">' + U.rng(z.id).pick(THEME[TH(kid)].pics) + '</span><div class="q">' + U.esc(z.q) + '</div>' + (typeof picWords === 'function' ? picWords(z.q) : '') + '<div class="row">' + sayGate('zd' + z.id, '<button class="btn ghost small" data-act="zdsay">🔊 Послушать</button>') + '</div>' +
       '<div class="opts">' + zdOpts(z).map(function(o){ var cls = r && o === U.dec(z.a) ? 'right' : r && r.v === o && !r.ok ? 'wrong' : ''; return '<button class="opt ' + cls + '" data-act="zdc" data-v="' + U.esc(o) + '"' + (r ? ' disabled' : '') + '>' + U.esc(o) + '</button>'; }).join('') + '</div>';
-    if (r) h += '<div class="fb ' + (r.ok ? 'ok' : 'try') + '">' + (r.ok ? 'Верно! ' + (r.pts ? '+' + r.pts + ' ' + U.pl(r.pts, 'балл', 'балла', 'баллов') : '') : 'Неверно. Ответ: <b>' + U.esc(z.as) + '</b>') + '</div><p class="hint">' + U.esc(z.e) + '</p>' + (r.ok ? funBurst(r.pts) : '');
+    if (r) h += '<div class="fb ' + (r.ok ? 'ok' : 'try') + '">' + (r.ok ? 'Верно! ' + (r.pts ? '+' + r.pts + ' ' + U.pl(r.pts, 'балл', 'балла', 'баллов') : r.why ? FUN_WHY[r.why].replace('загадку', 'задачу') : '') : 'Неверно. Ответ: <b>' + U.esc(z.as) + '</b>') + '</div><p class="hint">' + U.esc(z.e) + '</p>' + (r.ok ? funBurst(r.pts) : '');
     h += '</article>' + (r ? '<button class="btn big" data-act="zdnext">Следующая задача →</button>' : '');
     return h; },
   act: function(act, b){ var kid = cur.kid; if (!kid) return;
@@ -197,6 +212,6 @@ ALWAYS.push({ id: 'zad', order: 40,
 function zdOpts(z){ var r = U.rng('zo' + z.id); return r.shuffle([U.dec(z.a)].concat((z.w || numOpts(z.a, r)).map(U.dec))); }
 function zdAnswer(v){ var kid = cur.kid; if (!kid || cur.fq) return; var z = zdCur(kid); if (!z) return; if (!v) return;
     var n = Number(v.replace(',', '.').replace(/\s/g, '')); if (isNaN(n)) return alertMsg('Нужно число');
-    var ok = Math.abs(n - z.a) < 1e-9, F = funK(kid); F.q[z.id] = ok ? 1 : 0; var pts = ok ? funPts(kid, 'zad', zdPts(kid, z)) : 0; cur.fq = { id: z.id, v: v, ok: ok, pts: pts };
+    var ok = Math.abs(n - z.a) < 1e-9, F = funK(kid); F.q[z.id] = ok ? 1 : 0; var why = funGuard(kid, 'zad', ok, z.id), pts = ok && !why ? funPts(kid, 'zad', zdPts(kid, z)) : 0; cur.fq = { id: z.id, v: v, ok: ok, pts: pts, why: why };
     ev(kid, 'задача на смекалку', { subj: 'Задачи на смекалку', q: z.q, ans: v, right: z.as, ok: ok ? 'верно' : 'ошибка', coins: S.kids[kid].coins, text: pts ? '+' + pts + ' баллов' : '' }); save(); render(); }
 

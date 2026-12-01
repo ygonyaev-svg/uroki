@@ -161,7 +161,7 @@ var CHB = {
 };
 
 /* ===== Состояние и баллы ===== */
-var CHESS_DAY_MAX = 5;
+var CHESS_DAY_MAX = 30;
 function chK(kid){ var K = S.kids[kid]; if (!K.chess) K.chess = { solved:{}, pos:{}, course:{}, day:'', pts:0, n:0 }; return K.chess; }
 function chPts(kid, n){
   if (!kid || !n) return 0;
@@ -198,7 +198,7 @@ function chView(kid){
   return h + '</main>';
 }
 function chMenu(kid){
-  var C = chK(kid), h = '<section class="hello"><h1>♞ Шахматы</h1><p>Здесь можно заниматься всегда, даже в перерыв. ' + (LIB_NOTE + ' ') + (false ? 'За задачи, решённые с первой попытки без подсказки, — по 1 баллу (до ' + CHESS_DAY_MAX + ' в день, сегодня осталось ' + chDayLeft(kid) + ').' : '') + '</p></section>';
+  var C = chK(kid), h = '<section class="hello"><h1>♞ Шахматы</h1><p>Здесь можно заниматься всегда, даже в перерыв. ' + 'За задачу, решённую с первой попытки без подсказки, — 2 балла (общий лимит с загадками и головоломками — ' + FUN_POOL + ' в день, сегодня осталось ' + chDayLeft(kid) + ').' + '</p></section>';
   var mine = T(kid) === 'yarik', i, L, n, tot, done;
   var cdone = 0; for (i = 0; i < CH_COURSE.length; i++) if (C.course[CH_COURSE[i].id]) cdone++;
   var courseTile = '<button class="tile chtile" data-act="chcourse"><span class="ico">♙</span><span class="tt"><span class="sn">Учимся играть' + (mine ? ' <em>начни здесь</em>' : '') + '</span><span class="ut">Как ходят фигуры, шах, мат, рокировка. Уроков пройдено: ' + cdone + ' из ' + CH_COURSE.length + '</span></span></button>';
@@ -252,7 +252,7 @@ function chPzMove(kid, m){
     if (!good && lv === 'hang') { var m0 = CH.findMove(CHS.P, sol[0]); if (m0 && m.cap && m.to === m0.to && -chQS(P1, -1e9, 1e9, 1) >= -chQS(CH.make(CHS.P, m0), -1e9, 1e9, 1)) good = true; }
     final = good; }
   if (!good) {
-    CHS.first = false; CHS.sel = null;
+    CHS.first = false; CHS.sel = null; var Cf = chK(kid); if (!Cf.fail) Cf.fail = {}; Cf.fail[CHS.lv + ':' + CHS.i] = 1; /* перебор ходов после выхода и возврата баллов не даёт */
     CHS.msg = CH.status(P1) === 'stalemate' ? 'Это пат: у соперника нет ходов, но и шаха нет. Это ничья! Найди мат.' : mateLv && CH.inCheck(P1) ? 'Шах, но не мат: король может уйти или закрыться. Попробуй другой ход.' : 'Не то. Подумай ещё: ' + (mateLv ? 'какой ход не оставит королю ни одной клетки?' : 'какая фигура соперника стоит без защиты или может попасть под двойной удар?');
     CHS.ok = false; render(); return;
   }
@@ -271,20 +271,21 @@ function chPzAuto(moves, pre, who){
 }
 function chPzSolved(kid, lv, pre){
   var C = chK(kid), key = lv + ':' + CHS.i, was = !!C.solved[key], pts = 0;
-  if (!was) { C.solved[key] = 1; C.n = (C.n || 0) + 1; if (CHS.first) pts = chPts(kid, 1); }
+  if (!was) { C.solved[key] = 1; C.n = (C.n || 0) + 1; if (CHS.first && !(C.fail && C.fail[key])) pts = chPts(kid, 2); }
   C.pos[lv] = CHS.i + 1;
-  CHS.ok = true; CHS.msg = pre + (CHS.first ? 'Отлично, с первой попытки!' : 'Решено!') + (pts ? ' +1 балл.' : was ? '' : '');
+  CHS.ok = true; CHS.msg = pre + (CHS.first ? 'Отлично, с первой попытки!' : 'Решено!') + (pts ? ' +' + pts + ' ' + U.pl(pts, 'балл', 'балла', 'баллов') + '.' : '');
   if (!was) ev(kid, 'шахматы', { subj:'Шахматы', unit: CH_LEVELS.filter(function(x){ return x.id === lv; })[0].t, text:'задача ' + (CHS.i + 1) + (CHS.first ? ' с первой попытки' : ' не с первой попытки'), coins: S.kids[kid].coins, price: pts || 0 });
   save(); render();
 }
+function chFailMark(){ if (!cur.kid || !CHS || CHS.v !== 'pz') return; var C = chK(cur.kid); if (!C.fail) C.fail = {}; C.fail[CHS.lv + ':' + CHS.i] = 1; }
 function chPzHint(){
   var z = CHESS_PUZ[CHS.lv][CHS.i], m = CHS.free ? null : CH.findMove(CHS.P, z.s[CHS.ply]), left = Math.ceil((z.s.length - CHS.ply) / 2), ms, i;
   if (CHS.free) { ms = CH.legal(CHS.P); for (i = 0; i < ms.length && !m; i++) if (chAllMate(CH.make(CHS.P, ms[i]), left - 1)) m = ms[i]; }
   if (!m) return;
-  CHS.first = false; CHS.hint = m.f; CHS.sel = null; CHS.msg = 'Подсказка: ходить нужно этой фигурой (' + CH.NAME[CH.typeOf(CHS.P.b[m.f])] + ').'; render();
+  chFailMark(); CHS.first = false; CHS.hint = m.f; CHS.sel = null; CHS.msg = 'Подсказка: ходить нужно этой фигурой (' + CH.NAME[CH.typeOf(CHS.P.b[m.f])] + ').'; render();
 }
 function chPzShow(kid){
-  var z = CHESS_PUZ[CHS.lv][CHS.i]; CHS.first = false; CHS.P = CH.parse(z.f); CHS.ply = 0; CHS.free = false; CHS.sel = null; CHS.hint = null; CHS.msg = 'Решение:'; CHS.ok = null;
+  var z = CHESS_PUZ[CHS.lv][CHS.i]; chFailMark(); CHS.first = false; CHS.P = CH.parse(z.f); CHS.ply = 0; CHS.free = false; CHS.sel = null; CHS.hint = null; CHS.msg = 'Решение:'; CHS.ok = null;
   var seq = CHS.lv.charAt(0) === 'm' ? z.s : z.s.slice(0, 3); chPzAuto(seq, ''); render();
 }
 
