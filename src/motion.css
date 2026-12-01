@@ -1,0 +1,53 @@
+/* motion.css — «живой» интерфейс (30.11): пружинящие кнопки, вход экранов, монетки в копилку, искры за верный ответ, лёгкое движение иконок.
+   Только transform/opacity (не тормозит на старом iPad), всё выключается при «Уменьшить движение». Префикс mo- — чтобы не пересекаться с зимним оформлением. */
+.btn,.opt,.tile,.kidcard,.ptbtn,.key{ -webkit-tap-highlight-color:transparent; transition:transform .34s cubic-bezier(.34,1.8,.5,1), box-shadow .2s ease; }
+.btn:active,.opt:not(:disabled):active,.tile:not(.locked):active,.kidcard:active,.key:active{ transition-duration:.06s; }
+.opt:not(:disabled):active{ transform:translateY(4px) scale(.97); }
+.tile:not(.locked):active{ transform:scale(.96); }
+
+/* вход экрана: плавно проявляется, карточки и кнопки подъезжают по очереди */
+.mo-enter{ -webkit-animation:moFade .28s ease-out both; animation:moFade .28s ease-out both; }
+.mo-enter .mo-up{ -webkit-animation:moUp .42s cubic-bezier(.2,1.25,.4,1) both; animation:moUp .42s cubic-bezier(.2,1.25,.4,1) both; }
+@-webkit-keyframes moFade{ from{ opacity:0; } to{ opacity:1; } } @keyframes moFade{ from{ opacity:0; } to{ opacity:1; } }
+@-webkit-keyframes moUp{ from{ opacity:0; -webkit-transform:translateY(18px) scale(.98); } to{ opacity:1; -webkit-transform:none; } }
+@keyframes moUp{ from{ opacity:0; transform:translateY(18px) scale(.98); } to{ opacity:1; transform:none; } }
+/* новое задание в уроке — карточка мягко въезжает сбоку */
+.mo-next{ -webkit-animation:moNext .34s cubic-bezier(.2,1.1,.4,1) both; animation:moNext .34s cubic-bezier(.2,1.1,.4,1) both; }
+@-webkit-keyframes moNext{ from{ opacity:0; -webkit-transform:translateX(28px); } to{ opacity:1; -webkit-transform:none; } }
+@keyframes moNext{ from{ opacity:0; transform:translateX(28px); } to{ opacity:1; transform:none; } }
+
+/* монетки летят в счёт / из счёта */
+.mo-coin{ position:fixed; left:0; top:0; width:32px; height:32px; margin:-16px 0 0 -16px; z-index:60; pointer-events:none; vertical-align:0;
+  transition:-webkit-transform .72s cubic-bezier(.45,-0.35,.6,1), transform .72s cubic-bezier(.45,-0.35,.6,1), opacity .2s ease .62s; }
+.coins.mo-bump{ -webkit-animation:moBump .45s cubic-bezier(.3,1.8,.5,1); animation:moBump .45s cubic-bezier(.3,1.8,.5,1); }
+.coins.mo-dip{ -webkit-animation:moDip .4s ease; animation:moDip .4s ease; }
+@-webkit-keyframes moBump{ 40%{ -webkit-transform:scale(1.22); } } @keyframes moBump{ 40%{ transform:scale(1.22); } }
+@-webkit-keyframes moDip{ 40%{ -webkit-transform:translateY(3px) scale(.94); } } @keyframes moDip{ 40%{ transform:translateY(3px) scale(.94); } }
+.coins{ display:inline-block; }
+/* монетка в шапке иногда поблёскивает */
+.bar .coins .coin{ display:inline-block; -webkit-animation:moGlint 7s ease-in-out 2s infinite; animation:moGlint 7s ease-in-out 2s infinite; }
+@-webkit-keyframes moGlint{ 0%,86%,100%{ -webkit-transform:none; } 90%{ -webkit-transform:rotate(-18deg) scale(1.18); } 95%{ -webkit-transform:rotate(10deg) scale(1.08); } }
+@keyframes moGlint{ 0%,86%,100%{ transform:none; } 90%{ transform:rotate(-18deg) scale(1.18); } 95%{ transform:rotate(10deg) scale(1.08); } }
+
+/* искры вокруг верного ответа (свои ромбики, не эмодзи) */
+.mo-spark{ position:fixed; left:0; top:0; width:12px; height:12px; margin:-6px 0 0 -6px; z-index:59; pointer-events:none; border-radius:2px; background:#F7C142; box-shadow:0 0 0 2px rgba(255,255,255,.85);
+  transition:-webkit-transform .6s cubic-bezier(.15,.9,.3,1), transform .6s cubic-bezier(.15,.9,.3,1), opacity .35s ease .3s; }
+.mo-spark.c2{ background:#34C27A; } .mo-spark.c3{ background:#4C9BE8; } .mo-spark.c4{ background:#F2668B; }
+
+/* главная: иконки незаконченных уроков слегка покачиваются, каждая в своём ритме */
+body[data-v="home"] .tile.new .ico,body[data-v="home"] .tile.go .ico{ -webkit-animation:moBob 3.6s ease-in-out infinite; animation:moBob 3.6s ease-in-out infinite; }
+body[data-v="home"] .tile:nth-child(2n) .ico{ -webkit-animation-delay:-1.2s; animation-delay:-1.2s; }
+body[data-v="home"] .tile:nth-child(3n) .ico{ -webkit-animation-delay:-2.3s; animation-delay:-2.3s; }
+body[data-v="home"] .tile.locked .ico{ -webkit-animation:none; animation:none; }
+@-webkit-keyframes moBob{ 0%,100%{ -webkit-transform:none; } 50%{ -webkit-transform:translateY(-4px) rotate(-3deg); } }
+@keyframes moBob{ 0%,100%{ transform:none; } 50%{ transform:translateY(-4px) rotate(-3deg); } }
+/* «Все уроки сделаны» — карточка подпрыгивает */
+.card.win.mo-enter-win{ -webkit-animation:moWin .7s cubic-bezier(.3,1.7,.5,1) both; animation:moWin .7s cubic-bezier(.3,1.7,.5,1) both; }
+@-webkit-keyframes moWin{ from{ -webkit-transform:scale(.85); opacity:0; } to{ -webkit-transform:none; opacity:1; } }
+@keyframes moWin{ from{ transform:scale(.85); opacity:0; } to{ transform:none; opacity:1; } }
+
+@media (prefers-reduced-motion: reduce){
+  .mo-enter,.mo-enter .mo-up,.mo-next,.coins.mo-bump,.coins.mo-dip,.bar .coins .coin,body[data-v="home"] .tile .ico,.card.win.mo-enter-win{ -webkit-animation:none !important; animation:none !important; }
+  .btn,.opt,.tile,.kidcard,.ptbtn,.key{ transition:none; }
+  .mo-coin,.mo-spark{ display:none; }
+}
