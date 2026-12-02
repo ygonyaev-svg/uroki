@@ -1056,6 +1056,20 @@ body.anya[data-v="home"] .tile.mo-nexttile .ico{ -webkit-animation:none; animati
   .mo-coin,.mo-spark{ display:none; }
 }
 
+/* копилка: свинка подпрыгивает, когда кладёшь, и наклоняется, когда забираешь */
+.piggy .pig{ display:inline-block; }
+.mo-pigin{ -webkit-animation:moPigIn .5s cubic-bezier(.3,1.7,.5,1) .35s; animation:moPigIn .5s cubic-bezier(.3,1.7,.5,1) .35s; }
+.mo-pigout{ -webkit-animation:moPigOut .45s ease; animation:moPigOut .45s ease; }
+@-webkit-keyframes moPigIn{ 40%{ -webkit-transform:translateY(-6px) scale(1.18); } 70%{ -webkit-transform:scale(.96); } }
+@keyframes moPigIn{ 40%{ transform:translateY(-6px) scale(1.18); } 70%{ transform:scale(.96); } }
+@-webkit-keyframes moPigOut{ 50%{ -webkit-transform:rotate(-16deg); } }
+@keyframes moPigOut{ 50%{ transform:rotate(-16deg); } }
+/* полоска прогресса: при 100% — короткая вспышка */
+.prog.mo-full{ -webkit-animation:moFull .6s ease; animation:moFull .6s ease; }
+@-webkit-keyframes moFull{ 40%{ -webkit-transform:scaleY(1.6); opacity:.85; } }
+@keyframes moFull{ 40%{ transform:scaleY(1.6); opacity:.85; } }
+@media (prefers-reduced-motion: reduce){ .mo-pigin,.mo-pigout,.prog.mo-full{ -webkit-animation:none !important; animation:none !important; } }
+
 /* ===== Аня: факультеты (цвета поверх «Школы волшебства») и викторина ===== */
 body.anya.h-s .wrap{ --acc:#1a6b3c; --accsoft:#e3efe6; --gold:#c0c7cf; }
 body.anya.h-s .btn{ background:linear-gradient(#1f7a46,#0f3d24); color:#e5e7eb; box-shadow:0 6px 0 #072414; }
@@ -1262,7 +1276,7 @@ body.th-doll .card h2,body.th-doll .card h3{ color:#D6337F; }
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v1000d467 */
+<script>/* vb156ebd0 */
 var FAM = 0;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -11664,7 +11678,7 @@ function lvCard(k){ var K = S.kids[k], r = K && K.lvt, g = GIRL(k);
 
 /* motion.js — анимации интерфейса (30.11): вход экранов, смена задания, монетки летят в счёт, искры за верный ответ.
    Работает после каждого render(); только transform/opacity и transition (старый iPad Safari, без Element.animate). */
-var MO = { view: null, kid: null, coins: {}, task: '', spark: '', x: null, y: null, t: 0, homeDay: {} };
+var MO = { view: null, kid: null, coins: {}, pig: {}, bars: {}, task: '', spark: '', x: null, y: null, t: 0, homeDay: {} };
 function moOld(){ return document.body.classList.contains('anya'); }
 function moOff(){ try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 (function(){
@@ -11682,10 +11696,10 @@ function moCountUp(b, from, to){
   var n = 0, steps = 9; b.textContent = from;
   var t = setInterval(function(){ n++; b.textContent = n >= steps ? to : Math.round(from + (to - from) * n / steps); if (n >= steps) clearInterval(t); }, 45);
 }
-function moCoins(from, to){
+function moCoins(from, to, pt){
   var box = document.querySelector('.bar .coins'); if (!box) return;
   var b = box.querySelector('b'), r = box.getBoundingClientRect(), d = to - from;
-  var hx = r.left + 18, hy = r.top + r.height / 2, p = moTapPt();
+  var hx = r.left + 18, hy = r.top + r.height / 2, p = pt || moTapPt();
   var up = d > 0, n = moOld() ? 2 : Math.min(5, Math.max(2, Math.round(Math.abs(d) / 5)));
   var sx = up ? p.x : hx, sy = up ? p.y : hy, ex = up ? hx : p.x, ey = up ? hy : p.y;
   if (b && up) b.textContent = from;
@@ -11701,6 +11715,7 @@ function moCoins(from, to){
   setTimeout(function(){ var bx = document.querySelector('.bar .coins'); if (!bx) return; bx.classList.remove('mo-bump', 'mo-dip'); void bx.offsetWidth; bx.classList.add(up ? 'mo-bump' : 'mo-dip'); var bb = bx.querySelector('b'); if (bb && up) moCountUp(bb, from, to); }, up ? 400 : 60);
   if (b && up) setTimeout(function(){ var bb = document.querySelector('.bar .coins b'); if (bb && bb.textContent != String(to)) bb.textContent = to; }, land + 900);
 }
+function moPop(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 700); }
 function moSpark(el){
   var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   for (var i = 0; i < 6; i++) (function(i){
@@ -11738,13 +11753,21 @@ function moAfter(){
     var right = main && main.querySelector('.opt.right');
     if (right && !main.querySelector('.opt.wrong') && !off && !moOld() && MO.spark !== sig) moSpark(right);
     MO.spark = right ? sig : '';
-    /* монетки */
+    /* монетки; копилка и приз — свои точки полёта */
     if (kid) {
-      var c = +S.kids[kid].coins || 0, was = MO.coins[kid];
-      if (was != null && c !== was && !changed && !off) moCoins(was, c);
-      else if (was != null && c > was && kid === MO.kid && !off) moCoins(was, c);
-      MO.coins[kid] = c;
+      var K = S.kids[kid], c = +K.coins || 0, was = MO.coins[kid], pg = +K.piggy || 0, pw = MO.pig[kid];
+      var pig = main && main.querySelector('.piggy .pig'), won = main && main.querySelector('.card.win');
+      var pt = null;
+      if (pig && pw != null && pg !== pw) { var pr = pig.getBoundingClientRect(); pt = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 }; if (!off) moPop(pig, pg > pw ? 'mo-pigin' : 'mo-pigout'); var pb = main.querySelector('.piggy .pigt b'); if (pb && !off) moCountUp(pb, pw, pg); }
+      else if (won && view === 'prizes' && was != null && c < was) { var wr = won.getBoundingClientRect(); pt = { x: wr.left + wr.width / 2, y: wr.top + Math.min(wr.height / 2, 80) }; if (!off) { won.classList.add('mo-enter-win'); setTimeout(function(){ moSpark(won); }, 520); } }
+      if (was != null && c !== was && (!changed || c > was || pt) && kid === MO.kid && !off) moCoins(was, c, pt);
+      MO.coins[kid] = c; MO.pig[kid] = pg;
     }
+    /* полоски прогресса доезжают от прежнего значения */
+    if (main) { var bars = main.querySelectorAll('.prog i'), nb = {}; for (var bi = 0; bi < bars.length; bi++) (function(el, key){
+      var w = el.style.width, old = MO.bars[key]; nb[key] = w;
+      if (old != null && old !== w && !off) { el.style.transition = 'none'; el.style.width = old; void el.offsetWidth; el.style.transition = 'width .6s cubic-bezier(.3,1.2,.5,1)'; el.style.width = w; if (w === '100%') setTimeout(function(){ moPop(el.parentNode, 'mo-full'); }, 600); }
+    })(bars[bi], view + '|' + bi); for (var kk in nb) MO.bars[kk] = nb[kk]; }
     MO.view = view; MO.kid = kid;
   } catch (e) {}
 }
