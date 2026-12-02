@@ -11,7 +11,21 @@ var LIB_BLOCKS = [[15, 10], [20, 15], [30, 25]], LIB_DAY_MIN = 45, LIB_GAP = 30;
 var LIB_NOTE = 'Здесь играем для ума, без баллов. Заработать ещё можно чтением в Читальне, загадками, головоломками и шахматами.';
 var LR = null; /* живое распознавание страницы */
 function libK(kid){ var K = S.kids[kid], t = U.today(); if (!K.lib) K.lib = { i: null, s: 0 }; if (K.lib.d !== t) { K.lib.d = t; K.lib.min = 0; K.lib.pts = 0; K.lib.blk = null; K.lib.msg = ''; } return K.lib; }
-function libOpen(kid){ if (TEST) return true; var t = U.today(), D = S.kids[kid].days[t]; return !!(D && D.bonus) || dayDone(kid, t); }
+function libOpen(kid){ if (TEST) return true; var t = U.today(), D = S.kids[kid].days[t]; return !!(D && D.bonus) || dayDone(kid, t) || (readNormOn(kid) && !!(D && D.les && D.les.read && D.les.read.phase === 'done')); }
+/* --- Норма чтения (отчёт 01.12, Юрий: «нужно усиливать чтение»): ребёнок, который ещё не дотянул до нормы темпа своего класса,
+   читает каждый день не меньше READ_NORM минут: урок «Чтение» + Читальня. Пока норма не прочитана — призы (игровое время, мультики, покупки)
+   не выдаются. Читальня для него открыта сразу после урока «Чтение», есть короткие блоки 5 и 10 минут. --- */
+var READ_NORM = 10, LIB_BLOCKS_BEG = [[5, 3], [10, 8], [15, 12], [20, 16]];
+function readNormOn(kid){ if (TEST || !kid || !S.kids[kid] || !KIDS[kid]) return false; var K = S.kids[kid]; if (K.readNormOff) return false; var best = typeof readBestOf === 'function' ? readBestOf(kid) : (K.readBest || 0); return best < (KIDS[kid].norm || 60); }
+function readMinToday(kid){ var t = U.today(), D = S.kids[kid].days[t], L = D && D.les && D.les.read, s = 0;
+  if (L) s = Math.max(L.secs || 0, (L.res && L.res.secs) || 0); var B = libK(kid), b = B.blk; s += (B.min || 0) * 60 + (b ? Math.min(b.sec || 0, b.m * 60) : 0);
+  return Math.floor(s / 60); }
+function readNormLock(K){ var kid = null; for (var k in S.kids) if (S.kids[k] === K) kid = k; if (!kid || !readNormOn(kid)) return ''; var m = readMinToday(kid); return m >= READ_NORM ? '' : 'сначала норма чтения: сегодня прочитано ' + m + ' из ' + READ_NORM + ' минут'; }
+function libBlocks(kid){ return readNormOn(kid) ? LIB_BLOCKS_BEG : LIB_BLOCKS; }
+function readNormCard(kid){ if (!readNormOn(kid)) return ''; var m = Math.min(READ_NORM, readMinToday(kid)), pc = Math.round(m / READ_NORM * 100), ok = m >= READ_NORM;
+  return '<section class="card libc ' + (ok ? '' : 'on') + '"><h2>' + icon('books') + ' Чтение сегодня: ' + m + ' из ' + READ_NORM + ' минут</h2><div class="prog"><i style="width:' + pc + '%"></i></div><p>' +
+    (ok ? 'Норма прочитана — призы и игровое время открыты. Читаешь дальше — растёшь быстрее и зарабатываешь ещё.' : 'Каждый день — ' + READ_NORM + ' минут чтения: урок «Чтение» и Читальня. Пока норма не прочитана, призы и игровое время не открываются.') + '</p>' +
+    (!ok && libOpen(kid) ? '<button class="btn big" data-act="libgo">Дочитать в Читальне</button>' : !ok ? '<p class="hint">Начни с урока «Чтение» — после него откроется Читальня.</p>' : '') + '</section>'; }
 function libAloud(kid){ var K = S.kids[kid]; return !!SR && (K.readBest || KIDS[kid].norm || 100) < 80; }
 function libList(kid){ return (KIDS[kid].read || []).filter(function(t){ return t && t.text; }); }
 function libSents(text){ return (String(text).replace(/\s+/g, ' ').match(/[^.!?…]+[.!?…]+[»"]?|[^.!?…]+$/g) || []).map(function(s){ return s.trim(); }).filter(Boolean); }
@@ -26,20 +40,20 @@ function libWords(s){ return s.split(/\s+/).filter(Boolean); }
 function libStop(){ if (!LR) return; LR.active = false; try { LR.rec && LR.rec.stop(); } catch (e) {} LR = null; }
 
 /* --- карточка на главной --- */
-function libCard(kid){ if (!kid) return ''; var B = libK(kid), left = LIB_DAY_MIN - (B.min || 0);
-  if (!libOpen(kid)) return '<section class="card libc off"><h2>' + icon('books') + ' Читальня</h2><p>Откроется, когда сделаешь все уроки дня. Там можно заработать ещё чтением: 15, 20 или 30 минут подряд.</p></section>';
-  if (left < LIB_BLOCKS[0][0] && !B.blk) return '<section class="card libc"><h2>' + icon('books') + ' Читальня</h2><p>На сегодня в Читальне всё: ты читал' + (GIRL(kid) ? 'а' : '') + ' ' + (B.min || 0) + ' минут и заработал' + (GIRL(kid) ? 'а' : '') + ' <b>+' + (B.pts || 0) + '</b>. Завтра можно снова.</p></section>';
-  return '<section class="card libc on"><h2>' + icon('books') + ' Читальня — заработать ещё</h2><p>' + (B.blk ? 'Блок чтения начат: ' + Math.floor((B.blk.sec || 0) / 60) + ' из ' + B.blk.m + ' минут.' : 'Хочешь ещё баллов? Почитай 15, 20 или 30 минут подряд. Баллы — только за целый блок.') + (B.pts ? ' Сегодня уже +' + B.pts + '.' : '') + '</p><button class="btn big" data-act="libgo">' + (B.blk ? 'Продолжить чтение' : 'Открыть Читальню') + '</button></section>'; }
+function libCard(kid){ if (!kid) return ''; var B = libK(kid), left = LIB_DAY_MIN - (B.min || 0), LB = libBlocks(kid), rn = readNormCard(kid);
+  if (!libOpen(kid)) return rn + '<section class="card libc off"><h2>' + icon('books') + ' Читальня</h2><p>' + (readNormOn(kid) ? 'Откроется после урока «Чтение».' : 'Откроется, когда сделаешь все уроки дня.') + ' Там можно заработать ещё чтением: ' + (readNormOn(kid) ? 'от 5 до 20' : '15, 20 или 30') + ' минут подряд.</p></section>';
+  if (left < LB[0][0] && !B.blk) return rn + '<section class="card libc"><h2>' + icon('books') + ' Читальня</h2><p>На сегодня в Читальне всё: ты читал' + (GIRL(kid) ? 'а' : '') + ' ' + (B.min || 0) + ' минут и заработал' + (GIRL(kid) ? 'а' : '') + ' <b>+' + (B.pts || 0) + '</b>. Завтра можно снова.</p></section>';
+  return rn + '<section class="card libc on"><h2>' + icon('books') + ' Читальня — заработать ещё</h2><p>' + (B.blk ? 'Блок чтения начат: ' + Math.floor((B.blk.sec || 0) / 60) + ' из ' + B.blk.m + ' минут.' : 'Хочешь ещё баллов? Почитай ' + LB.map(function(x){ return x[0]; }).join(', ').replace(/, (\d+)$/, ' или $1') + ' минут подряд. Баллы — только за целый блок.') + (B.pts ? ' Сегодня уже +' + B.pts + '.' : '') + '</p><button class="btn big" data-act="libgo">' + (B.blk ? 'Продолжить чтение' : 'Открыть Читальню') + '</button></section>'; }
 
 /* --- экран --- */
 function vLib(){ var kid = cur.kid, K = S.kids[kid], B = libK(kid);
   var head = '<main class="wrap ' + LK(kid) + '"><header class="bar"><button class="link" data-act="libhome">← К урокам</button><span class="coins">' + coinsHtml(K.coins) + '</span></header><section class="lesson lib"><p class="eyebrow">Читальня</p>' + (B.blk ? '' : scrArt('art-lib', 'hero'));
-  if (!libOpen(kid)) return head + '<h1>Сначала уроки</h1><p>Читальня откроется, когда сделаешь все уроки дня.</p></section></main>';
+  if (!libOpen(kid)) return head + '<h1>Сначала уроки</h1><p>' + (readNormOn(kid) ? 'Читальня откроется после урока «Чтение».' : 'Читальня откроется, когда сделаешь все уроки дня.') + '</p></section></main>';
   var b = B.blk;
   if (!b) { var left = LIB_DAY_MIN - (B.min || 0);
     return head + '<h1>Заработай чтением</h1>' + (B.msg ? '<div class="fb ok"><b>' + U.esc(B.msg) + '</b></div>' : '') +
       '<p>Выбери, сколько будешь читать. Время идёт, только когда ты по-настоящему читаешь' + (libAloud(kid) ? ' вслух — я слушаю.' : ': не пролистать, а после каждых двух страниц — «Найди ошибку».') + ' Баллы — только за целый блок.</p>' +
-      '<div class="libblk">' + LIB_BLOCKS.map(function(x){ var ok = x[0] <= left; return '<button class="btn big ' + (ok ? '' : 'ghost') + '" data-act="libstart" data-m="' + x[0] + '" ' + (ok ? '' : 'disabled') + '>' + x[0] + ' минут — +' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="libblk">' + libBlocks(kid).map(function(x){ var ok = x[0] <= left; return '<button class="btn big ' + (ok ? '' : 'ghost') + '" data-act="libstart" data-m="' + x[0] + '" ' + (ok ? '' : 'disabled') + '>' + x[0] + ' минут — +' + x[1] + '</button>'; }).join('') + '</div>' +
       '<p class="hint">Сегодня прочитано в Читальне: ' + (B.min || 0) + ' из ' + LIB_DAY_MIN + ' минут' + (B.pts ? ', заработано +' + B.pts : '') + '.</p></section></main>'; }
   var pg = libPage(kid); if (!pg) return head + '<p>Нет текстов.</p></section></main>';
   var done = Math.min(b.m * 60, b.sec || 0), pct = Math.round(done / (b.m * 60) * 100);
@@ -100,7 +114,7 @@ function libAct(act, b){
   var kid = cur.kid; if (!kid) return false; var B = libK(kid), blk = B.blk;
   switch (act) {
     case 'libhome': libStop(); if (blk) { blk.t0 = 0; save(); } go('home'); return true;
-    case 'libstart': { var m = +b.getAttribute('data-m'), x = LIB_BLOCKS.filter(function(y){ return y[0] === m; })[0]; if (!x || !libOpen(kid) || (B.min || 0) + m > LIB_DAY_MIN) return true;
+    case 'libstart': { var m = +b.getAttribute('data-m'), x = libBlocks(kid).filter(function(y){ return y[0] === m; })[0]; if (!x || !libOpen(kid) || (B.min || 0) + m > LIB_DAY_MIN) return true;
       B.msg = ''; B.blk = { m: m, pts: x[1], sec: 0, words: 0, pages: 0, aloud: libAloud(kid), pend: 0, pn: 0, miss: 0 }; ev(kid, 'читальня начата', { subj: 'Чтение', score: m + ' мин' }); save(); render(); window.scrollTo(0, 0); if (B.blk.aloud) libMic(kid); return true; }
     case 'libmic': libMic(kid); return true;
     case 'libpause': libStop(); save(); render(); return true;

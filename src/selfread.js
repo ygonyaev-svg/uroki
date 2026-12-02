@@ -95,8 +95,23 @@ const UPW = w => w.toUpperCase();
 const SYL_N = 20;
 const SYL_HOW = { vow: 'Найди гласную букву. Гласные звуки можно петь: а-а-а, о-о-о.', first: 'Какой первый звук в этом слове? Назови картинку вслух и найди букву.', merge: 'Послушай слог и найди, как он пишется.', pic: 'Прочитай слово и найди картинку.', cnt: 'Сколько слогов в слове? Сколько гласных — столько и слогов.', build: 'Собери слово из слогов. Нажимай по порядку.', say: 'Прочитай слово вслух по слогам.' };
 const SYL_MIX = { 1: ['vow', 'first', 'first', 'merge', 'merge', 'pic'], 2: ['first', 'merge', 'pic', 'pic', 'cnt', 'say'], 3: ['pic', 'pic', 'cnt', 'build', 'build', 'say'], 4: ['pic', 'pic', 'cnt', 'build', 'build', 'say', 'say'] };
+/* ---------- Разминка «гласная или согласная» (отчёт 01.12): ребёнок путает гласные и согласные буквы.
+   Включается сама, если урок русского про гласные/звуки/буквы сдан хуже чем на 90%. Пока включена — первые VOW_N карточек «Слогов»
+   (первый круг дня) про гласные. Три дня подряд без ошибки в разминке — разминка выключается. ---------- */
+const VOW_N = 5, VOW_ALL = 'аоуыэяёюие', VOW_CONS = 'бвгджзклмнпрстфхцчшщ';
+function vowK(kid){ const K = S.kids[kid]; if (K.vowFix === undefined) { K.vowFix = null; try { const nm = KIDS[kid].name, t0 = U.addDays(U.today(), -14);
+    (S.log || []).forEach(e => { if (e.kid !== nm || e.type !== 'урок завершён' || !/гласн|звук|букв/i.test(e.unit || '') || String(e.t || '').slice(0, 10) < t0) return; const m = String(e.score || '').match(/(\d+)\/(\d+)/); if (m && +m[2] && m[1] / m[2] < .9) K.vowFix = { on: 1, st: 0 }; }); } catch (x) {} }
+  return K.vowFix && K.vowFix.on ? K.vowFix : null; }
+function vowCheck(kid, subj, unit, first, tot){ if (subj !== 'rus' || !/гласн|звук|букв/i.test(unit || '') || !tot || first / tot >= .9) return; const K = S.kids[kid];
+  if (!(K.vowFix && K.vowFix.on)) { K.vowFix = { on: 1, st: 0 }; ev(kid, 'разминка гласных', { subj: 'Слоги', text: 'включена: ' + unit + ' ' + first + '/' + tot }); } }
+function vowCard(r){ const up = UPW, t = r.int(0, 2);
+  if (t === 0) { const v = r.pick(VOW_ALL.split('')), cs = r.shuffle(VOW_CONS.split('')).slice(0, 3); return { type: 'vow2', how: 'Найди гласную букву.', opts: r.shuffle([v].concat(cs)).map(up), a: up(v) }; }
+  if (t === 1) { const c = r.pick(VOW_CONS.split('')), vs = r.shuffle(VOW_ALL.split('')).slice(0, 3); return { type: 'vow2', how: 'Найди СОГЛАСНУЮ букву. Остальные — гласные.', opts: r.shuffle([c].concat(vs)).map(up), a: up(c) }; }
+  const x = r.pick(SYL_W.filter(y => y.n === 1 && y.len >= 3 && !/[ьъй]/.test(y.w))), v = x.w.split('').find(ch => VOW_ALL.includes(ch)), cs = Array.from(new Set(x.w.split('').filter(ch => VOW_CONS.includes(ch))));
+  while (cs.length < 3) { const z = r.pick(VOW_CONS.split('')); if (!cs.includes(z)) cs.push(z); }
+  return { type: 'vow2', how: 'Какая буква в этом слове гласная?', x, opts: r.shuffle([v].concat(cs.slice(0, 3))).map(up), a: up(v) }; }
 function sylK(kid){ const K = S.kids[kid]; if (!K.syl) K.syl = { lv: srLvl(kid) === 2 ? 3 : 1, hist: [] }; const Y = K.syl; if (!Y.d || Y.d.ds !== cur.ds) Y.d = { ds: cur.ds, i: 0, res: [], t0: 0, done: false, pts: null, round: 0 }; return Y; }
-function sylCard(kid, Y){ const d = Y.d, r = U.rng(U.h(kid + d.ds + 'syl' + d.round + ':' + d.i)); let lv = Y.lv; if (lv > 1 && r() < .3) lv = r.int(1, lv - 1); /* немного повторения прошлых уровней */
+function sylCard(kid, Y){ const d = Y.d, r = U.rng(U.h(kid + d.ds + 'syl' + d.round + ':' + d.i)); if (d.round === 0 && d.i < VOW_N && (d.vow || (d.i === 0 && vowK(kid)))) { d.vow = 1; return vowCard(r); } let lv = Y.lv; if (lv > 1 && r() < .3) lv = r.int(1, lv - 1); /* немного повторения прошлых уровней */
   let types = SYL_MIX[lv].slice(); if (!SR) types = types.filter(x => x !== 'say'); const type = r.pick(types);
   if (type === 'vow') { const v = r.pick(SYL_V1.split('')), cs = r.shuffle(SYL_C1.split('')).slice(0, 3); return { type, opts: r.shuffle([v].concat(cs)).map(UPW), a: UPW(v) }; }
   if (type === 'first') { const x = r.pick(SYL_W.filter(y => !'еёюяэ'.includes(y.w[0]) && y.n <= 2)), f = x.w[0], o = r.shuffle(SYL_C1.split('').concat(SYL_V1.split('')).filter(c => c !== f)).slice(0, 2); return { type, x, opts: r.shuffle([f].concat(o)).map(UPW), a: UPW(f) }; }
@@ -116,7 +131,8 @@ function sylView(kid){ const Y = sylK(kid), d = Y.d;
   const dots = `<div class="dots">${Array.from({ length: SYL_N }, (_, j) => { const x = d.res[j]; return `<span class="dot ${x == null ? (j === d.i ? 'now' : '') : x ? 'ok' : 'bad'}">${j + 1}</span>`; }).join('')}</div>`;
   let body = '';
   const optB = (o, extra) => { const cls = c.fin && o === c.a ? 'right' : c.wrong.includes(o) ? 'wrong' : ''; return `<button class="opt syo ${cls}" data-syl="ans" data-v="${U.esc(o)}" ${c.fin || c.wrong.includes(o) ? 'disabled' : ''}>${extra || U.esc(o)}</button>`; };
-  if (c.type === 'vow') body = `<div class="opts syopts">${c.opts.map(o => optB(o)).join('')}</div>`;
+  if (c.type === 'vow2') body = `${c.x ? `<div class="sybig">${picBtn(c.x, 'disabled', 'solo')}</div><div class="syword">${UPW(c.x.w)}</div>` : ''}<div class="opts syopts">${c.opts.map(o => optB(o)).join('')}</div>`;
+  else if (c.type === 'vow') body = `<div class="opts syopts">${c.opts.map(o => optB(o)).join('')}</div>`;
   else if (c.type === 'first') body = `<div class="sybig">${picBtn(c.x, 'disabled', 'solo')}</div><div class="opts syopts">${c.opts.map(o => optB(o)).join('')}</div>`;
   else if (c.type === 'merge') body = `<p class="center"><button class="btn ghost" data-syl="hear">🔊 Послушать слог</button></p><div class="opts syopts">${c.opts.map(o => optB(o)).join('')}</div>`;
   else if (c.type === 'pic') body = `<div class="syword">${UPW(c.x.w)}</div><div class="sypics">${c.opts.map(w => { const y = SYL_W.find(z => z.w === w); const cls = c.fin && w === c.a ? 'right' : c.wrong.includes(w) ? 'wrong' : ''; return picBtn(y, `data-syl="ans" data-v="${U.esc(w)}" ${c.fin || c.wrong.includes(w) ? 'disabled' : ''}`, cls); }).join('')}</div>`;
@@ -124,14 +140,16 @@ function sylView(kid){ const Y = sylK(kid), d = Y.d;
   else if (c.type === 'build') body = `<div class="sybig">${picBtn(c.x, 'disabled', 'solo')}</div><div class="syword sybuilt">${c.got.length ? UPW(c.got.join('-')) : '&nbsp;'}</div><div class="opts syopts">${c.opts.map((o, k) => `<button class="opt syo ${c.used && c.used[k] ? 'right' : ''}" data-syl="part" data-k="${k}" ${c.fin || (c.used && c.used[k]) ? 'disabled' : ''}>${UPW(o)}</button>`).join('')}</div>`;
   else if (c.type === 'say') body = `<div class="syword">${UPW(c.x.s.join('-'))}</div>${c.fin ? '' : `<p class="center" id="sysay">${c.live ? '<span class="rstat">Слушаю…</span>' : '<button class="btn big mic" data-syl="mic">🎤 Читаю вслух</button>'}</p>${c.late ? '<p class="center"><button class="link" data-syl="giveup">Не получается — послушать</button></p>' : ''}`}`;
   let fb = '';
-  if (c.fin) fb = c.ok ? `<div class="fb ok"><b>Верно!</b> ${c.x ? UPW(c.x.s.join('-')) : ''}</div>` : `<div class="fb bad"><b>Правильно: ${c.x ? UPW(c.x.s.join('-')) : U.esc(c.a)}</b>${c.type === 'cnt' ? ` — гласных ${c.x.n}, значит слогов ${c.x.n}.` : ''}</div>`;
+  if (c.fin && c.type === 'vow2') fb = c.ok ? '<div class="fb ok"><b>Верно!</b></div>' : `<div class="fb bad"><b>Правильно: ${U.esc(c.a)}</b>. Гласных букв десять: ${UPW('а о у ы э я ё ю и е')}. Их можно петь.</div>`;
+  else if (c.fin) fb = c.ok ? `<div class="fb ok"><b>Верно!</b> ${c.x ? UPW(c.x.s.join('-')) : ''}</div>` : `<div class="fb bad"><b>Правильно: ${c.x ? UPW(c.x.s.join('-')) : U.esc(c.a)}</b>${c.type === 'cnt' ? ` — гласных ${c.x.n}, значит слогов ${c.x.n}.` : ''}</div>`;
   else if (c.wrong.length) fb = '<div class="fb try">Не совсем. Попробуй ещё.</div>';
-  return head + dots + `<article class="card task sycard"><p class="syhow">${SYL_HOW[c.type]} <button class="link" data-syl="how" aria-label="Послушать задание">🔊</button></p>${body}${fb}</article>${c.fin ? `<button class="btn big" data-syl="next">${d.i + 1 < SYL_N ? 'Дальше' : 'Закончить'}</button>` : ''}`; }
+  return head + dots + `<article class="card task sycard">${c.type === 'vow2' ? '<p class="eyebrow">Разминка: гласные</p>' : ''}<p class="syhow">${c.how || SYL_HOW[c.type]} <button class="link" data-syl="how" aria-label="Послушать задание">🔊</button></p>${body}${fb}</article>${c.fin ? `<button class="btn big" data-syl="next">${d.i + 1 < SYL_N ? 'Дальше' : 'Закончить'}</button>` : ''}`; }
 function sylFin(ok){ const kid = cur.kid, Y = sylK(kid), c = cur.syc; if (!c || c.fin) return; c.fin = true; c.ok = ok; Y.d.res[Y.d.i] = ok ? 1 : 0; save(); render(); if (c.x) setTimeout(() => { try { say(c.x.w, 'ru-RU'); } catch (e) {} }, 150); }
 function sylEnd(kid, Y){ const d = Y.d, okN = d.res.filter(Boolean).length, acc = okN / SYL_N;
   if (!d.done) { d.done = true; const mins = Math.max(1, Math.round((Date.now() - (d.t0 || Date.now())) / 60000)); const lv0 = Y.lv;
     if (acc >= .85 && Y.lv < 4) Y.lv++; else if (acc < .5 && Y.lv > 1) Y.lv--;
     if (d.round === 0) { const p = acc >= .85 ? 5 : acc >= .65 ? 3 : 1; d.pts = piggyAdd(S.kids[kid], p); }
+    { const V = S.kids[kid].vowFix; if (d.round === 0 && d.vow && V && V.on && V.d !== d.ds) { const clean = d.res.slice(0, VOW_N).every(Boolean); V.st = clean ? (V.st || 0) + 1 : 0; V.d = d.ds; if (V.st >= 3) { V.on = 0; ev(kid, 'разминка гласных', { subj: 'Слоги', text: 'три дня без ошибок — выключена' }); } } }
     Y.hist.push({ d: d.ds, ok: okN, n: SYL_N, lv: lv0, m: mins }); if (Y.hist.length > 60) Y.hist.shift();
     ev(kid, 'слоги', { subj: 'Слоги', unit: 'уровень ' + lv0, score: okN + '/' + SYL_N, secs: mins * 60, text: (d.round ? 'тренировка' : '+' + (d.pts || 0) + ' баллов') + (Y.lv !== lv0 ? ', новый уровень ' + Y.lv : '') }); save(); }
   return `<article class="card result"><div class="bigmark m${grade(acc)}">${grade(acc)}</div><p>Верно с первого раза: <b>${okN} из ${SYL_N}</b></p>${d.round === 0 ? `<p class="earn">Баллы: ${coinsHtml(d.pts || 0)}</p>` : ''}<p>${acc >= .85 ? (Y.lv === 4 ? 'Отлично! Ты читаешь длинные слова.' : 'Отлично! Завтра — уровень ' + Y.lv + '.') : acc < .5 ? 'Завтра потренируемся на уровне попроще.' : 'Хорошо! Завтра закрепим.'}</p></article><button class="btn ghost" data-syl="again">Ещё 20 карточек (без баллов)</button><button class="btn big" data-act="home">К урокам</button>`; }
@@ -161,9 +179,10 @@ function rlGate(kid, F){ if (!sylOn(kid) || !F || !RL_GATE[F.id] || (cur.rlOk &&
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-sr]'), y = e.target.closest('[data-syl]'), g = e.target.closest('[data-rl]');
   if (s) { e.preventDefault(); const a = s.dataset.sr; if (a === 'start') srStart(); else if (a === 'done') srOk(true); else if (a === 'word') srHint(+s.dataset.k, true); return; }
-  if (g) { e.preventDefault(); const w = g.dataset.rl, G = cur.rlW; if (!G) return; if (w === G.x.w) { cur.rlOk = cur.rlOk || {}; cur.rlOk[G.id] = 1; try { ev(cur.kid, 'ключ к игре', { subj: RL_GATE[G.id], text: 'прочитал «' + G.x.w + '»' + (G.wrong.length ? ' с ' + (G.wrong.length + 1) + '-й попытки' : '') }); } catch (x) {} alertMsg('Верно! Открываю.'); render(); } else { G.wrong.push(w); render(); } return; }
+  if (g) { e.preventDefault(); const w = g.dataset.rl, G = cur.rlW; if (!G) return; if (w === G.x.w && !G.two && sylK(cur.kid).lv >= 4) { /* отчёт 01.12: уверенный читатель слогов — ключ из двух слов */ const r = U.rng(Date.now() % 100000), x = r.pick(sylPool(4).filter(y => y.w !== G.x.w)); cur.rlW = { id: G.id, x, opts: sylPics(r, x), wrong: [], two: 1 }; alertMsg('Верно! Ещё одно слово — и игра откроется.'); render(); return; }
+    if (w === G.x.w) { cur.rlOk = cur.rlOk || {}; cur.rlOk[G.id] = 1; try { ev(cur.kid, 'ключ к игре', { subj: RL_GATE[G.id], text: 'прочитал «' + G.x.w + '»' + (G.wrong.length ? ' с ' + (G.wrong.length + 1) + '-й попытки' : '') }); } catch (x) {} alertMsg('Верно! Открываю.'); render(); } else { G.wrong.push(w); render(); } return; }
   if (!y) return; e.preventDefault(); const a = y.dataset.syl, kid = cur.kid, c = cur.syc, Y = kid && sylK(kid);
-  if (a === 'how' && c) say(SYL_HOW[c.type], 'ru-RU');
+  if (a === 'how' && c) say(c.how || SYL_HOW[c.type], 'ru-RU');
   else if (a === 'hear' && c) { c.heard = 1; say(c.syl, 'ru-RU'); }
   else if (a === 'ans' && c && !c.fin) { const v = y.dataset.v; if (v === c.a) sylFin(!c.wrong.length); else { c.wrong.push(v); if (c.opts.length - c.wrong.length <= 1) sylFin(false); else render(); } }
   else if (a === 'part' && c && !c.fin) { const k = +y.dataset.k, need = c.x.s[c.got.length]; if (c.opts[k] === need) { c.used = c.used || {}; c.used[k] = 1; c.got.push(need); if (c.got.length === c.x.s.length) sylFin(!c.wrong.length); else render(); } else { c.wrong.push('x' + c.wrong.length); render(); } }

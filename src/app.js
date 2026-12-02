@@ -352,7 +352,9 @@ function sparkSvg(kid, vals, norm){ const W = 300, H = 90, P = 8, mx = Math.max(
   const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Скорость чтения по разам"><line x1="0" x2="${W}" y1="${Y(norm).toFixed(1)}" y2="${Y(norm).toFixed(1)}" class="sn"/><text x="${W - 4}" y="${(Y(norm) - 4).toFixed(1)}" text-anchor="end" class="st">норма ${norm}</text>${n > 1 ? `<polyline points="${pts}" class="sl"/>` : ''}${vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === n - 1 ? 6 : 3.5}" class="${i === n - 1 ? 'sc now' : 'sc'}"/>`).join('')}</svg>`; }
 function paceCard(kid, r){ const K = S.kids[kid], norm = KIDS[kid].norm, best = readBestOf(kid), lv = readLv(kid, best), girl = GIRL(kid);
-  const vals = K.reading.filter(x => x.lang === 'ru').slice(-10).map(x => x.wpm);
+  const RR = K.reading.filter(x => x.lang === 'ru' && x.acc != null && readOkRec(kid, x)), vals = RR.slice(-10).map(x => x.wpm), first = RR.length ? RR[0].wpm : null;
+  /* рост с первого надёжного замера (отчёт 01.12: ребёнку важнее видеть свой рост, чем баллы) */
+  const grow = first && best >= first * 1.3 && best - first >= 5 ? `<p class="pgrow">Первый раз ты ${girl ? 'читала' : 'читал'} <b>${first}</b> ${U.pl(first, 'слово', 'слова', 'слов')} в минуту. Твой рекорд уже <b>${best}</b> — ${best >= first * 2 ? 'больше чем вдвое быстрее' : 'на ' + (best - first) + ' ' + U.pl(best - first, 'слово', 'слова', 'слов') + ' быстрее'}!</p>` : '';
   const d = r.prev != null ? r.wpm - r.prev : null;
   const praise = r.lvup ? `🎉 Новый уровень: <b>${lv.cur[2]} ${lv.cur[1]}</b>! Ты ${girl ? 'заслужила' : 'заслужил'} новый значок и +10 баллов.`
     : r.rec ? `🏆 Новый рекорд! Так быстро ты ещё не ${girl ? 'читала' : 'читал'}.`
@@ -363,7 +365,7 @@ function paceCard(kid, r){ const K = S.kids[kid], norm = KIDS[kid].norm, best = 
   const goal = lv.next ? Math.min(lv.next[0], Math.max(r.wpm, r.prev || 0) + 3) : Math.max(r.wpm, best) + 2;
   const pr = lv.next ? Math.max(4, Math.min(100, Math.round((best - lv.cur[0]) / (lv.next[0] - lv.cur[0]) * 100))) : 100;
   return `<article class="card pace"><p class="eyebrow">Твой темп</p><div class="pbig"><span class="tipc" data-tip="wpm"><b>${r.wpm}</b> слов в минуту</span>${r.acc != null ? ` · <span class="tipc" data-tip="acc">точность ${Math.round(r.acc * 100)}%</span>` : ''}</div>
-   <p class="ppr">${praise}</p>
+   <p class="ppr">${r.sr === false ? 'Сегодня айпад не слышал, как ты читаешь, поэтому темп не считаем. Читай вслух, чтобы я слышал, — так будет видно, как ты растёшь.' : praise}</p>${grow}
    ${r.prev != null ? `<p>В прошлый раз: <b>${r.prev}</b>. Твой рекорд: <b>${best}</b>.</p>` : ''}
    <p class="tipc" data-tip="norm">Норма к концу года${KIDS[kid].grade ? ' (' + KIDS[kid].grade + ')' : ''} — <b>${norm}</b> ${U.pl(norm, 'слово', 'слова', 'слов')} в минуту.${r.wpm >= norm ? ' Ты уже читаешь как надо — даже быстрее!' : ` Осталось ${norm - r.wpm}.`}</p>
    ${vals.length > 1 ? sparkSvg(kid, vals, norm) + '<p class="hint center">Твои последние чтения. Пунктир — норма.</p>' : ''}
@@ -624,6 +626,8 @@ function answer(v){
   const secA = (Date.now() - ((L.qt || {})[L.i] || Date.now())) / 1000, fastA = t.k === 'c' && a.tries === 0 && secA < guessSecs(kid, t);
   /* 25.11 Юрий: вместо штрафа — серия быстрых ответов: после быстрой ошибки следующий слишком быстрый ответ не принимается, просим прочитать вопрос */
   if (fastA && (L.rush || 0) >= 1) { (L.qt = L.qt || {})[L.i] = Date.now(); save(); alertMsg('Не спеши. Прочитай вопрос до конца и ответь ещё раз', 3200); return; }
+  /* отчёт 01.12: в математике ошибки от невнимательности — быстрый неверный ответ в задаче со словами не засчитываем, просим перечитать условие (один раз на задачу) */
+  if (!ok && subj === 'math' && t.k === 'n' && a.tries === 0 && !a.reread && secA < 8 && String(t.q || '').replace(/<[^>]+>/g, '').length > 45) { a.reread = 1; (L.qt = L.qt || {})[L.i] = Date.now(); save(); alertMsg('Проверь себя: прочитай условие до конца и посчитай ещё раз', 3400); return; }
   a.tries++; a.v = v;
   if (!ok && t.k === 'c') a.wrong.push(v);
   const lastTry = (subj === 'pro' && !t.pro) || (t.k === 'c' && t.opts.length - a.wrong.length <= 1);
@@ -668,7 +672,9 @@ function finishLesson(){
   if (subj !== 'read' && !ITEMS(subj)) {
     const key = subj + L.tr; L.passed = ratio >= .8;
     /* Каждая тема — два урока: изучение и закрепление. Дальше идём, когда тема сдана дважды (≥80%). */
-    if (L.passed) { K.passN = K.passN || {}; const pn = (K.passN[L.uid] || 0) + (ratio === 1 ? 2 : 1); /* всё верно с первого раза — тема закрыта сразу, без закрепления */ K.passN[L.uid] = pn; if (pn >= 2) { K.pos[key] = (K.pos[key] || 0) + 1; L.topicDone = true; } else L.consolidate = true; }
+    /* отчёт 01.12: предмет идёт на 90%+ уже второй урок подряд — ребёнку легко, тема на 90%+ тоже закрывается сразу (быстрее к трудному) */
+    K.hi = K.hi || {}; const hiRun = ratio >= .9 && (K.hi[subj] || 0) >= 1; K.hi[subj] = ratio >= .9 ? (K.hi[subj] || 0) + 1 : 0;
+    if (L.passed) { K.passN = K.passN || {}; const pn = (K.passN[L.uid] || 0) + (ratio === 1 || hiRun ? 2 : 1); /* всё верно с первого раза — тема закрыта сразу, без закрепления */ K.passN[L.uid] = pn; if (pn >= 2) { K.pos[key] = (K.pos[key] || 0) + 1; L.topicDone = true; } else L.consolidate = true; }
     const f = L.fb || {}; const lv = K.lvl[subj] || 0;
     if (ratio === 1 && f.diff !== 'трудно') K.lvl[subj] = Math.min(lv + 1, 5); else if (f.diff === 'трудно' && ratio < .75) K.lvl[subj] = Math.max(lv - 1, -1);
   }
@@ -705,6 +711,7 @@ function finishLesson(){
     const mins = Math.round(D.secs / 60); K.extraN = K.extraN || 0; if (mins < 40) K.extraN = Math.min(3, K.extraN + 1); else if (mins > 65) K.extraN = Math.max(-2, K.extraN - 1);
     ev(kid, 'день завершён', { coins: K.coins, score: D.pts + ' мин игры заработано', secs: D.secs, text: `занимался ${mins} мин` }); }
   ev(kid, 'урок завершён', { subj: subjName(kid, subj, cur.ds), unit: lessonTitle(kid, subj, cur.ds), score: `${first}/${tot}`, grade: L.grade, passed: L.passed === undefined ? '' : L.consolidate ? 'сдано 1 из 2 (закрепление завтра)' : L.passed ? 'тема пройдена' : 'повтор', mood: (L.fb || {}).mood, diff: (L.fb || {}).diff, like: (L.fb || {}).like, text: (L.fb || {}).text, coins: K.coins });
+  if (typeof vowCheck === 'function') try { vowCheck(kid, subj, lessonTitle(kid, subj, cur.ds), first, tot); } catch (x) {}
   save(); render();
 }
 
@@ -847,7 +854,10 @@ function goalCheck(kid){ const K = S.kids[kid], m = U.today().slice(0, 7); if (!
   for (const [id, g] of Object.entries(K.goals)) { const it = (K.shop || []).find(x => x.id === id); const add = Math.round((g.b || 0) * GOAL_RATE), top = it && it.price ? Math.max(0, it.price - g.s) : add, a = Math.min(add, top); if (a > 0) { g.s += a; ev(kid, 'копилка на приз: +10%', { unit: it ? it.name : id, price: a, text: 'отложено ' + g.s }); } g.b = g.s; }
   K.goalMonth = m; save(); }
 function goalHtml(K, it){ if (it.price == null || it.price < GOAL_MIN) return ''; const s = goalOf(K, it), b = ((K.goals || {})[it.id] || {}).b || 0, pc = Math.min(100, Math.round(s / it.price * 100));
-  return `<div class="goal"><div class="prog"><i style="width:${pc}%"></i></div><span class="hint">Отложено на этот приз: <b>${s}</b> из ${it.price}${b ? ` · 1-го числа +${Math.round(b * GOAL_RATE)} (10%)` : ' · с 1-го числа каждый месяц +10%'}</span>${s < it.price && K.coins > 0 ? `<span class="goalin"><input type="number" inputmode="numeric" min="1" id="gs${it.id}" placeholder="сколько"><button class="btn small ghost" data-act="goalput" data-id="${it.id}">Отложить</button></span>` : ''}</div>`; }
+  /* отчёт 01.12: большой приз далеко — путь разбит на ступеньки, каждая видна */
+  const st = it.price >= 5000 ? 1000 : it.price >= 2000 ? 500 : 250, nS = Math.ceil(it.price / st), have = s + Math.max(0, K.coins || 0), dn = Math.min(nS, Math.floor(have / st)), nx = Math.min(it.price, (dn + 1) * st);
+  const steps = nS <= 15 ? `<div class="gsteps" aria-hidden="true">${Array.from({ length: nS }, (_, j) => `<i class="${j < dn ? 'on' : ''}"></i>`).join('')}</div><span class="hint">Ступенек пройдено: <b>${dn} из ${nS}</b>${have < it.price ? ` · до следующей (${nx}) осталось ${nx - have}` : ''}. Считаем отложенное и баллы на счёте.</span>` : '';
+  return `<div class="goal">${steps}<div class="prog"><i style="width:${pc}%"></i></div><span class="hint">Отложено на этот приз: <b>${s}</b> из ${it.price}${b ? ` · 1-го числа +${Math.round(b * GOAL_RATE)} (10%)` : ' · с 1-го числа каждый месяц +10%'}</span>${s < it.price && K.coins > 0 ? `<span class="goalin"><input type="number" inputmode="numeric" min="1" id="gs${it.id}" placeholder="сколько"><button class="btn small ghost" data-act="goalput" data-id="${it.id}">Отложить</button></span>` : ''}</div>`; }
 function weekStart(ds){ const n = U.dayNum(ds), wd = (n + 3) % 7; /* 0 = понедельник */ return U.addDays(ds, -wd); }
 /* Общий дневной потолок на ВСЁ приложение (правило Юры 21.11): уроки, Экстра, PRO, загадки, шахматы, программирование, стихи, книги, проценты.
    Когда потолок набран — заниматься можно, но без баллов. */
@@ -870,7 +880,7 @@ function piggyCheck(kid){ const K = S.kids[kid], t = U.today(), w = weekStart(t)
 function pigBtns(act, max, all){ const ns = [10, 50, 100].filter(n => n < max); return ns.map(n => `<button class="btn small ghost" data-act="${act}" data-n="${n}">${n}</button>`).join('') + `<button class="btn small ghost" data-act="${act}" data-n="${max}">${all} (${max})</button>`; }
 function piggyCard(kid){ const K = S.kids[kid], p = K.piggy || 0, c = Math.max(0, K.coins || 0), b = pigBonus(K), now = Math.min(PIGGY_MAX, Math.round(p * PIGGY_RATE));
   return `<div class="piggy"><span class="pig" aria-hidden="true">🐷</span><span class="pigt"><span class="tipc" data-tip="piggy">Копилка: <b>${p}</b></span>${p ? (b ? ` · в воскресенье добавится <b>+${b}</b> <span class="tipc" data-tip="percent">(10%)</span>` : ` · если не трогать до следующего воскресенья, добавится +${now}`) : ' · пусто. Положи сюда баллы со счёта — за каждую неделю здесь +10%.'}</span>
-  ${c > 0 ? `<div class="pigrow"><span class="pigl">Положить в копилку:</span>${pigBtns('pigput', c, 'Всё')}</div>` : ''}${p > 0 ? `<div class="pigrow"><span class="pigl">Взять на счёт:</span>${pigBtns('pigtake', p, 'Всё')}</div>` : ''}</div>${K.piggyMsg ? `<div class="note">${U.esc(K.piggyMsg)} <button class="link" data-act="piggyseen">Понятно</button></div>` : ''}`; }
+  ${c > 0 ? `<div class="pigrow"><span class="pigl">Положить в копилку:</span>${pigBtns('pigput', c, 'Всё')}</div>` : ''}${p > 0 ? `<div class="pigrow"><span class="pigl">Взять на счёт${b ? ' (прибавка в воскресенье станет меньше)' : ''}:</span>${pigBtns('pigtake', p, 'Всё')}</div>` : ''}</div>${K.piggyMsg ? `<div class="note">${U.esc(K.piggyMsg)} <button class="link" data-act="piggyseen">Понятно</button></div>` : ''}`; }
 
 /* ----- Чтение ----- */
 let RD = null; /* текущая сессия чтения вслух */
@@ -1065,7 +1075,7 @@ function stopRead(){
     errs.forEach(w => { const h = K.hard[w] || (K.hard[w] = { miss: 0, ok: 0 }); h.miss++; });
     if (useSR) RD.T.forEach((w, k) => { if (RD.st[k] === 1) { const orig = textWords[k].replace(/[^\p{L}-]/gu, ''); if (K.hard[orig]) { K.hard[orig].ok++; if (K.hard[orig].ok >= 2) delete K.hard[orig]; } } });
     const lim = wordsLimit(kid); K.readWords = Math.round(res.good ? lim * 1.15 : res.repeat ? Math.max(30, lim * .9) : lim);
-    { const pr = K.reading.filter(x => x.lang === 'ru').slice(-1)[0], b0 = readBestOf(kid), lv0 = readLv(kid, b0).i; res.prev = pr ? pr.wpm : null; res.pace = 1;
+    { const pr = K.reading.filter(x => x.lang === 'ru' && x.acc != null).slice(-1)[0], b0 = readBestOf(kid), lv0 = readLv(kid, b0).i; res.prev = pr ? pr.wpm : null; res.pace = 1;
       if (useSR && readOkRec(kid, res) && wpm > b0) { K.readBest = wpm; res.rec = b0 > 0; } /* без распознавания темп — только по времени (ребёнок мог нажать «Я дочитал» раньше): рекорды и уровни не засчитываем */
       const lv1 = readLv(kid, K.readBest).i; if (lv1 > lv0 && b0 > 0) { res.lvup = lv1; (K.badges = K.badges || []).push({ t: 'read', lv: lv1, d: cur.ds, wpm }); piggyAdd(K, 10); ev(kid, 'новый уровень чтения', { subj: 'Чтение', unit: readLvList(kid)[lv1][1], wpm }); } }
     K.words += reached; K.reading.push({ d: cur.ds, title: readText(kid).title, wpm, acc, lang: 'ru', errs: errs.slice(0, 10) });
@@ -1095,7 +1105,9 @@ function RD_TEXT(){ const L = dayRec(cur.kid, cur.ds).les[cur.subj]; return curF
 function vForeign(kid, L){
   const t = curForeign(L), lang = LCODE(cur.kid, L.tr);
   if (L.fphase === 'read') { rdRestore(L, t.text);
-    return `<article class="card reading"><h2>${U.esc(t.title)}</h2><div class="text ftext" id="rtext">${tokensHtml(t.text, RD && RD.st, RD && RD.p)}</div><button class="btn ghost small" data-act="sayfull">🔊 Послушать, как читать</button></article>
+    /* отчёт 01.12: английский текст читают бойко, но не понимают — сначала ключевые слова с картинками */
+    const kw = t.kw && t.kw.length ? `<article class="card kwcard"><p class="eyebrow">Слова к тексту</p><div class="kwl">${t.kw.map(w => `<button class="kw" data-act="saykw" data-w="${U.esc(w[0])}"><span class="kwe" aria-hidden="true">${w[2]}</span><b>${U.esc(w[0])}</b><span>${U.esc(w[1])}</span></button>`).join('')}</div><p class="hint">Нажми на слово, чтобы послушать. Потом читай текст — эти слова в нём встретятся.</p></article>` : '';
+    return kw + `<article class="card reading"><h2>${U.esc(t.title)}</h2><div class="text ftext" id="rtext">${tokensHtml(t.text, RD && RD.st, RD && RD.p)}</div><button class="btn ghost small" data-act="sayfull">🔊 Послушать, как читать</button></article>
     <div class="readbar">${readBar('startfread', `<button class="btn big mic" data-act="startfread">🎤 Прочитать вслух</button>`)}</div>`; }
   const r = U.rng(U.h(L.fid + cur.ds)); const qs = t.qs.map(([q, a, ...w]) => ({ q, a, opts: r.shuffle([a, ...w]) })); const i = L.fi, q = qs[i], a = L.fans[i] || {};
   return `<div class="counter">Вопрос ${i + 1} из ${qs.length}</div><details class="peek"><summary>Посмотреть текст</summary><div class="text">${tokensHtml(t.text)}</div></details><article class="card task"><div class="q">${U.esc(q.q)}</div>${picWords(q.q)}<div class="opts">${q.opts.map(o => `<button class="opt ${a.final && o === q.a ? 'right' : (a.wrong || []).includes(o) ? 'wrong' : ''}" data-act="fq" data-v="${U.esc(o)}" ${a.final || (a.wrong || []).includes(o) ? 'disabled' : ''}>${U.esc(o)}</button>`).join('')}</div>${a.final ? (a.ok ? '<div class="fb ok"><b>Certo!</b></div>' : `<div class="fb bad"><b>${U.esc(q.a)}</b></div>`) : a.tries ? '<div class="fb try">Ещё раз.</div>' : ''}</article>${a.final ? `<button class="btn big" data-act="fnext">${i + 1 < qs.length ? 'Дальше' : 'К отзыву'}</button>` : ''}`;
@@ -1112,7 +1124,7 @@ function isCash(it){ return /^\s*\d+([.,]\d+)?\s*(€|евро|eur)\s*$/i.test(S
 function isWeekly(it){ return ['g15', 'g30', 'g60', 'tv', 't3'].includes(it && it.id) || /(\d+\s*минут|час)[^,]*(игр|мульт|сериал)/i.test(String(it && it.name || '')); }
 function weekOf(ds){ return Math.floor((U.dayNum(ds) + 3) / 7); }
 function weeklyTaken(K, it){ const w = weekOf(U.today()); return (K.purchases || []).some(p => String(p.name) === String(it.name) && p.d && weekOf(p.d) === w); }
-function prizeLock(K, it){ return isCash(it) && cashLeft(K) <= 0 ? 'деньги — 2 раза в месяц, уже взято' : isWeekly(it) && weeklyTaken(K, it) ? 'уже взято на этой неделе, снова с понедельника' : ''; }
+function prizeLock(K, it){ const rn = typeof readNormLock === 'function' ? readNormLock(K) : ''; if (rn) return rn; return isCash(it) && cashLeft(K) <= 0 ? 'деньги — 2 раза в месяц, уже взято' : isWeekly(it) && weeklyTaken(K, it) ? 'уже взято на этой неделе, снова с понедельника' : ''; }
 function cashLeft(K){ const m = U.today().slice(0, 7); return CASH_MAX - (K.purchases || []).filter(p => String(p.d || '').slice(0, 7) === m && isCash(p)).length; }
 function vShop(){
   const kid = cur.kid, K = S.kids[kid];
@@ -1172,8 +1184,8 @@ document.addEventListener('click', e => {
     case 'logout': if (RD && (RD.active || RD.paused)) pauseRead(); RD = null; rememberScroll(); if (RT && RT.active) { RT.active = false; try { RT.rec.stop(); } catch (e) {} RT = null; } cur.kid = null; go('login'); break;
     case 'home': if (RD && (RD.active || RD.paused)) pauseRead(); RD = null; rememberScroll(); go('home'); break;
     case 'pigput': case 'pigtake': { const K0 = S.kids[kid], put = b.dataset.act === 'pigput', n = Math.min(Math.round(Number(b.dataset.n) || 0), Math.max(0, put ? K0.coins || 0 : K0.piggy || 0)); if (!(n > 0)) break;
-      if (put) { K0.coins -= n; K0.piggy = (K0.piggy || 0) + n; if (K0.piggyMin == null) K0.piggyMin = 0; } else { K0.piggy -= n; K0.coins += n; pigMinUpd(K0); } if (!K0.piggyWeek) K0.piggyWeek = weekStart(U.today());
-      K0.piggyMsg = ''; ev(kid, put ? 'положил в копилку' : 'взял из копилки', { coins: K0.coins, price: put ? -n : n, text: 'в копилке ' + K0.piggy }); save(); render(); break; }
+      if (put) { K0.coins -= n; K0.piggy = (K0.piggy || 0) + n; if (K0.piggyMin == null) K0.piggyMin = 0; } else { const b0 = pigBonus(K0); K0.piggy -= n; K0.coins += n; pigMinUpd(K0); var pigLost = b0 - pigBonus(K0); } if (!K0.piggyWeek) K0.piggyWeek = weekStart(U.today());
+      K0.piggyMsg = !put && pigLost > 0 ? `Забрал${GIRL(kid) ? 'а' : ''} ${n}. Прибавка в воскресенье теперь +${pigBonus(K0)} вместо +${pigLost + pigBonus(K0)}. Чем дольше баллы лежат, тем больше растут.` : ''; ev(kid, put ? 'положил в копилку' : 'взял из копилки', { coins: K0.coins, price: put ? -n : n, text: 'в копилке ' + K0.piggy }); save(); render(); break; }
     case 'voice': { const K0 = S.kids[kid]; K0.voice = K0.voice === 'm' ? 'f' : 'm'; save(); render(); say(K0.voice === 'm' ? 'Привет! Теперь задания читаю я.' : 'Привет! Теперь задания читаю я.', 'ru-RU'); break; }
     case 'fineseen': (S.kids[kid].fines || []).forEach(f => { f.seen = true; }); if (S.kids[kid].fines.length > 30) S.kids[kid].fines = S.kids[kid].fines.slice(-30); save(); render(); break;
     case 'piggyseen': S.kids[kid].piggyMsg = ''; save(); render(); break;
@@ -1246,6 +1258,7 @@ document.addEventListener('click', e => {
     case 'wdone': { const K = S.kids[kid]; K.vocab = K.vocab || []; (L.gl || []).forEach((g, k) => { if (!K.vocab.some(v => v.w === g.w)) K.vocab.push({ w: g.w, d: g.d, e: g.e, ok: !!(L.wans && L.wans[k] && L.wans[k].ok), ds: cur.ds }); }); L.phase = 'survey'; save(); render(); window.scrollTo(0, 0); break; }
     case 'rnext': { const qs = readQs(kid, L); if ((L.i || 0) + 1 < qs.length) { L.i = (L.i || 0) + 1; } else { L.phase = 'spot'; L.wi = 0; const K = S.kids[kid]; K.texts++; if (!(L.res && L.res.repeat)) { K.pos.read = (K.pos.read || 0) + 1; if (KIDS[kid].rplan) rpDone(kid, readText(kid)); } } save(); render(); break; }
     case 'startfread': if (!(RD && RD.paused)) RD = null; startRead(LCODE(cur.kid, L.tr)); break;
+    case 'saykw': { try { say(b.dataset.w, LCODE(kid, (dayRec(kid, cur.ds).les[cur.subj] || {}).tr)); } catch (x) {} break; }
     case 'sayfull': voiceEv(kid, L, 'текст (язык)'); say(curForeign(L).text, LCODE(cur.kid, L.tr)); break;
     case 'fq': foreignAnswer(b.dataset.v); break;
     case 'fnext': { if (L.fi + 1 < L.fq) L.fi++; else { L.phase = 'survey'; const key = L.tr === '_alt' ? 'enRead' : 'ptRead'; S.kids[kid].pos[key] = (S.kids[kid].pos[key] || 0) + 1; } save(); render(); break; }
