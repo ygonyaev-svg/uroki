@@ -689,7 +689,7 @@ function finishLesson(){
     ev(kid, 'испытание', { subj: '🔥 Испытание', score: `${first}/${tot}`, grade: L.grade, coins: K.coins, secs: L.secs, text: `+${pts} баллов` }); save(); render(); return; }
   if (subj === 'pro') { /* PRO: тот же день сложнее, одна попытка; до +30 баллов сверх дневного лимита */
     let pts = ratio >= .9 ? PRO_BONUS : ratio >= .75 ? 20 : ratio >= .6 ? 10 : 0; { const rk = rusK(kid, subj); if (rk < 1) { pts = Math.round(pts * rk); L.rusCut = Math.round(rk * 100); } } const minS = T.length * (TPL(kid) === 'yarik' ? 20 : 25); if (L.secs < minS) { pts = Math.round(pts / 2); L.fastCut = true; }
-    pts = piggyAdd(K, pts); L.coins = pts; D.proPts = pts; L.phase = 'done';
+    if (pts > 0) K.coins = (K.coins || 0) + pts; /* правило Юры 03.12: PRO всегда полностью, сверх дневного потолка DAY_CAP */ L.coins = pts; D.proPts = pts; L.phase = 'done';
     ev(kid, 'PRO', { subj: 'Уровень PRO', score: `${first}/${tot}`, grade: L.grade, coins: K.coins, secs: L.secs, text: `+${pts} баллов` }); save(); render(); return; }
   const subs = todaySubjects(kid), W = KIDS[kid].w || {}, wsum = subs.reduce((s0, x) => s0 + (W[x] || .1), 0), M = LESSON_POOL * (W[subj] || .1) / Math.max(1, wsum);
   let pts = q < .6 ? 0 : Math.round(M * q * q);
@@ -859,7 +859,7 @@ function goalHtml(K, it){ if (it.price == null || it.price < GOAL_MIN) return ''
   const steps = nS <= 15 ? `<div class="gsteps" aria-hidden="true">${Array.from({ length: nS }, (_, j) => `<i class="${j < dn ? 'on' : ''}"></i>`).join('')}</div><span class="hint">Ступенек пройдено: <b>${dn} из ${nS}</b>${have < it.price ? ` · до следующей (${nx}) осталось ${nx - have}` : ''}. Считаем отложенное и баллы на счёте.</span>` : '';
   return `<div class="goal">${steps}<div class="prog"><i style="width:${pc}%"></i></div><span class="hint">Отложено на этот приз: <b>${s}</b> из ${it.price}${b ? ` · 1-го числа +${Math.round(b * GOAL_RATE)} (10%)` : ' · с 1-го числа каждый месяц +10%'}</span>${s < it.price && K.coins > 0 ? `<span class="goalin"><input type="number" inputmode="numeric" min="1" id="gs${it.id}" placeholder="сколько"><button class="btn small ghost" data-act="goalput" data-id="${it.id}">Отложить</button></span>` : ''}</div>`; }
 function weekStart(ds){ const n = U.dayNum(ds), wd = (n + 3) % 7; /* 0 = понедельник */ return U.addDays(ds, -wd); }
-/* Общий дневной потолок на ВСЁ приложение (правило Юры 21.11): уроки, Экстра, PRO, загадки, шахматы, программирование, стихи, книги, проценты.
+/* Общий дневной потолок на ВСЁ приложение (правило Юры 21.11; PRO с 03.12 — сверх потолка): уроки, Экстра, загадки, шахматы, программирование, стихи, книги, проценты.
    Когда потолок набран — заниматься можно, но без баллов. */
 const DAY_CAP = 75;
 function dayGot(K){ const t = U.today(); if (!K.dg || K.dg.d !== t) K.dg = { d: t, n: 0 }; return K.dg; }
