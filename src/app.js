@@ -440,6 +440,9 @@ function rpPick(kid){ const R = rpLadder(kid), K = S.kids[kid], b = rpBand(kid),
   if (i0 >= 0) { const p0 = R.parts[i0];
     if (big && p0.k === 0) book = R.by[p0.part];
     else { const g = [p0]; let s = n(p0); for (let i = i0 + 1; i < R.parts.length; i++) { const p = R.parts[i]; if (p.part !== p0.part || done[p.id] || !(s + n(p) <= hi || (g.length === 1 && s < b.lo && s + n(p) <= b.hi * 1.3))) break; g.push(p); s += n(p); } book = g.length > 1 ? rpJoin(g) : p0; } }
+  /* истории-сериалы («… Часть N», 03.12): начатую серию дочитываем подряд, следующую часть — на следующий день */
+  const ser = t => (/^(.+)\. Часть \d+$/.exec(t.title || '') || [])[1], RL = KIDS[kid].read || [];
+  const sc = R.shorts.length && RL.find(t => !t.book && !t.kw && !done[t.id] && ser(t) && RL.some(p => p !== t && ser(p) === ser(t) && done[p.id])); if (sc) return sc;
   const s1 = R.shorts.find(t => !done[t.id] && n(t) >= lo && n(t) <= hi); if (s1) return s1;
   if (book && (big || n(book) <= b.hi * 1.3)) return book;
   const s2 = R.shorts.find(t => !done[t.id] && n(t) <= hi); if (s2) return s2;
