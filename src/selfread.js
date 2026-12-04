@@ -148,7 +148,7 @@ function sylFin(ok){ const kid = cur.kid, Y = sylK(kid), c = cur.syc; if (!c || 
 function sylEnd(kid, Y){ const d = Y.d, okN = d.res.filter(Boolean).length, acc = okN / SYL_N;
   if (!d.done) { d.done = true; const mins = Math.max(1, Math.round((Date.now() - (d.t0 || Date.now())) / 60000)); const lv0 = Y.lv;
     if (acc >= .85 && Y.lv < 4) Y.lv++; else if (acc < .5 && Y.lv > 1) Y.lv--;
-    if (d.round === 0) { const p = acc >= .85 ? 5 : acc >= .65 ? 3 : 1; d.pts = piggyAdd(S.kids[kid], p); }
+    if (d.round === 0) { const p = acc >= .85 ? 5 : acc >= .65 ? 3 : 1; d.pts = readAdd(kid, p); }
     { const V = S.kids[kid].vowFix; if (d.round === 0 && d.vow && V && V.on && V.d !== d.ds) { const clean = d.res.slice(0, VOW_N).every(Boolean); V.st = clean ? (V.st || 0) + 1 : 0; V.d = d.ds; if (V.st >= 3) { V.on = 0; ev(kid, 'разминка гласных', { subj: 'Слоги', text: 'три дня без ошибок — выключена' }); } } }
     Y.hist.push({ d: d.ds, ok: okN, n: SYL_N, lv: lv0, m: mins }); if (Y.hist.length > 60) Y.hist.shift();
     ev(kid, 'слоги', { subj: 'Слоги', unit: 'уровень ' + lv0, score: okN + '/' + SYL_N, secs: mins * 60, text: (d.round ? 'тренировка' : '+' + (d.pts || 0) + ' баллов') + (Y.lv !== lv0 ? ', новый уровень ' + Y.lv : '') }); save(); }

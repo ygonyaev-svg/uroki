@@ -1128,7 +1128,7 @@ html.fam body:not(.yarik):not(.anya) .fkints .chip.on{ background:#2D4A32; color
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v79fba35c */
+<script>/* v4bfe1152 */
 var FAM = 1;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8", "yn1", "yn10", "yn11", "yn12", "yn2", "yn3", "yn4", "yn5", "yn6", "yn7", "yn8", "yn9"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -7700,7 +7700,7 @@ function bkFinish(kid, b, t){
   var accs = (P.sp || []).filter(function(r){ return r.acc != null; }); if (accs.length) q = .8 * q + .2 * accs.reduce(function(a, r){ return a + r.acc; }, 0) / accs.length;
   var pts = q < .6 ? 0 : Math.round(BOOK_PTS * q * q);
   var D = dayRec(kid, U.today()); D.bookPts = D.bookPts || 0; pts = Math.max(0, Math.min(pts, BOOK_PTS - D.bookPts)); D.bookPts += pts;
-  var K = S.kids[kid]; pts = piggyAdd(K, pts); P.pts = pts; P.ph = 'done'; P.end = Date.now(); K.texts = (K.texts || 0) + 1;
+  var K = S.kids[kid]; pts = readAdd(kid, pts); P.pts = pts; P.ph = 'done'; P.end = Date.now(); K.texts = (K.texts || 0) + 1;
   ev(kid, 'книга: задание', { subj: '📚 Книга', unit: (b.title || b.id) + ' · ' + (t.title || ''), score: ok + '/' + n, secs: P.secs || '', coins: K.coins, text: '+' + pts + ' баллов' + (P.rt ? '; пересказ ' + P.rt.hit.length + '/' + P.rt.n : '') });
   save(); render(); alertMsg(pts ? 'Задание по книге сделано: +' + pts + ' 🐷' : (D.bookPts >= BOOK_PTS ? 'Сделано! Баллы за книги сегодня уже получены' : 'Сделано! В следующий раз читай внимательнее'));
 }
@@ -10196,7 +10196,7 @@ function snapWorkN(K){ let n = 0; for (const d of Object.keys(K.days || {})) { c
 function snapMerge(L, R, rt){ try {
   if (!L || !snapWork(L)) return R;
   if (snapWorkN(R) < snapWorkN(L)) { /* в пришедшем снимке меньше сделано — это устаревшая копия; оставляем своё, забираем только настройки родителя */
-    ['shop', 'allow', 'xt', 'prizesSet', 'pin'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
+    ['shop', 'allow', 'xt', 'prizesSet','pin','readFree'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
     const ids = {}; (L.msgs || []).forEach(m => { ids[m.id] = 1; }); (R.msgs || []).forEach(m => { if (!ids[m.id]) L.msgs.push(m); });
     const hw = {}; (L.hwText || []).forEach(h => { hw[h.id] = h; }); (R.hwText || []).forEach(h => { if (!hw[h.id]) L.hwText.push(h); else if (h.done) hw[h.id].done = h.done; });
     /* 29.11: устаревшее устройство не должно второй раз штрафовать за пропуск — берём из снимка более позднюю дату занятий и дни, которых у себя нет */
@@ -10472,6 +10472,8 @@ function ppTime(k){ const K = S.kids[k], bt = baseTime(k), x = extraSecs(K) / 60
     <div class="pp-big2"><button class="btn" data-act="xtadd" data-k="${k}" data-m="10">+10 минут</button><button class="btn" data-act="xtadd" data-k="${k}" data-m="30">+30 минут</button></div>
     ${x ? `<p><button class="btn ghost small" data-act="xtadd" data-k="${k}" data-m="-10">Убрать 10 минут</button></p>` : ''}
     ${r ? `<p><button class="btn ghost" data-act="norest" data-k="${k}">Снять перерыв</button></p>` : ''}
+    <div class="pp-big2"><button class="btn${readFree(k) ? '' : ' ghost'}" data-act="readfree" data-k="${k}">Чтение без лимита: ${readFree(k) ? 'включено' : 'выключено'}</button></div>
+    <p class="hint">«Чтение без лимита» — баллы за уроки чтения, свои книги и слоги идут на счёт сверх дневного потолка. Засчитывается только законченное чтение с вопросами.</p>
     <p class="hint">Добавленное время — только на сегодня. Каждые ~20 минут ребёнка спрашивают «Не устал?»; после часа занятий — перерыв 2 часа.</p></div>
 `; }
 /* Что разрешено каждый день: свой список родителя, ребёнок видит его на главном экране */
@@ -11050,7 +11052,7 @@ function sylFin(ok){ const kid = cur.kid, Y = sylK(kid), c = cur.syc; if (!c || 
 function sylEnd(kid, Y){ const d = Y.d, okN = d.res.filter(Boolean).length, acc = okN / SYL_N;
   if (!d.done) { d.done = true; const mins = Math.max(1, Math.round((Date.now() - (d.t0 || Date.now())) / 60000)); const lv0 = Y.lv;
     if (acc >= .85 && Y.lv < 4) Y.lv++; else if (acc < .5 && Y.lv > 1) Y.lv--;
-    if (d.round === 0) { const p = acc >= .85 ? 5 : acc >= .65 ? 3 : 1; d.pts = piggyAdd(S.kids[kid], p); }
+    if (d.round === 0) { const p = acc >= .85 ? 5 : acc >= .65 ? 3 : 1; d.pts = readAdd(kid, p); }
     { const V = S.kids[kid].vowFix; if (d.round === 0 && d.vow && V && V.on && V.d !== d.ds) { const clean = d.res.slice(0, VOW_N).every(Boolean); V.st = clean ? (V.st || 0) + 1 : 0; V.d = d.ds; if (V.st >= 3) { V.on = 0; ev(kid, 'разминка гласных', { subj: 'Слоги', text: 'три дня без ошибок — выключена' }); } } }
     Y.hist.push({ d: d.ds, ok: okN, n: SYL_N, lv: lv0, m: mins }); if (Y.hist.length > 60) Y.hist.shift();
     ev(kid, 'слоги', { subj: 'Слоги', unit: 'уровень ' + lv0, score: okN + '/' + SYL_N, secs: mins * 60, text: (d.round ? 'тренировка' : '+' + (d.pts || 0) + ' баллов') + (Y.lv !== lv0 ? ', новый уровень ' + Y.lv : '') }); save(); }
@@ -12265,9 +12267,9 @@ function finishLesson(){
   if (subj !== 'read' && !ITEMS(subj)) { const ow = hwOwed(kid, subj, cur.ds); if (ow && pts > 0) { pts = Math.round(pts * HW_K); L.hwCut = ow.n; } }
   { const rk = rusK(kid, subj); if (rk < 1 && pts > 0) { L.rusCut = Math.round(rk * 100); pts = Math.round(pts * rk); } }
   if (subj !== 'read' && !ITEMS(subj) && typeof srPts === 'function') pts = srPts(kid, subj, L, lessonTasks(L, kid, subj), pts);
-  if (L.oot && !subs.every(s => s === subj || (D.les[s] && D.les[s].phase === 'done'))) { pts = Math.round(pts / 3); L.ootCut = true; } D.pts = D.pts || 0; if (L.retake) pts = 0; pts = Math.max(0, Math.min(pts, LESSON_POOL - D.pts)); D.pts += pts;
+  if (L.oot && !subs.every(s => s === subj || (D.les[s] && D.les[s].phase === 'done'))) { pts = Math.round(pts / 3); L.ootCut = true; } D.pts = D.pts || 0; if (L.retake) pts = 0; const rfree = subj === 'read' && readFree(kid); if (!rfree) pts = Math.max(0, Math.min(pts, LESSON_POOL - D.pts)); D.pts += pts;
   if (RUS_SUBJ[subj] && q >= .9 && !L.retake) { const rb = Math.max(0, Math.min(RUS_BONUS, DAY_MAX - D.pts)); if (rb) { D.pts += rb; pts += rb; L.rusBonus = rb; } }
-  pts = piggyAdd(K, pts); L.coins = pts; L.phase = 'done';
+  pts = rfree ? readAdd(kid, pts) : piggyAdd(K, pts); L.coins = pts; L.phase = 'done';
   fineCheck(kid, subj, L, D);
   if (cur.ds === U.today() && D.bonus && L.retake && !D.proOpen && proOk(kid, D)) { L.proOpen = true; D.proOpen = true; ev(kid, 'PRO открыт', { text: 'после пересдачи' }); }
   if (!D.bonus && subs.every(s => D.les[s] && D.les[s].phase === 'done')) { D.bonus = true; { const t0 = U.today(); K.okStreak = (K.lastDone === U.addDays(t0, -1) || K.lastDone === t0) ? (K.okStreak || 0) + 1 : 1; if (K.okStreak >= 2 && K.baseCut) { K.baseCut = 0; ev(kid, 'базовое время вернулось', { text: 'игры 60 мин, YouTube 30 мин' }); } } K.lastDone = U.today(); K.burnBase = 0;
@@ -12429,6 +12431,9 @@ function weekStart(ds){ const n = U.dayNum(ds), wd = (n + 3) % 7; /* 0 = пон�
 const DAY_CAP = 75;
 function dayGot(K){ const t = U.today(); if (!K.dg || K.dg.d !== t) K.dg = { d: t, n: 0 }; return K.dg; }
 function capLeft(K){ return Math.max(0, DAY_CAP - dayGot(K).n); }
+/* Чтение без лимита (правило папы 03.12): баллы за чтение идут на счёт сверх DAY_CAP и пула уроков. В «Уроках» по умолчанию у Глеба; в Словоходе включает родитель (Время → «Чтение без лимита»). */
+function readFree(kid){ const K = S.kids[kid]; if (!K) return false; return K.readFree != null ? !!K.readFree : (!FAM && kid === 'yarik'); }
+function readAdd(kid, pts){ const K = S.kids[kid]; if (pts > 0 && readFree(kid)) { K.coins = (K.coins || 0) + pts; return pts; } return piggyAdd(K, pts); }
 function piggyAdd(K, pts){ if (!pts) return 0; if (pts > 0) { const g = dayGot(K); pts = Math.min(pts, Math.max(0, DAY_CAP - g.n)); if (!pts) return 0; g.n += pts; } K.coins = (K.coins || 0) + pts; return pts; }
 function pigMinUpd(K){ K.piggyMin = Math.min(K.piggyMin == null ? (K.piggy || 0) : K.piggyMin, K.piggy || 0); }
 function pigBonus(K){ return Math.min(PIGGY_MAX, Math.round(Math.min(K.piggyMin == null ? 0 : K.piggyMin, K.piggy || 0) * PIGGY_RATE)); }
@@ -12642,7 +12647,7 @@ function stopRead(){
     const lim = wordsLimit(kid); K.readWords = Math.round(res.good ? lim * 1.15 : res.repeat ? Math.max(30, lim * .9) : lim);
     { const pr = K.reading.filter(x => x.lang === 'ru' && x.acc != null).slice(-1)[0], b0 = readBestOf(kid), lv0 = readLv(kid, b0).i; res.prev = pr ? pr.wpm : null; res.pace = 1;
       if (useSR && readOkRec(kid, res) && wpm > b0) { K.readBest = wpm; res.rec = b0 > 0; } /* без распознавания темп — только по времени (ребёнок мог нажать «Я дочитал» раньше): рекорды и уровни не засчитываем */
-      const lv1 = readLv(kid, K.readBest).i; if (lv1 > lv0 && b0 > 0) { res.lvup = lv1; (K.badges = K.badges || []).push({ t: 'read', lv: lv1, d: cur.ds, wpm }); piggyAdd(K, 10); ev(kid, 'новый уровень чтения', { subj: 'Чтение', unit: readLvList(kid)[lv1][1], wpm }); } }
+      const lv1 = readLv(kid, K.readBest).i; if (lv1 > lv0 && b0 > 0) { res.lvup = lv1; (K.badges = K.badges || []).push({ t: 'read', lv: lv1, d: cur.ds, wpm }); readAdd(kid, 10); ev(kid, 'новый уровень чтения', { subj: 'Чтение', unit: readLvList(kid)[lv1][1], wpm }); } }
     K.words += reached; K.reading.push({ d: cur.ds, title: readText(kid).title, wpm, acc, lang: 'ru', errs: errs.slice(0, 10) });
     ev(kid, 'чтение вслух', { subj: 'Чтение', unit: readText(kid).title, wpm, acc: acc == null ? '' : Math.round(acc * 100) + '%', words: reached, secs: res.secs, errs: useSR ? errs.join(', ') : 'темп по времени: айпад не слушал чтение' + (RD.denied ? ' (микрофон не разрешён)' : SR ? '' : ' (нет распознавания речи)') + `; ${reached} слов за ${res.secs} с` });
   } else { const L = dayRec(kid, cur.ds).les[cur.subj]; L.fres = res; L.fphase = 'qs'; S.kids[kid].reading.push({ d: cur.ds, title: L.ftitle, wpm, acc, lang: LCODE(kid, L.tr).slice(0, 2) }); ev(kid, 'чтение вслух', { subj: LNAME(kid, L.tr), unit: L.ftitle, wpm, acc: acc == null ? '' : Math.round(acc * 100) + '%', errs: errs.join(', ') }); }
@@ -12736,7 +12741,7 @@ function vSettings(){
 /* ===== События ===== */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
-  if (FAM && !cur.kid && ['xtadd', 'saveshop', 'delshop'].includes(act)) { const tk = act === 'xtadd' ? b.dataset.k : cur.parentKid; setTimeout(() => famSnapTouch(tk), 0); }
+  if (FAM && !cur.kid && ['xtadd', 'saveshop', 'delshop', 'readfree'].includes(act)) { const tk = (act === 'xtadd' || act === 'readfree') ? b.dataset.k : cur.parentKid; setTimeout(() => famSnapTouch(tk), 0); }
   const kid = cur.kid; const D = kid && dayRec(kid, cur.ds); const L = D && cur.subj && D.les[cur.subj];
   switch (act) {
     case 'login': { const kd0 = b.dataset.kid; /* 29.11 Юрий: перед входом берём свежие данные и пароль с сервера — устройство со старыми данными не входит по старому паролю и не штрафует повторно */ const pre = (!TEST && typeof snapCheck === 'function' && S.cfg.sync && navigator.onLine) ? (delete SNAP_OK[kd0], Promise.race([snapCheck(kd0), new Promise(r => setTimeout(r, 5000))])) : Promise.resolve(); pre.then(() => askPin(b.dataset.kid, () => { cur.kid = b.dataset.kid; snapCheck(cur.kid); ev(cur.kid, 'вход', {}); const K = S.kids[cur.kid]; lvSync(cur.kid); if (lvNeed(cur.kid)) lvStart(cur.kid); else if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); })); } break;
@@ -12770,6 +12775,7 @@ document.addEventListener('click', e => {
     case 'dripseen': { const R = S.kids[kid].drip; if (R) R.sess = 0; save(); render(); break; }
     case 'restgo': { const K0 = S.kids[kid]; K0.ask = false; K0.blk = 0; ev(kid, 'не устал', { text: 'занимается дальше; за сессию ' + Math.round((K0.sess || 0) / 60) + ' мин' }); save(); render(); break; }
     case 'restpick': { const K0 = S.kids[kid], m = +b.dataset.m; K0.ask = false; K0.blk = 0; K0.restForced = false; K0.restUntil = Date.now() + m * 60000; ev(kid, 'перерыв', { text: 'сам выбрал отдых ' + m + ' мин' }); save(); render(); break; }
+    case 'readfree': { const K0 = S.kids[b.dataset.k]; K0.readFree = !readFree(b.dataset.k); ev(b.dataset.k, 'настройка', { text: 'чтение без лимита: ' + (K0.readFree ? 'включено' : 'выключено') }); save(); render(); } break;
     case 'xtadd': { const K0 = S.kids[b.dataset.k], t = U.today(); if (!K0.xt || K0.xt.d !== t) K0.xt = { d: t, m: 0 }; K0.xt.m = Math.max(0, Math.min(180, K0.xt.m + (+b.dataset.m))); if (+b.dataset.m > 0 && K0.restForced && K0.restUntil > Date.now()) { K0.restUntil = 0; K0.restForced = false; K0.sess = Math.max(0, SESS_SECS + extraSecs(K0) - (+b.dataset.m) * 60); K0.blkAt = Date.now(); } ev(b.dataset.k, 'родитель добавил время', { text: (+b.dataset.m > 0 ? '+' : '') + b.dataset.m + ' мин; всего сверху ' + K0.xt.m + ' мин' }); save(); render(); break; }
     case 'norest': { const K0 = S.kids[b.dataset.k]; K0.restUntil = 0; K0.blk = 0; K0.sess = 0; K0.ask = false; save(); render(); break; }
     case 'seen': { const m = S.kids[kid].msgs.find(x => x.id === b.dataset.id); if (m) m.seen = true; save(); render(); break; }

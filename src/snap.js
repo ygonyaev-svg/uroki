@@ -13,7 +13,7 @@ function snapWorkN(K){ let n = 0; for (const d of Object.keys(K.days || {})) { c
 function snapMerge(L, R, rt){ try {
   if (!L || !snapWork(L)) return R;
   if (snapWorkN(R) < snapWorkN(L)) { /* в пришедшем снимке меньше сделано — это устаревшая копия; оставляем своё, забираем только настройки родителя */
-    ['shop', 'allow', 'xt', 'prizesSet', 'pin'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
+    ['shop', 'allow', 'xt', 'prizesSet','pin','readFree'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
     const ids = {}; (L.msgs || []).forEach(m => { ids[m.id] = 1; }); (R.msgs || []).forEach(m => { if (!ids[m.id]) L.msgs.push(m); });
     const hw = {}; (L.hwText || []).forEach(h => { hw[h.id] = h; }); (R.hwText || []).forEach(h => { if (!hw[h.id]) L.hwText.push(h); else if (h.done) hw[h.id].done = h.done; });
     /* 29.11: устаревшее устройство не должно второй раз штрафовать за пропуск — берём из снимка более позднюю дату занятий и дни, которых у себя нет */
