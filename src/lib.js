@@ -7,7 +7,7 @@
      «Найди ошибку» по только что прочитанному. Не нашёл — эти страницы не засчитаны.
    Программирование без баллов. Загадки, головоломки, смекалка и шахматы с 30.11 снова с баллами — до FUN_POOL в день отдельно (см. fun.js). Викторина ГП и «Мои книги» — это чтение, они остаются.
    Баллы Читальни идут на счёт сверх дневного потолка DAY_CAP, но не больше LIB_DAY_MIN минут чтения в день. */
-var LIB_BLOCKS = [[15, 10], [20, 15], [30, 25]], LIB_DAY_MIN = 45, LIB_GAP = 30;
+var LIB_BLOCKS = [[15, 15], [20, 20], [30, 30]] /* 1 минута = 1 балл, как урок «Чтение» (08.12) */, LIB_DAY_MIN = 45, LIB_GAP = 30;
 var LIB_NOTE = 'Здесь играем для ума, без баллов. Заработать ещё можно чтением в Читальне, загадками, головоломками и шахматами.';
 var LR = null; /* живое распознавание страницы */
 function libK(kid){ var K = S.kids[kid], t = U.today(); if (!K.lib) K.lib = { i: null, s: 0 }; if (K.lib.d !== t) { K.lib.d = t; K.lib.min = 0; K.lib.pts = 0; K.lib.blk = null; K.lib.msg = ''; } return K.lib; }
@@ -15,7 +15,7 @@ function libOpen(kid){ if (TEST) return true; var t = U.today(), D = S.kids[kid]
 /* --- Норма чтения (отчёт 01.12, Юрий: «нужно усиливать чтение»): ребёнок, который ещё не дотянул до нормы темпа своего класса,
    читает каждый день не меньше READ_NORM минут: урок «Чтение» + Читальня. Пока норма не прочитана — призы (игровое время, мультики, покупки)
    не выдаются. Читальня для него открыта сразу после урока «Чтение», есть короткие блоки 5 и 10 минут. --- */
-var READ_NORM = 10, LIB_BLOCKS_BEG = [[5, 3], [10, 8], [15, 12], [20, 16]];
+var READ_NORM = 10, LIB_BLOCKS_BEG = [[5, 5], [10, 10], [15, 15], [20, 20]];
 function readNormOn(kid){ if (TEST || !kid || !S.kids[kid] || !KIDS[kid]) return false; var K = S.kids[kid]; if (K.readNormOff) return false; var best = typeof readBestOf === 'function' ? readBestOf(kid) : (K.readBest || 0); return best < (KIDS[kid].norm || 60); }
 function readMinToday(kid){ var t = U.today(), D = S.kids[kid].days[t], L = D && D.les && D.les.read, s = 0;
   if (L) s = Math.max(L.secs || 0, (L.res && L.res.secs) || 0); var B = libK(kid), b = B.blk; s += (B.min || 0) * 60 + (b ? Math.min(b.sec || 0, b.m * 60) : 0);
