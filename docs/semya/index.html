@@ -1128,7 +1128,7 @@ html.fam body:not(.yarik):not(.anya) .fkints .chip.on{ background:#2D4A32; color
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* vbd989282 */
+<script>/* vcafcb868 */
 var FAM = 1;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8", "yn1", "yn10", "yn11", "yn12", "yn2", "yn3", "yn4", "yn5", "yn6", "yn7", "yn8", "yn9"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -6858,6 +6858,85 @@ const READ_EN = [
  { id:'en5', kw:[['birds','птицы','🐦'],['cannot fly','не умеют летать','❌'],['swimmers','пловцы','🐟'],['penguins','пингвины','🐧'],['feet','лапы','🐾'],['wings','крылья','🪶'],['warm','тёплый','🔥']], lvl:2, title:'Penguins', text:'Penguins are birds, but they cannot fly. They are excellent swimmers and use their wings like flippers. Most penguins live in the southern half of the world, many of them in Antarctica. Emperor penguin fathers keep the egg warm on their feet for about two months.',
    qs:[['Can penguins fly?','no','yes','only at night','only young penguins'],['How do they use their wings?','like flippers for swimming','to dig','to hold food','they do not have wings'],['Who keeps the emperor penguin egg warm?','the father','the mother','the sun','nobody']] }
 ];
+
+/* ===== Английский для начинающих (08.12, Юрий: «у Глеба такие сложные задания, что даже я не справлюсь»).
+   Текст — по теме урока (uid юнита EN_UNITS), фразы по 3–6 слов, только слова из теории + пара самых простых.
+   Вопрос с русской подсказкой (qru). Берётся вместо READ_EN всем, кто учит курс EN_UNITS (Глеб, Словоход до A1). ===== */
+const READ_EN_EASY = {
+ e_1:{ title:'Hello!', kw:[['hello','привет','👋'],['good morning','доброе утро','🌅'],['How are you?','Как дела?','❓'],['I am fine','у меня всё хорошо','👍'],['thank you','спасибо','🙏']],
+   text:'Hello! I am Tom. I am eight. Good morning, Mum! How are you? I am fine, Tom. Thank you!',
+   qs:[['What is his name?','Tom','Bob','Sam','Max'],['How old is Tom?','eight','six','ten','five'],['Tom says: «___, Mum!»','Good morning','Goodbye','Thank you','Please']],
+   qru:['Как его зовут?','Сколько лет Тому?','Что Том говорит маме утром?'] },
+ e_2:{ title:'My pets', kw:[['one','один','1'],['two','два','2'],['three','три','3'],['cats','кошки','🐱'],['dog','собака','🐶'],['fish','рыбки','🐟']],
+   text:'I have two cats. I have one dog. I have three fish. I am seven. My sister is ten.',
+   qs:[['How many cats?','two','one','three','five'],['How many fish?','three','two','six','one'],['How old is the sister?','ten','seven','two','twelve']],
+   qru:['Сколько кошек?','Сколько рыбок?','Сколько лет сестре?'] },
+ e_3:{ title:'My colours', kw:[['red','красный','🔴'],['blue','синий','🔵'],['yellow','жёлтый','🟡'],['green','зелёный','🟢'],['black','чёрный','⚫'],['white','белый','⚪'],['ball','мяч','⚽'],['bag','рюкзак','🎒'],['grass','трава','🌿']],
+   text:'My ball is red. My bag is blue. The sun is yellow. The grass is green. My cat is black and white.',
+   qs:[['What colour is the ball?','red','blue','green','yellow'],['What colour is the bag?','blue','red','pink','brown'],['What colour is the grass?','green','yellow','black','orange']],
+   qru:['Какого цвета мяч?','Какого цвета рюкзак?','Какого цвета трава?'] },
+ e_4:{ title:'A cat and a mouse', kw:[['cat','кошка','🐱'],['mouse','мышь','🐭'],['fish','рыба','🐟'],['big','большой','🐘'],['small','маленький','🐜'],['run','бегать','🏃'],['swim','плавать','🏊']],
+   text:'I see a cat. The cat is big. I see a mouse. The mouse is small. The cat can run. The fish can swim.',
+   qs:[['Who is small?','the mouse','the cat','the dog','the horse'],['Who can swim?','the fish','the cat','the mouse','the cow'],['The cat is ___.','big','small','blue','green']],
+   qru:['Кто маленький?','Кто умеет плавать?','Кошка какая?'] },
+ e_5:{ title:'My family', kw:[['family','семья','👪'],['mother','мама','👩'],['father','папа','👨'],['sister','сестра','👧'],['friend','друг','🧑']],
+   text:'This is my family. This is my mother. This is my father. I have a sister. Her name is Ann. Max is my friend.',
+   qs:[['What is the sister’s name?','Ann','Max','Mum','Tom'],['Who is Max?','a friend','a father','a brother','a cat'],['Who is in the family?','mother and father','a lion and a cow','a teacher','a dog']],
+   qru:['Как зовут сестру?','Кто такой Макс?','Кто в семье?'] },
+ e_6:{ title:'I like apples', kw:[['apples','яблоки','🍎'],['milk','молоко','🥛'],['soup','суп','🍲'],['bread','хлеб','🍞'],['cheese','сыр','🧀'],['ice cream','мороженое','🍦'],['I like','я люблю','❤️']],
+   text:'I like apples. I like milk. I do not like soup. Mum has bread and cheese. We have ice cream!',
+   qs:[['I do not like ___.','soup','apples','milk','ice cream'],['I like apples and ___.','milk','soup','fish','eggs'],['Mum has bread and ___.','cheese','milk','soup','eggs']],
+   qru:['Что я НЕ люблю?','Что я люблю, кроме яблок?','Что есть у мамы, кроме хлеба?'] },
+ e_7:{ title:'My school bag', kw:[['school','школа','🏫'],['bag','рюкзак','🎒'],['book','книга','📖'],['pen','ручка','🖊️'],['pencil','карандаш','✏️'],['teacher','учитель','🧑‍🏫'],['nice','добрый, хороший','🙂']],
+   text:'This is my school. I have a bag. In my bag I have a book. I have a pen and a pencil. My teacher is nice.',
+   qs:[['What is in the bag?','a book','a cat','an apple','a ball'],['I have a pen and a ___.','pencil','ruler','desk','dog'],['Who is nice?','the teacher','the bag','the pen','the cat']],
+   qru:['Что в рюкзаке?','У меня ручка и …','Кто добрый?'] },
+ e_8:{ title:'I am Tom', kw:[['I can swim','я умею плавать','🏊'],['I like reading','я люблю читать','📖'],['I have a cat','у меня есть кошка','🐱'],['we live','мы живём','🏠'],['Portugal','Португалия','🇵🇹']],
+   text:'I am Tom. I can swim. I like reading. I have a cat. We live in Portugal.',
+   qs:[['What can Tom do?','swim','fly','drive','cook'],['Where do they live?','in Portugal','in Spain','in France','in Italy'],['What has Tom got?','a cat','a dog','a horse','a fish']],
+   qru:['Что умеет Том?','Где они живут?','Кто есть у Тома?'] },
+ e_9:{ title:'My body', kw:[['eyes','глаза','👀'],['ears','уши','👂'],['nose','нос','👃'],['mouth','рот','👄'],['hands','руки','🙌'],['two','два','2'],['one','один','1']],
+   text:'I have two eyes. I have two ears. I have one nose. I have one mouth. I have two hands.',
+   qs:[['How many eyes?','two','one','three','four'],['I have one ___.','nose','eyes','hands','ears'],['How many hands?','two','one','five','ten']],
+   qru:['Сколько глаз?','Что у меня одно?','Сколько рук?'] },
+ e_10:{ title:'How old?', kw:[['thirteen','тринадцать','13'],['fifteen','пятнадцать','15'],['sixteen','шестнадцать','16'],['twenty','двадцать','20'],['balls','мячи','⚽']],
+   text:'Tom is thirteen. Ann is fifteen. Max is twenty. We have sixteen balls.',
+   qs:[['How old is Ann?','fifteen','thirteen','twenty','sixteen'],['How old is Max?','twenty','fifteen','thirteen','eleven'],['How many balls?','sixteen','six','thirteen','twenty']],
+   qru:['Сколько лет Соне?','Сколько лет Максу?','Сколько мячей?'] },
+ e_11:{ title:'My clothes', kw:[['T-shirt','футболка','👕'],['jeans','джинсы','👖'],['shoes','ботинки','👟'],['hat','шапка','🧢'],['scarf','шарф','🧣'],['cold','холодно','🥶']],
+   text:'I have a red T-shirt. I have blue jeans. My shoes are white. My hat is green. It is cold. I have a scarf.',
+   qs:[['What colour is the T-shirt?','red','blue','white','green'],['What colour are the jeans?','blue','red','black','yellow'],['What colour is the hat?','green','white','red','pink']],
+   qru:['Какого цвета футболка?','Какого цвета джинсы?','Какого цвета шапка?'] },
+ e_12:{ title:'Football', kw:[['football','футбол','⚽'],['run','бегать','🏃'],['kick','бить ногой','🦵'],['goal','гол','🥅'],['team','команда','👕'],['win','выигрывать','🏆']],
+   text:'I like football. I run. I kick the ball. Goal! My team can win!',
+   qs:[['What do I like?','football','chess','tennis','swimming'],['I kick the ___.','ball','cat','door','book'],['My team can ___.','win','swim','fly','sleep']],
+   qru:['Что я люблю?','По чему я бью ногой?','Что может моя команда?'] },
+ e_13:{ title:'The weather', kw:[['today','сегодня','📅'],['tomorrow','завтра','➡️'],['sunny','солнечно','☀️'],['hot','жарко','🥵'],['rainy','дождливо','🌧️'],['cold','холодно','🥶'],['happy','весёлый','😄']],
+   text:'Today it is sunny. It is hot. I am happy. Tomorrow it is rainy and cold.',
+   qs:[['Today it is ___.','sunny','rainy','snowy','windy'],['Tomorrow it is ___.','rainy','sunny','hot','windy'],['I am ___.','happy','cold','rainy','big']],
+   qru:['Какая погода сегодня?','Какая погода завтра?','Я какой?'] },
+ e_14:{ title:'My week', kw:[['Monday','понедельник','1'],['Saturday','суббота','6'],['Sunday','воскресенье','7'],['school','школа','🏫'],['football','футбол','⚽'],['park','парк','🌳']],
+   text:'On Monday I go to school. On Saturday I play football. On Sunday I go to the park with Mum.',
+   qs:[['When do I play football?','on Saturday','on Monday','on Sunday','on Friday'],['When do I go to school?','on Monday','on Sunday','on Saturday','never'],['On Sunday I go to the ___.','park','school','shop','sea']],
+   qru:['Когда я играю в футбол?','Когда я иду в школу?','Куда я иду в воскресенье?'] },
+ e_15:{ title:'My house', kw:[['house','дом','🏠'],['bedroom','спальня','🛏️'],['kitchen','кухня','🍳'],['garden','сад','🌳'],['big','большой','🐘'],['small','маленький','🐜']],
+   text:'This is my house. It is big. My bedroom is small. Mum is in the kitchen. The cat is in the garden.',
+   qs:[['Where is Mum?','in the kitchen','in the garden','in the bedroom','in the bathroom'],['Where is the cat?','in the garden','in the kitchen','in the bedroom','in the bathroom'],['My bedroom is ___.','small','big','red','hot']],
+   qru:['Где мама?','Где кошка?','Какая у меня спальня?'] },
+ e_16:{ title:'At the zoo', kw:[['elephant','слон','🐘'],['grey','серый','🩶'],['giraffe','жираф','🦒'],['tall','высокий','📏'],['monkey','обезьяна','🐒'],['jump','прыгать','🦘'],['snake','змея','🐍'],['long','длинный','➖']],
+   text:'The elephant is big and grey. The giraffe is tall. The monkey can jump. The snake is long.',
+   qs:[['Who is tall?','the giraffe','the snake','the monkey','the elephant'],['Who can jump?','the monkey','the snake','the elephant','the fish'],['What colour is the elephant?','grey','pink','green','yellow']],
+   qru:['Кто высокий?','Кто умеет прыгать?','Какого цвета слон?'] },
+ e_17:{ title:'I am Max', kw:[['I am','я (есть)','🧒'],['eight','восемь','8'],['I have got','у меня есть','🤲'],['dog','собака','🐶'],['I can','я умею','💪'],['run','бегать','🏃']],
+   text:'I am Max. I am eight. I have got a dog. I can run. I can play football.',
+   qs:[['How old is Max?','eight','ten','six','twelve'],['What has Max got?','a dog','a cat','a fish','a horse'],['What can Max play?','football','chess','tennis','the piano']],
+   qru:['Сколько лет Максу?','Кто есть у Макса?','Во что умеет играть Макс?'] },
+ e_18:{ title:'One and many', kw:[['cat','кошка','🐱'],['dogs','собаки','🐶'],['balls','мячи','⚽'],['books','книги','📚'],['three','три','3'],['five','пять','5']],
+   text:'I have one cat. I have two dogs. I have three balls. My sister has five books.',
+   qs:[['How many dogs?','two','one','three','five'],['How many balls?','three','two','five','one'],['What has my sister got?','five books','two cats','one ball','three dogs']],
+   qru:['Сколько собак?','Сколько мячей?','Что есть у сестры?'] }
+};
+for (const k in READ_EN_EASY) Object.assign(READ_EN_EASY[k], { id:'ee' + k.slice(1), lvl:0 });
 
 /* ===== Интересы детей: Глеб — футбол, животные, игры; Соня — волшебство (своя «Школа волшебства», без чужих героев) ===== */
 const THEME = {
@@ -12676,16 +12755,18 @@ function readAnswer(v){
 }
 
 /* ----- Чтение на португальском / английском внутри урока языков ----- */
-function foreignList(L){ const f = FLANG(cur.kid, L.tr); return f === 'en' ? READ_EN : f === 'pt' ? READ_PT : []; }
+function foreignList(L){ const f = FLANG(cur.kid, L.tr); return f === 'en' ? READ_EN.concat(Object.values(READ_EN_EASY)) : f === 'pt' ? READ_PT : []; }
 /* Язык дорожки «Языки»: '' — основной (португальский), '_alt' — английский; в «Словоходе» задаёт анкета (KIDS[kid].lc) */
 /* Название языка для журнала — по коду дорожки (в «Словоходе» английский может быть основным, 29.11 у Тима писалось «Português») */
 function LNAME(kid, tr){ return { en:'English', pt:'Português', fr:'Français', es:'Español', de:'Deutsch', it:'Italiano' }[LCODE(kid, tr).slice(0, 2)] || LCODE(kid, tr); }
 function LCODE(kid, tr){ const lc = kid && KIDS[kid] && KIDS[kid].lc; return (lc && lc[tr || '']) || (tr === '_alt' ? 'en-GB' : 'pt-PT'); }
 function FLANG(kid, tr){ return LCODE(kid, tr).slice(0, 2); }
-function startForeign(kid, L){ const K = S.kids[kid]; const key = L.tr === '_alt' ? 'enRead' : 'ptRead'; const list = foreignList(L).filter(t => T(kid) === 'anya' || t.lvl === 1 || (K.pos[key] || 0) >= 3); const t = list[(K.pos[key] || 0) % list.length]; L.fid = t.id; L.ftitle = t.title; L.fphase = 'read'; L.fans = []; L.fq = t.qs.length; L.fi = 0; }
+/* 08.12: кто учит начальный курс EN_UNITS (Глеб, Словоход до A1) — читает короткий текст по теме урока, а не «маяк» из общего списка */
+function startForeign(kid, L){ const K = S.kids[kid]; const key = L.tr === '_alt' ? 'enRead' : 'ptRead'; const easy = FLANG(kid, L.tr) === 'en' && READ_EN_EASY[L.uid]; const list = foreignList(L).filter(t => t.lvl !== 0 && (T(kid) === 'anya' || t.lvl === 1 || (K.pos[key] || 0) >= 3)); const t = easy || list[(K.pos[key] || 0) % list.length]; L.fid = t.id; L.ftitle = t.title; L.fphase = 'read'; L.fans = []; L.fq = t.qs.length; L.fi = 0; }
 function curForeign(L){ return foreignList(L).find(t => t.id === L.fid); }
 function RD_TEXT(){ const L = dayRec(cur.kid, cur.ds).les[cur.subj]; return curForeign(L).text; }
 function vForeign(kid, L){
+  { const e = FLANG(kid, L.tr) === 'en' && READ_EN_EASY[L.uid]; if (e && L.fid !== e.id) { startForeign(kid, L); save(); } } /* 08.12: начатый «трудный» текст у начинающих заменяем лёгким по теме */
   const t = curForeign(L), lang = LCODE(cur.kid, L.tr);
   if (L.fphase === 'read') { rdRestore(L, t.text);
     /* отчёт 01.12: английский текст читают бойко, но не понимают — сначала ключевые слова с картинками */
@@ -12693,7 +12774,7 @@ function vForeign(kid, L){
     return kw + `<article class="card reading"><h2>${U.esc(t.title)}</h2><div class="text ftext" id="rtext">${tokensHtml(t.text, RD && RD.st, RD && RD.p)}</div><button class="btn ghost small" data-act="sayfull">🔊 Послушать, как читать</button></article>
     <div class="readbar">${readBar('startfread', `<button class="btn big mic" data-act="startfread">🎤 Прочитать вслух</button>`)}</div>`; }
   const r = U.rng(U.h(L.fid + cur.ds)); const qs = t.qs.map(([q, a, ...w]) => ({ q, a, opts: r.shuffle([a, ...w]) })); const i = L.fi, q = qs[i], a = L.fans[i] || {};
-  return `<div class="counter">Вопрос ${i + 1} из ${qs.length}</div><details class="peek"><summary>Посмотреть текст</summary><div class="text">${tokensHtml(t.text)}</div></details><article class="card task"><div class="q">${U.esc(q.q)}</div>${picWords(q.q)}<div class="opts">${q.opts.map(o => `<button class="opt ${a.final && o === q.a ? 'right' : (a.wrong || []).includes(o) ? 'wrong' : ''}" data-act="fq" data-v="${U.esc(o)}" ${a.final || (a.wrong || []).includes(o) ? 'disabled' : ''}>${U.esc(o)}</button>`).join('')}</div>${a.final ? (a.ok ? '<div class="fb ok"><b>Certo!</b></div>' : `<div class="fb bad"><b>${U.esc(q.a)}</b></div>`) : a.tries ? '<div class="fb try">Ещё раз.</div>' : ''}</article>${a.final ? `<button class="btn big" data-act="fnext">${i + 1 < qs.length ? 'Дальше' : 'К отзыву'}</button>` : ''}`;
+  return `<div class="counter">Вопрос ${i + 1} из ${qs.length}</div><details class="peek"><summary>Посмотреть текст</summary><div class="text">${tokensHtml(t.text)}</div></details><article class="card task"><div class="q">${U.esc(q.q)}</div>${t.qru && t.qru[i] ? `<p class="hint">${U.esc(t.qru[i])}</p>` : ''}${picWords(q.q)}<div class="opts">${q.opts.map(o => `<button class="opt ${a.final && o === q.a ? 'right' : (a.wrong || []).includes(o) ? 'wrong' : ''}" data-act="fq" data-v="${U.esc(o)}" ${a.final || (a.wrong || []).includes(o) ? 'disabled' : ''}>${U.esc(o)}</button>`).join('')}</div>${a.final ? (a.ok ? '<div class="fb ok"><b>Certo!</b></div>' : `<div class="fb bad"><b>${U.esc(q.a)}</b></div>`) : a.tries ? '<div class="fb try">Ещё раз.</div>' : ''}</article>${a.final ? `<button class="btn big" data-act="fnext">${i + 1 < qs.length ? 'Дальше' : 'К отзыву'}</button>` : ''}`;
 }
 function foreignAnswer(v){ const kid = cur.kid, L = dayRec(kid, cur.ds).les[cur.subj], t = curForeign(L); const r = U.rng(U.h(L.fid + cur.ds)); const qs = t.qs.map(([q, a, ...w]) => ({ q, a, opts: r.shuffle([a, ...w]) })); const q = qs[L.fi];
   const a = L.fans[L.fi] || (L.fans[L.fi] = { tries: 0, wrong: [] }); if (a.final) return; a.tries++; const ok = v === q.a; if (!ok) a.wrong.push(v);
