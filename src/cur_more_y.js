@@ -799,6 +799,13 @@ const LG_UNITS = {
 function yWrongs(a, r){ const c = [a + 1, a - 1, a + 10, a - 10, a + 2, a - 2]; if (a >= 12 && a < 100 && a % 10 && a % 11) c.push((a % 10) * 10 + Math.floor(a / 10)); const out = []; for (const v of r.shuffle(c)) if (v >= 0 && v !== a && !out.includes(v)) { out.push(v); if (out.length === 3) break; } return out; }
 function YN(q, a, e){ return C(q, a, yWrongs(a, U.rng(U.h(q))), e); }
 (function(){ for (const u of Y_MATH.concat(Y_LOGIC)) { const g0 = u.g; u.g = r => { const t = g0(r); if (!t || t.k !== 'n' || !Number.isInteger(t.a)) return t; return Object.assign(C(t.q, t.a, yWrongs(t.a, r), t.e), Object.fromEntries(Object.entries(t).filter(([k]) => !['k', 'q', 'a', 'w', 'e'].includes(k)))); }; } })();
+/* 07.12 Юрий: сравнений «Маша быстрее / Дима выше / кто старше» слишком много (одна тема шла 4 урока подряд по 13 сравнений).
+   В уроках этих тем сравнение — только каждое третье задание, остальные — другие типы логики (закономерности, лишнее, фигуры, аналогии, очередь…). */
+(function(){ const byId = id => Y_LOGIC.find(u => u.id === id), CNT = new WeakMap();
+  const thin = (id, pool) => { const u = byId(id), O = pool.map(byId).filter(Boolean); if (!u || !O.length) return; const g0 = u.g;
+    u.g = r => { const i = CNT.get(r) || 0; CNT.set(r, i + 1); return i % 3 === 0 ? g0(r) : r.pick(O).g(r); }; };
+  thin('l2_3', ['l2_1', 'l2_2', 'l2_26', 'l2_27', 'l2_35', 'l2_34']);
+  thin('l2_11', ['l2_8', 'l2_28', 'l2_29', 'l2_9', 'l2_10', 'l2_5']); })();
 
 Object.assign(PT_Y_THEMES, {
   tempo:[['sol','солнце','☀️'],['chuva','дождь','🌧️'],['vento','ветер','💨'],['nuvem','облако','☁️'],['frio','холод','🥶'],['calor','жара','🥵'],['neve','снег','❄️'],['arco-íris','радуга','🌈']],

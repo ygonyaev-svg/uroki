@@ -1276,7 +1276,7 @@ body.th-doll .card h2,body.th-doll .card h3{ color:#D6337F; }
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* v96d67fde */
+<script>/* v5b6f3c94 */
 var FAM = 0;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8", "yn1", "yn10", "yn11", "yn12", "yn2", "yn3", "yn4", "yn5", "yn6", "yn7", "yn8", "yn9"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -4272,6 +4272,13 @@ const LG_UNITS = {
 function yWrongs(a, r){ const c = [a + 1, a - 1, a + 10, a - 10, a + 2, a - 2]; if (a >= 12 && a < 100 && a % 10 && a % 11) c.push((a % 10) * 10 + Math.floor(a / 10)); const out = []; for (const v of r.shuffle(c)) if (v >= 0 && v !== a && !out.includes(v)) { out.push(v); if (out.length === 3) break; } return out; }
 function YN(q, a, e){ return C(q, a, yWrongs(a, U.rng(U.h(q))), e); }
 (function(){ for (const u of Y_MATH.concat(Y_LOGIC)) { const g0 = u.g; u.g = r => { const t = g0(r); if (!t || t.k !== 'n' || !Number.isInteger(t.a)) return t; return Object.assign(C(t.q, t.a, yWrongs(t.a, r), t.e), Object.fromEntries(Object.entries(t).filter(([k]) => !['k', 'q', 'a', 'w', 'e'].includes(k)))); }; } })();
+/* 07.12 Юрий: сравнений «Маша быстрее / Дима выше / кто старше» слишком много (одна тема шла 4 урока подряд по 13 сравнений).
+   В уроках этих тем сравнение — только каждое третье задание, остальные — другие типы логики (закономерности, лишнее, фигуры, аналогии, очередь…). */
+(function(){ const byId = id => Y_LOGIC.find(u => u.id === id), CNT = new WeakMap();
+  const thin = (id, pool) => { const u = byId(id), O = pool.map(byId).filter(Boolean); if (!u || !O.length) return; const g0 = u.g;
+    u.g = r => { const i = CNT.get(r) || 0; CNT.set(r, i + 1); return i % 3 === 0 ? g0(r) : r.pick(O).g(r); }; };
+  thin('l2_3', ['l2_1', 'l2_2', 'l2_26', 'l2_27', 'l2_35', 'l2_34']);
+  thin('l2_11', ['l2_8', 'l2_28', 'l2_29', 'l2_9', 'l2_10', 'l2_5']); })();
 
 Object.assign(PT_Y_THEMES, {
   tempo:[['sol','солнце','☀️'],['chuva','дождь','🌧️'],['vento','ветер','💨'],['nuvem','облако','☁️'],['frio','холод','🥶'],['calor','жара','🥵'],['neve','снег','❄️'],['arco-íris','радуга','🌈']],
