@@ -1099,16 +1099,18 @@ function readAnswer(v){
 }
 
 /* ----- Чтение на португальском / английском внутри урока языков ----- */
-function foreignList(L){ const f = FLANG(cur.kid, L.tr); return f === 'en' ? READ_EN : f === 'pt' ? READ_PT : []; }
+function foreignList(L){ const f = FLANG(cur.kid, L.tr); return f === 'en' ? READ_EN.concat(Object.values(READ_EN_EASY)) : f === 'pt' ? READ_PT : []; }
 /* Язык дорожки «Языки»: '' — основной (португальский), '_alt' — английский; в «Словоходе» задаёт анкета (KIDS[kid].lc) */
 /* Название языка для журнала — по коду дорожки (в «Словоходе» английский может быть основным, 29.11 у Тима писалось «Português») */
 function LNAME(kid, tr){ return { en:'English', pt:'Português', fr:'Français', es:'Español', de:'Deutsch', it:'Italiano' }[LCODE(kid, tr).slice(0, 2)] || LCODE(kid, tr); }
 function LCODE(kid, tr){ const lc = kid && KIDS[kid] && KIDS[kid].lc; return (lc && lc[tr || '']) || (tr === '_alt' ? 'en-GB' : 'pt-PT'); }
 function FLANG(kid, tr){ return LCODE(kid, tr).slice(0, 2); }
-function startForeign(kid, L){ const K = S.kids[kid]; const key = L.tr === '_alt' ? 'enRead' : 'ptRead'; const list = foreignList(L).filter(t => T(kid) === 'anya' || t.lvl === 1 || (K.pos[key] || 0) >= 3); const t = list[(K.pos[key] || 0) % list.length]; L.fid = t.id; L.ftitle = t.title; L.fphase = 'read'; L.fans = []; L.fq = t.qs.length; L.fi = 0; }
+/* 08.12: кто учит начальный курс EN_UNITS (Ярик, Словоход до A1) — читает короткий текст по теме урока, а не «маяк» из общего списка */
+function startForeign(kid, L){ const K = S.kids[kid]; const key = L.tr === '_alt' ? 'enRead' : 'ptRead'; const easy = FLANG(kid, L.tr) === 'en' && READ_EN_EASY[L.uid]; const list = foreignList(L).filter(t => t.lvl !== 0 && (T(kid) === 'anya' || t.lvl === 1 || (K.pos[key] || 0) >= 3)); const t = easy || list[(K.pos[key] || 0) % list.length]; L.fid = t.id; L.ftitle = t.title; L.fphase = 'read'; L.fans = []; L.fq = t.qs.length; L.fi = 0; }
 function curForeign(L){ return foreignList(L).find(t => t.id === L.fid); }
 function RD_TEXT(){ const L = dayRec(cur.kid, cur.ds).les[cur.subj]; return curForeign(L).text; }
 function vForeign(kid, L){
+  { const e = FLANG(kid, L.tr) === 'en' && READ_EN_EASY[L.uid]; if (e && L.fid !== e.id) { startForeign(kid, L); save(); } } /* 08.12: начатый «трудный» текст у начинающих заменяем лёгким по теме */
   const t = curForeign(L), lang = LCODE(cur.kid, L.tr);
   if (L.fphase === 'read') { rdRestore(L, t.text);
     /* отчёт 01.12: английский текст читают бойко, но не понимают — сначала ключевые слова с картинками */
@@ -1116,7 +1118,7 @@ function vForeign(kid, L){
     return kw + `<article class="card reading"><h2>${U.esc(t.title)}</h2><div class="text ftext" id="rtext">${tokensHtml(t.text, RD && RD.st, RD && RD.p)}</div><button class="btn ghost small" data-act="sayfull">🔊 Послушать, как читать</button></article>
     <div class="readbar">${readBar('startfread', `<button class="btn big mic" data-act="startfread">🎤 Прочитать вслух</button>`)}</div>`; }
   const r = U.rng(U.h(L.fid + cur.ds)); const qs = t.qs.map(([q, a, ...w]) => ({ q, a, opts: r.shuffle([a, ...w]) })); const i = L.fi, q = qs[i], a = L.fans[i] || {};
-  return `<div class="counter">Вопрос ${i + 1} из ${qs.length}</div><details class="peek"><summary>Посмотреть текст</summary><div class="text">${tokensHtml(t.text)}</div></details><article class="card task"><div class="q">${U.esc(q.q)}</div>${picWords(q.q)}<div class="opts">${q.opts.map(o => `<button class="opt ${a.final && o === q.a ? 'right' : (a.wrong || []).includes(o) ? 'wrong' : ''}" data-act="fq" data-v="${U.esc(o)}" ${a.final || (a.wrong || []).includes(o) ? 'disabled' : ''}>${U.esc(o)}</button>`).join('')}</div>${a.final ? (a.ok ? '<div class="fb ok"><b>Certo!</b></div>' : `<div class="fb bad"><b>${U.esc(q.a)}</b></div>`) : a.tries ? '<div class="fb try">Ещё раз.</div>' : ''}</article>${a.final ? `<button class="btn big" data-act="fnext">${i + 1 < qs.length ? 'Дальше' : 'К отзыву'}</button>` : ''}`;
+  return `<div class="counter">Вопрос ${i + 1} из ${qs.length}</div><details class="peek"><summary>Посмотреть текст</summary><div class="text">${tokensHtml(t.text)}</div></details><article class="card task"><div class="q">${U.esc(q.q)}</div>${t.qru && t.qru[i] ? `<p class="hint">${U.esc(t.qru[i])}</p>` : ''}${picWords(q.q)}<div class="opts">${q.opts.map(o => `<button class="opt ${a.final && o === q.a ? 'right' : (a.wrong || []).includes(o) ? 'wrong' : ''}" data-act="fq" data-v="${U.esc(o)}" ${a.final || (a.wrong || []).includes(o) ? 'disabled' : ''}>${U.esc(o)}</button>`).join('')}</div>${a.final ? (a.ok ? '<div class="fb ok"><b>Certo!</b></div>' : `<div class="fb bad"><b>${U.esc(q.a)}</b></div>`) : a.tries ? '<div class="fb try">Ещё раз.</div>' : ''}</article>${a.final ? `<button class="btn big" data-act="fnext">${i + 1 < qs.length ? 'Дальше' : 'К отзыву'}</button>` : ''}`;
 }
 function foreignAnswer(v){ const kid = cur.kid, L = dayRec(kid, cur.ds).les[cur.subj], t = curForeign(L); const r = U.rng(U.h(L.fid + cur.ds)); const qs = t.qs.map(([q, a, ...w]) => ({ q, a, opts: r.shuffle([a, ...w]) })); const q = qs[L.fi];
   const a = L.fans[L.fi] || (L.fans[L.fi] = { tries: 0, wrong: [] }); if (a.final) return; a.tries++; const ok = v === q.a; if (!ok) a.wrong.push(v);
