@@ -107,6 +107,7 @@ function ppTime(k){ const K = S.kids[k], bt = baseTime(k), x = extraSecs(K) / 60
     ${x ? `<p><button class="btn ghost small" data-act="xtadd" data-k="${k}" data-m="-10">Убрать 10 минут</button></p>` : ''}
     ${r ? `<p><button class="btn ghost" data-act="norest" data-k="${k}">Снять перерыв</button></p>` : ''}
     <div class="pp-big2"><button class="btn${readFree(k) ? '' : ' ghost'}" data-act="readfree" data-k="${k}">Чтение без лимита: ${readFree(k) ? 'включено' : 'выключено'}</button></div>
+    <div class="pp-big2"><button class="btn${S.kids[k].vac ? '' : ' ghost'}" data-act="vac" data-k="${k}">Каникулы (баллы не сгорают): ${S.kids[k].vac ? 'включены' : 'выключены'}</button></div>
     <p class="hint">«Чтение без лимита» — баллы за уроки чтения, свои книги и слоги идут на счёт сверх дневного потолка. Засчитывается только законченное чтение с вопросами.</p>
     <p class="hint">Добавленное время — только на сегодня. Каждые ~20 минут ребёнка спрашивают «Не устал?»; после часа занятий — перерыв 2 часа.</p></div>
 `; }
