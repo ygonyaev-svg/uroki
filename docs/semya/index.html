@@ -1128,7 +1128,7 @@ html.fam body:not(.yarik):not(.anya) .fkints .chip.on{ background:#2D4A32; color
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* vd79199ff */
+<script>/* v48aded5b */
 var FAM = 1;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8", "yn1", "yn10", "yn11", "yn12", "yn2", "yn3", "yn4", "yn5", "yn6", "yn7", "yn8", "yn9"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -10294,7 +10294,7 @@ function snapWorkN(K){ let n = 0; for (const d of Object.keys(K.days || {})) { c
 function snapMerge(L, R, rt){ try {
   if (!L || !snapWork(L)) return R;
   if (snapWorkN(R) < snapWorkN(L)) { /* в пришедшем снимке меньше сделано — это устаревшая копия; оставляем своё, забираем только настройки родителя */
-    ['shop', 'allow', 'xt', 'prizesSet','pin','readFree','vac'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
+    ['shop', 'allow', 'xt', 'prizesSet','pin','readFree','vac','offGrant'].forEach(f => { if (R[f] !== undefined) L[f] = R[f]; });
     const ids = {}; (L.msgs || []).forEach(m => { ids[m.id] = 1; }); (R.msgs || []).forEach(m => { if (!ids[m.id]) L.msgs.push(m); });
     const hw = {}; (L.hwText || []).forEach(h => { hw[h.id] = h; }); (R.hwText || []).forEach(h => { if (!hw[h.id]) L.hwText.push(h); else if (h.done) hw[h.id].done = h.done; });
     /* 29.11: устаревшее устройство не должно второй раз штрафовать за пропуск — берём из снимка более позднюю дату занятий и дни, которых у себя нет */
@@ -10572,6 +10572,8 @@ function ppTime(k){ const K = S.kids[k], bt = baseTime(k), x = extraSecs(K) / 60
     ${r ? `<p><button class="btn ghost" data-act="norest" data-k="${k}">Снять перерыв</button></p>` : ''}
     <div class="pp-big2"><button class="btn${readFree(k) ? '' : ' ghost'}" data-act="readfree" data-k="${k}">Чтение без лимита: ${readFree(k) ? 'включено' : 'выключено'}</button></div>
     <div class="pp-big2"><button class="btn${S.kids[k].vac ? '' : ' ghost'}" data-act="vac" data-k="${k}">Каникулы (баллы не сгорают): ${S.kids[k].vac ? 'включены' : 'выключены'}</button></div>
+    <div class="pp-big2"><button class="btn" data-act="offadd" data-k="${k}" data-m="1">Выходные без потери баллов: ${offLeft(S.kids[k])} — добавить 1</button>${offLeft(S.kids[k]) ? `<button class="btn ghost" data-act="offadd" data-k="${k}" data-m="-1">Убрать 1</button>` : ''}</div>
+    <p class="hint">Выходной ребёнок берёт сам кнопкой на главном экране: в этот день баллы не сгорают, уроки по желанию. Удобно на каникулах.</p>
     <p class="hint">«Чтение без лимита» — баллы за уроки чтения, свои книги и слоги идут на счёт сверх дневного потолка. Засчитывается только законченное чтение с вопросами.</p>
     <p class="hint">Добавленное время — только на сегодня. Каждые ~20 минут ребёнка спрашивают «Не устал?»; после часа занятий — перерыв 2 часа.</p></div>
 `; }
@@ -11774,6 +11776,7 @@ function applyCfg(rows){ let fresh = false;
     else if (type.startsWith('книг')) bkApply(kid, row);
     else if (type.startsWith('задан') || type.startsWith('подтв')) ptFromRow(kid, row, type);
     else if (type.startsWith('врем')) { const t = U.today(), m = Math.round((Number(row.value) || 10) / 10) * 10; if (!K.xt || K.xt.d !== t) K.xt = { d: t, m: 0 }; K.xt.m = Math.max(0, Math.min(180, K.xt.m + m)); if (m > 0 && K.restForced && K.restUntil > Date.now()) { K.restUntil = 0; K.restForced = false; K.sess = Math.max(0, SESS_SECS + extraSecs(K) - m * 60); K.blkAt = Date.now(); } }
+    else if (type.startsWith('выходн')) { const n = Math.round(Number(row.value)); if (n > 0) { K.offGrant = (K.offGrant || 0) + n; ev(kid, 'выходные', { text: `дано выходных: ${n}, осталось ${offLeft(K)}` }); } }
     else if (type.startsWith('каник')) vacSet(kid, !/^(выкл|нет|off|0|конец|стоп)/i.test(String(row.value || '').trim()));
     else if (type.startsWith('перер')) { K.restUntil = 0; K.blk = 0; K.sess = 0; K.ask = false; }
     else if (type.startsWith('цен')) { const n = Math.round(Number(row.value)), q = String(row.subj || '').toLowerCase().trim(); const nm = x => emoStrip(String(x.name)).toLowerCase().replace(/\s+/g, ''), qn = q.replace(/\s+/g, ''), sh = K.shop || []; const part = sh.filter(x => qn.length >= 4 && isNaN(Number(qn)) && nm(x).includes(qn)); const it = q && (sh.find(x => x.id.toLowerCase() === q) || sh.find(x => nm(x) === qn) || (part.length === 1 ? part[0] : null)); /* сначала точное совпадение id/названия; часть названия — только если однозначно и не число (Таблица превращает «5€» в 5) */ if (!it || !(n > 0)) continue; /* приза ещё нет на этом устройстве — попробуем при следующей загрузке */ it.price = n; ev(kid, 'цена приза', { unit: it.name, price: n }); }
@@ -11987,7 +11990,7 @@ function vHome(){
     const locked = !TEST && ((st === 'new' && restLeft(kid) > 0) || (st !== 'done' && s !== nextOpen(kid) && !(D.unlock || []).includes(s)));
     return `<button class="tile ${st} ${s === 'read' ? 'main' : ''} ${locked ? 'locked' : ''}" data-act="open" data-subj="${s}" ${locked ? 'aria-disabled="true"' : ''}><span class="ico">${icon(s === 'lang' && track('lang', cur.ds) === '_alt' ? 's_en' : ((s === 'world' && T(kid) === 'yarik') || (s === 'logic' && T(kid) === 'anya')) && track(s, cur.ds) === '_alt' ? 's_fin' : SUBJ_IC[s], 'big') || SUBJ_ICON[s]}</span><span class="tt"><span class="sn">${subjName(kid, s, cur.ds)}${s === 'read' && T(kid) === 'yarik' ? ' <em>главное</em>' : ''}</span><span class="ut">${U.esc(lessonTitle(kid, s, cur.ds))}</span></span>${g ? `<span class="mark m${g}">${g}</span>` : st === 'go' ? '<span class="state">начат</span>' : ''}</button>`; }).join('');
   return `<main class="wrap ${LK(kid)}"><header class="bar"><button class="link" data-act="logout">Выйти</button><button class="link voice" data-act="voice" title="Кто читает задания">🔊 ${K.voice === 'm' ? 'Мужской голос' : 'Женский голос'}</button><span class="coins">${coinsHtml(K.coins)}</span></header>
-  <div class="banner" aria-hidden="true">${THEME[TH(kid)].banner.map((e, i) => `<span style="animation-delay:${i * .3}s">${e}</span>`).join('')}</div><section class="hello"><p class="eyebrow">${THEME[TH(kid)].hello}</p><h1>Привет, ${KIDS[kid].name}!</h1><p>Сделано ${done} из ${subs.length}</p><div class="dayprog" aria-hidden="true">${subs.map((s, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>${cur.ds !== U.today() ? `<div class="note">Сначала закончи уроки за ${fmtDate(cur.ds)}. Новые откроются потом.</div>` : ''}${K.burnMsg ? `<div class="note">🔥 ${U.esc(K.burnMsg)} <button class="link" data-act="burnseen">Понятно</button></div>` : ''}${burnWarn(kid)}${rusNote(kid)}${dripCard(kid)}${restCard(kid)}${hwCard(kid)}${capLeft(K) ? '' : '<div class="note">✅ Баллы на сегодня собраны (' + DAY_CAP + ' из ' + DAY_CAP + '). Можно заниматься дальше для ума — новые баллы завтра.</div>'}${timeCard(kid)}${done ? '' : `<p class="hint">Уроки идут по порядку: следующий откроется, когда закончишь предыдущий. Открыть урок раньше можно за 10 баллов, но за него дадут только треть баллов, пока не сделаны все уроки дня. 1 балл = 1 минута игры. Хочешь копить — сам положи баллы в копилку: за каждую неделю там +10%.</p>`}
+  <div class="banner" aria-hidden="true">${THEME[TH(kid)].banner.map((e, i) => `<span style="animation-delay:${i * .3}s">${e}</span>`).join('')}</div><section class="hello"><p class="eyebrow">${THEME[TH(kid)].hello}</p><h1>Привет, ${KIDS[kid].name}!</h1><p>Сделано ${done} из ${subs.length}</p><div class="dayprog" aria-hidden="true">${subs.map((s, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>${cur.ds !== U.today() ? `<div class="note">Сначала закончи уроки за ${fmtDate(cur.ds)}. Новые откроются потом.</div>` : ''}${K.burnMsg ? `<div class="note">🔥 ${U.esc(K.burnMsg)} <button class="link" data-act="burnseen">Понятно</button></div>` : ''}${offCard(kid)}${burnWarn(kid)}${rusNote(kid)}${dripCard(kid)}${restCard(kid)}${hwCard(kid)}${capLeft(K) ? '' : '<div class="note">✅ Баллы на сегодня собраны (' + DAY_CAP + ' из ' + DAY_CAP + '). Можно заниматься дальше для ума — новые баллы завтра.</div>'}${timeCard(kid)}${done ? '' : `<p class="hint">Уроки идут по порядку: следующий откроется, когда закончишь предыдущий. Открыть урок раньше можно за 10 баллов, но за него дадут только треть баллов, пока не сделаны все уроки дня. 1 балл = 1 минута игры. Хочешь копить — сам положи баллы в копилку: за каждую неделю там +10%.</p>`}
    <div class="prog tipc" data-tip="prog"><i style="width:${Math.round(done / subs.length * 100)}%"></i></div></section>
   ${ptHomeBtn(kid)}
   ${fineCard(kid)}${msgs.map(m => `<div class="note">✉ ${U.esc(noPapa(m.text))} <button class="link" data-act="seen" data-id="${m.id}">Прочитал(а)</button></div>`).join('')}
@@ -12492,13 +12495,23 @@ const BASE_GAME = 60, BASE_YT = 30;
 function baseList(kid){ const K = S.kids[kid]; return K && Array.isArray(K.allow) ? K.allow : [{ id: 'g', name: 'Игры', m: BASE_GAME }, { id: 'y', name: 'YouTube', m: BASE_YT }]; }
 function baseIcon(name){ const n = String(name).toLowerCase(); return /игр|комп|приставк|роблокс|майнкрафт/.test(n) ? 'game' : /youtube|ютуб|мульт|фильм|кино|сериал|тв|телевиз|видео/.test(n) ? 'video' : /телефон|планшет|айпад/.test(n) ? 'phone' : /прогул|улиц|двор|парк/.test(n) ? 'tree' : /друз|гост/.test(n) ? 'people' : /музык|песн/.test(n) ? 'music' : /мяч|футбол/.test(n) ? 'ball' : 'clock'; }
 function baseTime(kid){ const L = baseList(kid); return { game: (L[0] || {}).m || 0, yt: (L[1] || {}).m || 0, cut: 0, list: L }; }
-function dayWorked(kid, ds){ const D = S.kids[kid].days[ds]; if (!D || !D.les) return false; const n = (KIDS[kid].order || []).length || 6, done = Object.keys(D.les).filter(s => D.les[s] && D.les[s].phase === 'done' && (KIDS[kid].order || []).includes(s)).length; return done >= Math.ceil(n / 2); }
+function dayWorked(kid, ds){ const D = S.kids[kid].days[ds]; if (D && D.off) return true; /* выходной на каникулах */ if (!D || !D.les) return false; const n = (KIDS[kid].order || []).length || 6, done = Object.keys(D.les).filter(s => D.les[s] && D.les[s].phase === 'done' && (KIDS[kid].order || []).includes(s)).length; return done >= Math.ceil(n / 2); }
 /* Разовые возвраты баллов из-за наших ошибок (начисляются на устройстве ребёнка один раз) */
 const REFUNDS = [{ id: 'rf2911', kid: 'kmwtp4xie0', coins: 36, msg: 'Баллы вернули: 33 сгорели по нашей ошибке (не открывалась главная) + 3 за терпение. +36 на счёт!' }];
 function refundCheck(kid){ const K = S.kids[kid]; if (!K) return; K.applied = K.applied || [];
   REFUNDS.forEach(r => { if (r.kid !== kid || K.applied.includes(r.id)) return; K.applied.push(r.id); K.coins = (K.coins || 0) + r.coins; K.burnMsg = r.msg; ev(kid, 'баллы возвращены', { coins: K.coins, price: r.coins, text: r.msg }); save(); }); }
 /* Каникулы (Юрий 11.12: семья в отъезде, айпад дома): пока включены — пропуски не считаются и баллы не сгорают. При выключении отсчёт пропусков начинается заново со вчерашнего дня. */
 function vacSet(kid, on){ const K = S.kids[kid], t = U.today(); if (on) { if (!K.vac) K.vac = t; K.burnMsg = ''; } else { if (!K.vac) return; K.vac = 0; const y = U.addDays(t, -1); if (!K.lastDone || K.lastDone < y) K.lastDone = y; K.burnBase = 0; K.burnDate = t; K.okStreak = 0; } ev(kid, 'каникулы', { text: on ? 'включены: пропуски не штрафуются' : 'выключены' }); }
+/* Выходные на каникулах (Юрий 21.12): родитель даёт ребёнку N выходных (Указания «выходные» / число или кнопка в «Время»),
+   ребёнок сам берёт выходной на сегодня — день считается сделанным: пропуска нет, баллы не сгорают, серия пропусков сбрасывается. Уроки можно делать по желанию. */
+function offUsed(K){ return Object.keys(K.days || {}).filter(d => K.days[d] && K.days[d].off).length; }
+function offLeft(K){ return Math.max(0, (K.offGrant || 0) - offUsed(K)); }
+function offTake(kid){ const K = S.kids[kid], t = U.today(); if (K.vac || offLeft(K) <= 0 || dayWorked(kid, t)) return; const D = K.days[t] || (K.days[t] = { les: {}, bonus: false }); D.off = true;
+  K.lastDone = t; K.burnBase = 0; K.burnDate = t; ev(kid, 'выходной', { text: `взят выходной, осталось ${offLeft(K)} из ${K.offGrant}` }); }
+function offCard(kid){ const K = S.kids[kid], t = U.today(), D = K.days[t]; if (K.vac) return '';
+  if (D && D.off) return `<div class="note">Сегодня у тебя выходной: баллы не сгорят. Захочешь — уроки всё равно можно сделать. Выходных осталось: ${offLeft(K)}.</div>`;
+  const n = offLeft(K); if (!n || dayWorked(kid, t)) return '';
+  return `<div class="note">Каникулы! Можно взять выходной без потери баллов. Осталось выходных: <b>${n}</b>. <button class="btn small" data-act="offtake">Взять выходной сегодня</button></div>`; }
 function burnCheck(kid){ const K = S.kids[kid], t = U.today(); if (K.vac) return; if (!K.lastDone) { K.lastDone = t; K.burnDate = t; return; } if (K.burnDate === t) return; K.burnDate = t;
   let missed = 0, d = K.lastDone; while (U.addDays(d, 1) < t) { d = U.addDays(d, 1); if (!dayWorked(kid, d)) missed++; } /* день, где сделана хотя бы половина уроков, не пропуск (например, не успел до 21:00) */
   const before = K.burnBase == null ? missed : missed - K.burnBase; K.burnBase = missed;
@@ -12850,7 +12863,7 @@ function vSettings(){
 /* ===== События ===== */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
-  if (FAM && !cur.kid && ['xtadd', 'saveshop', 'delshop', 'readfree', 'vac'].includes(act)) { const tk = (act === 'xtadd' || act === 'readfree' || act === 'vac') ? b.dataset.k : cur.parentKid; setTimeout(() => famSnapTouch(tk), 0); }
+  if (FAM && !cur.kid && ['xtadd', 'saveshop', 'delshop', 'readfree', 'vac', 'offadd'].includes(act)) { const tk = (act === 'xtadd' || act === 'readfree' || act === 'vac' || act === 'offadd') ? b.dataset.k : cur.parentKid; setTimeout(() => famSnapTouch(tk), 0); }
   const kid = cur.kid; const D = kid && dayRec(kid, cur.ds); const L = D && cur.subj && D.les[cur.subj];
   switch (act) {
     case 'login': { const kd0 = b.dataset.kid; /* 29.11 Юрий: перед входом берём свежие данные и пароль с сервера — устройство со старыми данными не входит по старому паролю и не штрафует повторно */ const pre = (!TEST && typeof snapCheck === 'function' && S.cfg.sync && navigator.onLine) ? (delete SNAP_OK[kd0], Promise.race([snapCheck(kd0), new Promise(r => setTimeout(r, 5000))])) : Promise.resolve(); pre.then(() => askPin(b.dataset.kid, () => { cur.kid = b.dataset.kid; snapCheck(cur.kid); ev(cur.kid, 'вход', {}); const K = S.kids[cur.kid]; lvSync(cur.kid); if (lvNeed(cur.kid)) lvStart(cur.kid); else if (!K.prizesSet) { cur.prSel = []; cur.prOwn = []; cur.prBack = 'home'; go('prizes'); } else go('home'); })); } break;
@@ -12884,6 +12897,7 @@ document.addEventListener('click', e => {
     case 'dripseen': { const R = S.kids[kid].drip; if (R) R.sess = 0; save(); render(); break; }
     case 'restgo': { const K0 = S.kids[kid]; K0.ask = false; K0.blk = 0; ev(kid, 'не устал', { text: 'занимается дальше; за сессию ' + Math.round((K0.sess || 0) / 60) + ' мин' }); save(); render(); break; }
     case 'restpick': { const K0 = S.kids[kid], m = +b.dataset.m; K0.ask = false; K0.blk = 0; K0.restForced = false; K0.restUntil = Date.now() + m * 60000; ev(kid, 'перерыв', { text: 'сам выбрал отдых ' + m + ' мин' }); save(); render(); break; }
+    case 'offadd': { const k0 = b.dataset.k, K0 = S.kids[k0], m = Number(b.dataset.m) || 1; K0.offGrant = Math.max(offUsed(K0), (K0.offGrant || 0) + m); ev(k0, 'выходные', { text: `родитель: осталось ${offLeft(K0)}` }); save(); render(); } break;
     case 'vac': { const k0 = b.dataset.k; vacSet(k0, !S.kids[k0].vac); save(); render(); } break;
     case 'readfree': { const K0 = S.kids[b.dataset.k]; K0.readFree = !readFree(b.dataset.k); ev(b.dataset.k, 'настройка', { text: 'чтение без лимита: ' + (K0.readFree ? 'включено' : 'выключено') }); save(); render(); } break;
     case 'xtadd': { const K0 = S.kids[b.dataset.k], t = U.today(); if (!K0.xt || K0.xt.d !== t) K0.xt = { d: t, m: 0 }; K0.xt.m = Math.max(0, Math.min(180, K0.xt.m + (+b.dataset.m))); if (+b.dataset.m > 0 && K0.restForced && K0.restUntil > Date.now()) { K0.restUntil = 0; K0.restForced = false; K0.sess = Math.max(0, SESS_SECS + extraSecs(K0) - (+b.dataset.m) * 60); K0.blkAt = Date.now(); } ev(b.dataset.k, 'родитель добавил время', { text: (+b.dataset.m > 0 ? '+' : '') + b.dataset.m + ' мин; всего сверху ' + K0.xt.m + ' мин' }); save(); render(); break; }
@@ -12926,6 +12940,7 @@ document.addEventListener('click', e => {
     case 'rview': { cur.rview = b.dataset.s || null; cur.rtask = null; cur.rtry = null; cur.rtCheck = null; if (RD && RD.active) pauseRead(); render(); window.scrollTo(0, 0); break; }
     case 'retelladult': { const t = readText(kid); L.rt = { n: t.kw.length, hit: [], miss: [], score: .7, adult: true }; ev(kid, 'пересказ', { subj: 'Чтение', unit: t.title, text: 'пересказал(а) взрослому' }); save(); render(); break; }
     case 'toqs': L.phase = 'qs'; L.i = 0; save(); render(); break;
+    case 'offtake': if (window.confirm(`Взять выходной на сегодня? Баллы не сгорят. Выходных останется: ${offLeft(S.kids[kid]) - 1}.`)) { offTake(kid); save(); render(); } break;
     case 'burnseen': delete S.kids[kid].burnMsg; save(); render(); break;
     case 'startread': startRead('ru-RU'); break;
     case 'stopread': stopRead(); break;

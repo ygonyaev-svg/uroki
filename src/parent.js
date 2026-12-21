@@ -108,6 +108,8 @@ function ppTime(k){ const K = S.kids[k], bt = baseTime(k), x = extraSecs(K) / 60
     ${r ? `<p><button class="btn ghost" data-act="norest" data-k="${k}">Снять перерыв</button></p>` : ''}
     <div class="pp-big2"><button class="btn${readFree(k) ? '' : ' ghost'}" data-act="readfree" data-k="${k}">Чтение без лимита: ${readFree(k) ? 'включено' : 'выключено'}</button></div>
     <div class="pp-big2"><button class="btn${S.kids[k].vac ? '' : ' ghost'}" data-act="vac" data-k="${k}">Каникулы (баллы не сгорают): ${S.kids[k].vac ? 'включены' : 'выключены'}</button></div>
+    <div class="pp-big2"><button class="btn" data-act="offadd" data-k="${k}" data-m="1">Выходные без потери баллов: ${offLeft(S.kids[k])} — добавить 1</button>${offLeft(S.kids[k]) ? `<button class="btn ghost" data-act="offadd" data-k="${k}" data-m="-1">Убрать 1</button>` : ''}</div>
+    <p class="hint">Выходной ребёнок берёт сам кнопкой на главном экране: в этот день баллы не сгорают, уроки по желанию. Удобно на каникулах.</p>
     <p class="hint">«Чтение без лимита» — баллы за уроки чтения, свои книги и слоги идут на счёт сверх дневного потолка. Засчитывается только законченное чтение с вопросами.</p>
     <p class="hint">Добавленное время — только на сегодня. Каждые ~20 минут ребёнка спрашивают «Не устал?»; после часа занятий — перерыв 2 часа.</p></div>
 `; }
