@@ -845,7 +845,7 @@ function offTake(kid){ const K = S.kids[kid], t = U.today(); if (K.vac || offLef
   K.lastDone = t; K.burnBase = 0; K.burnDate = t; ev(kid, 'выходной', { text: `взят выходной, осталось ${offLeft(K)} из ${K.offGrant}` }); }
 function offCard(kid){ const K = S.kids[kid], t = U.today(), D = K.days[t]; if (K.vac) return '';
   if (D && D.off) return `<div class="note">Сегодня у тебя выходной: баллы не сгорят. Захочешь — уроки всё равно можно сделать. Выходных осталось: ${offLeft(K)}.</div>`;
-  const n = offLeft(K); if (!n || dayWorked(kid, t)) return '';
+  const n = offLeft(K); if (!n) return ''; if (dayWorked(kid, t)) return `<div class="note">Каникулы: у тебя есть выходные без потери баллов — <b>${n}</b>. Взять выходной можно в любой другой день кнопкой здесь.</div>`;
   return `<div class="note">Каникулы! Можно взять выходной без потери баллов. Осталось выходных: <b>${n}</b>. <button class="btn small" data-act="offtake">Взять выходной сегодня</button></div>`; }
 function burnCheck(kid){ const K = S.kids[kid], t = U.today(); if (K.vac) return; if (!K.lastDone) { K.lastDone = t; K.burnDate = t; return; } if (K.burnDate === t) return; K.burnDate = t;
   let missed = 0, d = K.lastDone; while (U.addDays(d, 1) < t) { d = U.addDays(d, 1); if (!dayWorked(kid, d)) missed++; } /* день, где сделана хотя бы половина уроков, не пропуск (например, не успел до 21:00) */
