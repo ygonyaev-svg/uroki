@@ -79,11 +79,12 @@ function dripCard(kid){ const K = S.kids[kid], R = K.drip; if (!R || !(R.sess >=
   return `<div class="note dripc tipc" data-tip="drip">💰 <b>Пока ты занимался(ась), твой капитал вырос на +${n}!</b> Каждый верный ответ с первого раза добавляет немного к накопленному, а серия из 5 и 10 верных подряд ускоряет рост. Сегодня уже +${(Math.round(R.got * 10) / 10).toString().replace('.', ',')} из ${R.cap} возможных. <button class="link" data-act="dripseen">Здорово!</button></div>`; }
 let flushT = null;
 function flushSoon(){ clearTimeout(flushT); flushT = setTimeout(flush, 4000); }
+let FLUSHING = false; /* 25.12: без замка два одновременных flush() слали одну пачку дважды (дубли строк в «Событиях») и потом срезали очередь дважды */
 async function flush(){
-  if (TEST) return;
+  if (TEST || FLUSHING) return;
   if (!S.cfg.sync || !S.queue.length || !navigator.onLine || (FAM && !(S.fam && S.fam.fid))) return;
   const batch = S.queue.slice(0, 200);
-  try { await fetch(S.cfg.sync, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body: JSON.stringify(FAM ? { fam:'ev', fid:S.fam.fid, token:S.fam.token, events: batch } : { events: batch }) }); S.queue = S.queue.slice(batch.length); save(); if (S.queue.length) flushSoon(); } catch (e) {}
+  FLUSHING = true; try { await fetch(S.cfg.sync, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body: JSON.stringify(FAM ? { fam:'ev', fid:S.fam.fid, token:S.fam.token, events: batch } : { events: batch }) }); S.queue = S.queue.slice(batch.length); save(); if (S.queue.length) flushSoon(); } catch (e) {} finally { FLUSHING = false; }
 }
 let CFG_OK = false; /* 11.12: сгорание считаем только после чтения «Указаний» — иначе каникулы, включённые в таблице, не успеют примениться */
 async function pull(){
