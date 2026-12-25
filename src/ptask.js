@@ -24,8 +24,9 @@ function ptEv(kid, t, text, pts){ try { ev(kid, 'задание родителе
 
 /* --- баллы: начисляются на устройстве ребёнка, когда он входит (один раз на задание) --- */
 function ptPay(kid){ const K = S.kids[kid]; if (!K) return; K.ptPaid = K.ptPaid || []; let got = 0, names = [];
-  ptOf(kid, ['ok']).forEach(t => { if (t.paid || K.ptPaid.includes(t.id)) return; const p = Math.max(0, Math.round(t.got == null ? t.pts : t.got)); K.ptPaid.push(t.id); if (K.ptPaid.length > 300) K.ptPaid = K.ptPaid.slice(-300);
-    if (p) { K.coins = (K.coins || 0) + p; got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
+  ptOf(kid, ['ok']).forEach(t => { if (t.paid || K.ptPaid.includes(t.id)) return; const pr = propIs(t) ? propPaid(kid, t) : null, p = pr ? pr.p : Math.max(0, Math.round(t.got == null ? t.pts : t.got)); K.ptPaid.push(t.id); if (K.ptPaid.length > 300) K.ptPaid = K.ptPaid.slice(-300);
+    if (pr) { K.prMsg = `«${t.title}»: оценка ${pr.g}${p ? ', +' + agree(p + ' баллов') : ''}.${t.note ? ' ' + t.note : ''}`; save(); }
+    else if (p) { K.coins = (K.coins || 0) + p; got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
     t.paid = 1; ptTouch(t); ptEv(kid, t, 'баллы начислены', p); });
   if (got) { K.ptMsg = (names.length === 1 ? 'Задание ' + names[0] + ' засчитано' : 'Задания ' + names.join(', ') + ' засчитаны') + ': +' + agree(got + ' баллов') + ' на счёт.'; save(); } }
 
@@ -60,7 +61,8 @@ function ptNew(kid, d){ const kind = PT_KINDS[d.kind] ? d.kind : 'chore';
 /* ===== Ребёнок ===== */
 function ptHomeBtn(kid){ const n = ptOf(kid, ['new']).length, w = ptOf(kid, ['wait']).length, K = S.kids[kid];
   const msg = K.ptMsg ? `<div class="note ptmsg">${icon('check')} ${U.esc(K.ptMsg)} <button class="link" data-act="ptmsgseen">Понятно</button></div>` : '';
-  return msg + `<button class="ptbtn ${n ? 'on' : ''}" data-act="ptlist" ${n || w ? '' : 'disabled aria-disabled="true"'}><span class="ptico">${icon('mail', 'big')}</span><span class="pttt"><b>Задание от родителей</b><span>${n ? `${n} ${U.pl(n, 'новое задание', 'новых задания', 'новых заданий')}` : w ? 'Ждёт проверки родителей' : 'Пока заданий нет'}${n && w ? ` · ждёт проверки: ${w}` : ''}</span></span>${n ? `<span class="ptn">${n}</span>` : ''}</button>`; }
+  const pmsg = K.prMsg ? `<div class="note ptmsg">${icon('pen')} ${U.esc(K.prMsg)} <button class="link" data-act="prmsgseen">Понятно</button></div>` : '';
+  return msg + pmsg + `<button class="ptbtn ${n ? 'on' : ''}" data-act="ptlist" ${n || w ? '' : 'disabled aria-disabled="true"'}><span class="ptico">${icon('mail', 'big')}</span><span class="pttt"><b>Задание от родителей</b><span>${n ? `${n} ${U.pl(n, 'новое задание', 'новых задания', 'новых заданий')}` : w ? 'Ждёт проверки родителей' : 'Пока заданий нет'}${n && w ? ` · ждёт проверки: ${w}` : ''}</span></span>${n ? `<span class="ptn">${n}</span>` : ''}</button>`; }
 function ptHead(back){ return `<header class="bar"><button class="link" data-act="${back}">← Назад</button><span class="coins">${coinsHtml(S.kids[cur.kid].coins)}</span></header>`; }
 function vPTask(){ const kid = cur.kid; if (!kid) return vLogin(); const t = cur.ptid && ptGet(cur.ptid);
   if (!t || t.kid !== kid || t.st === 'del') { cur.ptid = null; return vPTList(kid); }
@@ -93,7 +95,7 @@ function vPTParent(){ const pk = cur.parentKid;
   return kidSw + ptWaitCard(pk) + ptFormCard(pk) + ptListCard(pk); }
 function ptLine(t, btns){ return `<div class="ptrow"><div><b>${U.esc(t.title || PT_KINDS[t.kind][0])}</b><br><span class="hint">${PT_KINDS[t.kind][0]} · ${agree(t.pts + ' баллов')}${t.st === 'ok' ? ' · засчитано +' + (t.got == null ? t.pts : t.got) : t.st === 'miss' ? ' · ответ неверный, без баллов' : ''}</span></div><div class="ptbtns">${btns}</div></div>`; }
 function ptWaitCard(pk){ const W = ptOf(pk, ['wait']), name = KIDS[pk].name, line = ptLine;
-  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут на счёт.</p>${W.map(t => line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
+  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут на счёт.</p>${W.map(t => propIs(t) ? propWaitRow(t) : line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
 function ptListCard(pk){ const line = ptLine, N = ptOf(pk, ['new']), D = ptOf(pk, ['ok', 'miss']).sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 8);
   const act = `<div class="card"><h2>Активные задания</h2>${N.length ? N.map(t => line(t, `${t.kind === 'chore' ? `<button class="btn small ghost" data-act="ptok" data-id="${t.id}">Засчитать</button>` : ''}<button class="link" data-act="ptdel" data-id="${t.id}">Убрать</button>`)).join('') : `<p class="hint">Сейчас у ребёнка нет заданий — кнопка «Задание от родителей» у него неактивна.</p>`}</div>`;
   const done = D.length ? `<div class="card"><h2>Сделано недавно</h2>${D.map(t => line(t, '')).join('')}</div>` : '';
@@ -126,7 +128,8 @@ function ptSubmit(){ ptFormRead(); const F = ptForm(), pk = cur.parentKid, k = F
 function ptAct(act, b){ const kid = cur.kid;
   switch (act) {
     case 'ptlist': cur.ptid = null; cur.ptp = {}; go('ptask'); return true;
-    case 'ptopen': cur.ptid = b.dataset.id; go('ptask'); return true;
+    case 'prmsgseen': if (kid) { delete S.kids[kid].prMsg; save(); render(); } return true;
+    case 'ptopen': if (propIs(ptGet(b.dataset.id)) && ptGet(b.dataset.id).st !== 'ok') { go('prop'); return true; } cur.ptid = b.dataset.id; go('ptask'); return true;
     case 'ptmsgseen': if (kid) { delete S.kids[kid].ptMsg; save(); render(); } return true;
     case 'ptsay': { const t = ptGet(cur.ptid); if (t) { say(strip([t.title, t.kind === 'chore' ? t.text : '', t.q].filter(Boolean).join('. ')), 'ru-RU'); try { ev(kid, 'озвучка', { subj: 'Задание от родителей', unit: t.title, text: 'задание' }); } catch (e) {} } return true; }
     case 'ptdone': { const t = ptGet(cur.ptid); if (!t || t.st !== 'new') return true; t.st = 'wait'; t.note = ''; ptTouch(t); ptEv(kid, t, t.kind === 'read' ? 'прочитал(а), ждёт подтверждения' : 'сделал(а), ждёт подтверждения'); render(); return true; }

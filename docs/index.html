@@ -996,6 +996,20 @@ body[data-v="parent"] .bar .link,body[data-v="parent"] .bar{ color:#1E3A8A !impo
 .ptmsg{ margin-top:12px; }
 .ptform .fkql{ margin:12px 0 6px; font-weight:700; font-size:16px; }
 
+/* Прописи */
+.propk .proppic{ margin:10px 0 14px; text-align:center; }
+.propk .proppic img{ width:100%; max-width:420px; height:auto; border:1px solid #CBD5E1; border-radius:8px; background:#fff; }
+.propk .propstep h2{ display:flex; align-items:center; gap:12px; }
+.propk .propn{ flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:#1D4ED8; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:20px; }
+.propk .propstep li{ font-size:20px; line-height:1.5; }
+.propsnap{ position:relative; display:block; text-align:center; cursor:pointer; margin-top:10px; }
+.propsnap input{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.propk .bad{ color:var(--red,#c0392b); font-weight:600; }
+.propk .proph{ display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--line,#e2e8f0); }
+.propk .proph .mark{ position:static; flex:0 0 auto; }
+.propr{ flex-wrap:wrap; }
+.propr .propmine{ display:block; width:100%; max-width:520px; margin-top:8px; border:1px solid var(--line,#e2e8f0); border-radius:8px; }
+
 /* motion.css — «живой» интерфейс (30.11): пружинящие кнопки, вход экранов, монетки в копилку, искры за верный ответ, лёгкое движение иконок.
    Только transform/opacity (не тормозит на старом iPad), всё выключается при «Уменьшить движение». Префикс mo- — чтобы не пересекаться с зимним оформлением. */
 .btn,.opt,.tile,.kidcard,.ptbtn,.key{ -webkit-tap-highlight-color:transparent; transition:transform .22s cubic-bezier(.34,1.6,.5,1), box-shadow .2s ease; }
@@ -1276,7 +1290,7 @@ body.th-doll .card h2,body.th-doll .card h3{ color:#D6337F; }
 </style></head>
 <body><div id="app"></div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.children.length)a.innerHTML='<div style="margin:40px auto;max-width:520px;background:#fff;padding:20px;border-radius:16px;font:16px sans-serif">Не удалось запустить приложение. Закройте и откройте его заново.<br><small>'+m+' ('+l+')</small></div>';};</script>
-<script>/* vee0b2137 */
+<script>/* v892a9636 */
 var FAM = 0;
 const CH_IMG_LIST = ["a1", "a3", "bac1", "bac10", "bac2", "bac3", "bac4", "bac5", "bac6", "bac7", "bac8", "bac9", "bbe1", "bbe2", "bbe3", "bbe4", "bbe5", "bbe6", "bbe7", "bbi1", "bbi2", "bbl1", "bbp1", "bbp2", "bbp3", "bbp4", "bbp5", "bbp6", "bbp7", "bck1", "bck2", "bck3", "bck4", "bck5", "bck6", "bcs1", "bcs2", "bcs3", "bcs4", "bcs5", "bdp1", "bdp2", "bdp3", "bdp4", "bdp5", "bdp6", "bdp7", "bdp8", "bdp9", "bfi1", "bgt1", "bgt2", "bgt3", "bhm1", "bka1", "bka2", "bka3", "bka4", "bkm1", "bkm2", "bkp1", "bkp2", "bkp3", "bkp4", "bkp5", "bkp6", "bkz1", "blg1", "blg2", "bma1", "bmc1", "bmc2", "bmc3", "bme1", "bme2", "bmh1", "bmh2", "bmh3", "bmh4", "bmi1", "bmi2", "bmi3", "bmk1", "bmk2", "bmu1", "bmu2", "bmu3", "bmu4", "bmu5", "bmu6", "bnp1", "bnp2", "bnp3", "bnp4", "bnp5", "bnp6", "bnp7", "bnp8", "bnp9", "br1", "br2", "br3", "brr1", "bsh1", "bsh2", "bsh3", "bsh4", "bsl1", "bsl2", "bsp1", "bss1", "bss2", "bss3", "btb1", "btb2", "btb3", "btb4", "btb5", "btb6", "btb7", "btt1", "buv1", "buv2", "buv3", "bvr1", "bvr2", "bvr3", "bvv1", "bvv2", "bvv3", "bvy1", "bvy2", "bvy3", "bzl1", "bzy1", "y10", "y11", "y2", "y4", "y6", "y8", "yn1", "yn10", "yn11", "yn12", "yn2", "yn3", "yn4", "yn5", "yn6", "yn7", "yn8", "yn9"];
 var TEST_SHIFT = 0; /* тестовый режим: «новый день» сдвигает календарь вперёд */
@@ -11477,8 +11491,9 @@ function ptEv(kid, t, text, pts){ try { ev(kid, 'задание родителе
 
 /* --- баллы: начисляются на устройстве ребёнка, когда он входит (один раз на задание) --- */
 function ptPay(kid){ const K = S.kids[kid]; if (!K) return; K.ptPaid = K.ptPaid || []; let got = 0, names = [];
-  ptOf(kid, ['ok']).forEach(t => { if (t.paid || K.ptPaid.includes(t.id)) return; const p = Math.max(0, Math.round(t.got == null ? t.pts : t.got)); K.ptPaid.push(t.id); if (K.ptPaid.length > 300) K.ptPaid = K.ptPaid.slice(-300);
-    if (p) { K.coins = (K.coins || 0) + p; got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
+  ptOf(kid, ['ok']).forEach(t => { if (t.paid || K.ptPaid.includes(t.id)) return; const pr = propIs(t) ? propPaid(kid, t) : null, p = pr ? pr.p : Math.max(0, Math.round(t.got == null ? t.pts : t.got)); K.ptPaid.push(t.id); if (K.ptPaid.length > 300) K.ptPaid = K.ptPaid.slice(-300);
+    if (pr) { K.prMsg = `«${t.title}»: оценка ${pr.g}${p ? ', +' + agree(p + ' баллов') : ''}.${t.note ? ' ' + t.note : ''}`; save(); }
+    else if (p) { K.coins = (K.coins || 0) + p; got += p; names.push('«' + (t.title || PT_KINDS[t.kind][0]) + '»'); }
     t.paid = 1; ptTouch(t); ptEv(kid, t, 'баллы начислены', p); });
   if (got) { K.ptMsg = (names.length === 1 ? 'Задание ' + names[0] + ' засчитано' : 'Задания ' + names.join(', ') + ' засчитаны') + ': +' + agree(got + ' баллов') + ' на счёт.'; save(); } }
 
@@ -11513,7 +11528,8 @@ function ptNew(kid, d){ const kind = PT_KINDS[d.kind] ? d.kind : 'chore';
 /* ===== Ребёнок ===== */
 function ptHomeBtn(kid){ const n = ptOf(kid, ['new']).length, w = ptOf(kid, ['wait']).length, K = S.kids[kid];
   const msg = K.ptMsg ? `<div class="note ptmsg">${icon('check')} ${U.esc(K.ptMsg)} <button class="link" data-act="ptmsgseen">Понятно</button></div>` : '';
-  return msg + `<button class="ptbtn ${n ? 'on' : ''}" data-act="ptlist" ${n || w ? '' : 'disabled aria-disabled="true"'}><span class="ptico">${icon('mail', 'big')}</span><span class="pttt"><b>Задание от родителей</b><span>${n ? `${n} ${U.pl(n, 'новое задание', 'новых задания', 'новых заданий')}` : w ? 'Ждёт проверки родителей' : 'Пока заданий нет'}${n && w ? ` · ждёт проверки: ${w}` : ''}</span></span>${n ? `<span class="ptn">${n}</span>` : ''}</button>`; }
+  const pmsg = K.prMsg ? `<div class="note ptmsg">${icon('pen')} ${U.esc(K.prMsg)} <button class="link" data-act="prmsgseen">Понятно</button></div>` : '';
+  return msg + pmsg + `<button class="ptbtn ${n ? 'on' : ''}" data-act="ptlist" ${n || w ? '' : 'disabled aria-disabled="true"'}><span class="ptico">${icon('mail', 'big')}</span><span class="pttt"><b>Задание от родителей</b><span>${n ? `${n} ${U.pl(n, 'новое задание', 'новых задания', 'новых заданий')}` : w ? 'Ждёт проверки родителей' : 'Пока заданий нет'}${n && w ? ` · ждёт проверки: ${w}` : ''}</span></span>${n ? `<span class="ptn">${n}</span>` : ''}</button>`; }
 function ptHead(back){ return `<header class="bar"><button class="link" data-act="${back}">← Назад</button><span class="coins">${coinsHtml(S.kids[cur.kid].coins)}</span></header>`; }
 function vPTask(){ const kid = cur.kid; if (!kid) return vLogin(); const t = cur.ptid && ptGet(cur.ptid);
   if (!t || t.kid !== kid || t.st === 'del') { cur.ptid = null; return vPTList(kid); }
@@ -11546,7 +11562,7 @@ function vPTParent(){ const pk = cur.parentKid;
   return kidSw + ptWaitCard(pk) + ptFormCard(pk) + ptListCard(pk); }
 function ptLine(t, btns){ return `<div class="ptrow"><div><b>${U.esc(t.title || PT_KINDS[t.kind][0])}</b><br><span class="hint">${PT_KINDS[t.kind][0]} · ${agree(t.pts + ' баллов')}${t.st === 'ok' ? ' · засчитано +' + (t.got == null ? t.pts : t.got) : t.st === 'miss' ? ' · ответ неверный, без баллов' : ''}</span></div><div class="ptbtns">${btns}</div></div>`; }
 function ptWaitCard(pk){ const W = ptOf(pk, ['wait']), name = KIDS[pk].name, line = ptLine;
-  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут на счёт.</p>${W.map(t => line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
+  return W.length ? `<div class="card ptwait"><h2>Ждут проверки: ${W.length}</h2><p class="hint">${U.esc(name)} ${GIRL(pk) ? 'отметила, что сделала' : 'отметил, что сделал'}. Проверьте и засчитайте — баллы придут на счёт.</p>${W.map(t => propIs(t) ? propWaitRow(t) : line(t, `<button class="btn small" data-act="ptok" data-id="${t.id}">Засчитать</button><button class="btn small ghost" data-act="ptback" data-id="${t.id}">Вернуть</button>`)).join('')}</div>` : ''; }
 function ptListCard(pk){ const line = ptLine, N = ptOf(pk, ['new']), D = ptOf(pk, ['ok', 'miss']).sort((a, b) => (b.u || 0) - (a.u || 0)).slice(0, 8);
   const act = `<div class="card"><h2>Активные задания</h2>${N.length ? N.map(t => line(t, `${t.kind === 'chore' ? `<button class="btn small ghost" data-act="ptok" data-id="${t.id}">Засчитать</button>` : ''}<button class="link" data-act="ptdel" data-id="${t.id}">Убрать</button>`)).join('') : `<p class="hint">Сейчас у ребёнка нет заданий — кнопка «Задание от родителей» у него неактивна.</p>`}</div>`;
   const done = D.length ? `<div class="card"><h2>Сделано недавно</h2>${D.map(t => line(t, '')).join('')}</div>` : '';
@@ -11579,7 +11595,8 @@ function ptSubmit(){ ptFormRead(); const F = ptForm(), pk = cur.parentKid, k = F
 function ptAct(act, b){ const kid = cur.kid;
   switch (act) {
     case 'ptlist': cur.ptid = null; cur.ptp = {}; go('ptask'); return true;
-    case 'ptopen': cur.ptid = b.dataset.id; go('ptask'); return true;
+    case 'prmsgseen': if (kid) { delete S.kids[kid].prMsg; save(); render(); } return true;
+    case 'ptopen': if (propIs(ptGet(b.dataset.id)) && ptGet(b.dataset.id).st !== 'ok') { go('prop'); return true; } cur.ptid = b.dataset.id; go('ptask'); return true;
     case 'ptmsgseen': if (kid) { delete S.kids[kid].ptMsg; save(); render(); } return true;
     case 'ptsay': { const t = ptGet(cur.ptid); if (t) { say(strip([t.title, t.kind === 'chore' ? t.text : '', t.q].filter(Boolean).join('. ')), 'ru-RU'); try { ev(kid, 'озвучка', { subj: 'Задание от родителей', unit: t.title, text: 'задание' }); } catch (e) {} } return true; }
     case 'ptdone': { const t = ptGet(cur.ptid); if (!t || t.st !== 'new') return true; t.st = 'wait'; t.note = ''; ptTouch(t); ptEv(kid, t, t.kind === 'read' ? 'прочитал(а), ждёт подтверждения' : 'сделал(а), ждёт подтверждения'); render(); return true; }
@@ -11596,6 +11613,127 @@ function ptAct(act, b){ const kid = cur.kid;
     case 'ptback': { const t = ptGet(b.dataset.id); if (!t) return true; const n = window.prompt('Что доделать? (можно оставить пустым)', '') ; if (n === null) return true; t.st = 'new'; t.note = String(n).trim().slice(0, 300) || 'Задание сделано не до конца.'; ptTouch(t); ptEv(t.kid, t, 'родитель вернул: ' + t.note, 0); render(); return true; }
     case 'ptdel': { const t = ptGet(b.dataset.id); if (!t || !window.confirm('Убрать задание «' + (t.title || PT_KINDS[t.kind][0]) + '»?')) return true; t.st = 'del'; ptTouch(t); ptEv(t.kid, t, 'родитель убрал задание', 0); ptPrune(); render(); return true; }
   }
+  return false; }
+
+/* ===== Прописи (25.12, идея Юрия): лист в день — распечатать, написать ручкой, сфотографировать, получить оценку =====
+   Листы: docs/propisi/<id>.pdf (печать) и .webp (картинка). e1–e5 — под частые ошибки (соединение, строка, Б и м, наклон, l h v), r1–r24 — основной комплект.
+   Печать. Уроки: кнопка ставит лист в очередь на сервере (tools/propisi.gs), Мак дома забирает его и печатает на HP (tools/propisi-mac.sh). Мак не отвечает — кнопка «Печать с айпада» (AirPrint).
+   Словоход: сразу системное окно печати с листом.
+   Проверка — запись «задания от родителей» с id «pr<лист>_…» (src/ptask.js): оценку ставит родитель кнопкой 5/4/3/«Переделать».
+   В Уроках фото уходит в «Фото книг» (kind «пропись»), вечером оценку ставит Claude строкой «Указаний»: тип «пропись», предмет — id из колонки «задание», значение «4 | комментарий» (2 — переделать).
+   Словоход: фото НЕ отправляется никуда, остаётся на устройстве ребёнка до оценки; родитель смотрит фото там же или бумажный лист.
+   Баллы: 5 → 10, 4 → 7, 3 → 4, внутри дневного потолка. Итог — K.prop[лист] = { d, g, note }. */
+const PROP = { e1: 'Буквы держатся за руки', e2: 'Буквы стоят на полу', e3: 'Буквы Б и м', e4: 'Все буквы наклонились', e5: 'Português: l, h, v',
+  r1: 'Разминка: палочки и овалы', r2: 'Буквы И, Ш, Щ, Ц', r3: 'Буквы У, Ч, Л, М', r4: 'Буквы А, О, С, Е', r5: 'Буквы Ё, Д, Б, Я', r6: 'Буквы П, Т, Г, Р', r7: 'Буквы Н, К, В, З', r8: 'Буквы Ж, Х, Э, Ю', r9: 'Буквы Ф, Й, ь, ы, ъ',
+  r10: 'Слова', r11: 'Предложения', r12: 'Пословицы', r13: 'Текст «Матч»', r14: 'Текст «Сыщик»', r15: 'Цифры', r16: 'Числа и примеры',
+  r17: 'Português: I, U, T, A, O, C', r18: 'Português: E, L, B, D, M, N', r19: 'Português: P, R, S, V, F, G', r20: 'Português: H, J, Q, X, Z, K', r21: 'Português: W, Y, sinais', r22: 'Português: palavras', r23: 'Português: frases', r24: 'Português: texto «O jogo»' };
+/* Ярик 25.12 уже сделал на бумаге листы 1, 4, 5 и 15–21 — они в конце, на повторение */
+const PROP_YARIK = 'e1 e2 e3 e4 e5 r2 r3 r6 r7 r8 r9 r10 r11 r12 r13 r14 r22 r23 r24 r1 r4 r5 r15 r16 r17 r18 r19 r20 r21'.split(' ');
+const PROP_RU = 'r1 r2 r3 r4 r5 r6 r7 r8 r9 e1 e2 e3 e4 r15 r16 r10 r11 r12 r13 r14'.split(' '), PROP_PT = 'r17 r18 r19 r20 r21 e5 r22 r23 r24'.split(' ');
+const PROP_PTS = { 5: 10, 4: 7, 3: 4 };
+function propKey(){ return KEY + '.prop'; }
+const PROP_TIPS = ['Сядь прямо, лист чуть наклони, ручку держи без нажима.', 'Каждая буква стоит на нижней линии.', 'Не спеши. Лучше медленно и ровно.'];
+function propOn(kid){ return !!kid && !!KIDS[kid] && T(kid) === 'yarik'; }
+function propOrder(kid){ if (!FAM) return PROP_YARIK; const c = ((S.fam && S.fam.kids) || []).find(x => x.id === kid), pt = !!c && +((c.lg || {}).pt || 0) > 0; return PROP_RU.concat(pt ? PROP_PT : []); }
+function propRec(kid){ const K = S.kids[kid]; if (!K.prop) K.prop = {}; return K.prop; }
+function propIs(t){ return !!t && /^pr[er]\d+_/.test(t.id); }
+function propSheet(t){ const m = /^pr([er]\d+)_/.exec(t.id); return m ? m[1] : ''; }
+function propWait(kid){ return ptOf(kid, ['wait']).find(propIs); }
+function propRedo(kid){ return ptOf(kid, ['new']).find(propIs); }
+/* Что сейчас на экране: лист ждёт оценки, лист на переделку или следующий; done — на сегодня уже сдан */
+function propNow(kid){ const R = propRec(kid), w = propWait(kid); if (w) return { st: 'wait', id: propSheet(w), t: w };
+  const r = propRedo(kid); if (r) return { st: 'redo', id: propSheet(r), t: r };
+  const today = Object.keys(R).find(x => R[x].sent === U.today()), next = propOrder(kid).find(x => !R[x] || !R[x].g);
+  if (today) return { st: 'today', id: today, next }; return next ? { st: 'new', id: next } : { st: 'all' }; }
+
+/* --- главная --- */
+function propTile(kid){ if (!propOn(kid)) return ''; const N = propNow(kid); if (N.st === 'all') return ''; const R = propRec(kid)[N.id] || {};
+  const sub = N.st === 'wait' ? 'Лист сдан, ждёт оценки' : N.st === 'redo' ? 'Переделай лист: ' + PROP[N.id] : N.st === 'today' ? 'На сегодня готово' : 'Лист на сегодня: ' + PROP[N.id];
+  return `<button class="tile propt ${N.st === 'today' ? 'done' : N.st === 'new' ? 'new' : 'go'}" data-act="propopen"><span class="ico">${icon('pen', 'big')}</span><span class="tt"><span class="sn">Прописи</span><span class="ut">${U.esc(sub)}</span></span>${N.st === 'today' && R.g ? `<span class="mark m${R.g}">${R.g}</span>` : ''}</button>`; }
+
+/* --- экран ребёнка --- */
+function vProp(){ const kid = cur.kid; if (!kid || !propOn(kid)) return kid ? vHome() : vLogin(); const N = propNow(kid), a = GIRL(kid) ? 'а' : '';
+  const top = `<main class="wrap ${LK(kid)} propk"><header class="bar"><button class="link" data-act="home">← На главную</button><span class="coins">${coinsHtml(S.kids[kid].coins)}</span></header>`;
+  if (N.st === 'all') return top + `<section class="hello"><h1>Все листы сделаны</h1><p>Ты прош${a ? 'ла' : 'ёл'} все прописи. Молодец!</p></section></main>`;
+  const pic = `<figure class="proppic"><img src="propisi/${N.id}.webp" alt="Лист прописи: ${U.esc(PROP[N.id])}"></figure>`, mine = propPhoto(N.t && N.t.id);
+  const head = (h, p) => `<section class="hello"><p class="eyebrow">Прописи</p><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</section>`;
+  if (N.st === 'wait') return top + head('Лист сдан', U.esc(PROP[N.id])) + `<div class="card"><h2>${icon('hourglass')} Ждём оценку</h2><p>${FAM ? 'Покажи лист родителям, они поставят оценку.' : 'Оценка придёт вечером, после половины девятого. Или попроси взрослых проверить сейчас.'}</p>${mine ? `<figure class="proppic"><img src="${mine}" alt="Твоё фото"></figure>` : ''}</div><button class="btn big" data-act="home">На главную</button>${propSnap('Сфотографировать заново', true)}${propHist(kid)}</main>`;
+  if (N.st === 'today') { const R = propRec(kid)[N.id]; return top + head('На сегодня готово', U.esc(PROP[N.id])) + `<div class="card win"><h2>Оценка ${R.g}</h2>${R.note ? `<p>${U.esc(R.note)}</p>` : ''}<p>Один лист в день, так рука не устаёт. Завтра новый лист.</p></div><button class="btn big" data-act="home">На главную</button>${propHist(kid)}</main>`; }
+  return top + head(U.esc(PROP[N.id]), 'Один лист в день, 10–15 минут') + (N.st === 'redo' ? `<div class="note">Этот лист надо переделать. ${U.esc(N.t.note || '')}</div>` : '') +
+    `<div class="card propstep"><h2><span class="propn">1</span> Распечатай</h2>${pic}${propPrintBox(N.id)}</div>
+    <div class="card propstep"><h2><span class="propn">2</span> Напиши ручкой</h2><ul class="plain">${PROP_TIPS.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="card propstep"><h2><span class="propn">3</span> Сфотографируй</h2><p>Положи лист на стол, включи свет. Весь лист должен быть в кадре.</p>${PROP_BUSY ? '<p><b>Готовлю фото…</b></p>' : propSnap('Сфотографировать лист')}${cur.propBad ? `<p class="bad">${U.esc(cur.propBad)}</p>` : ''}</div>
+    <p class="hint">Пятёрка — 10 баллов, четвёрка — 7, тройка — 4.</p>${propHist(kid)}</main>`; }
+function propSnap(label, ghost){ return `<label class="btn big propsnap${ghost ? ' ghost' : ''}">${icon('camera')} ${label}<input type="file" accept="image/*" capture="environment" data-propsnap="1"></label>`; }
+function propHist(kid){ const R = propRec(kid), L = Object.keys(R).filter(x => R[x].g && PROP[x]).sort((a, b) => (R[b].d > R[a].d ? 1 : -1)).slice(0, 7); return L.length ? `<div class="card"><h2>Мои листы</h2>${L.map(x => `<div class="proph"><span class="mark m${R[x].g}">${R[x].g}</span><span><b>${U.esc(PROP[x])}</b>${R[x].note ? `<br><span class="hint">${U.esc(R[x].note)}</span>` : ''}</span></div>`).join('')}</div>` : ''; }
+
+/* --- печать --- */
+let PRN = null, PRN_T = null; const PROP_FILE = {};
+/* Файл листа готовим заранее: системное окно печати открывается только сразу после нажатия */
+function propLoad(id){ if (PROP_FILE[id] !== undefined || typeof File === 'undefined' || !navigator.canShare) return; PROP_FILE[id] = null;
+  fetch('propisi/' + id + '.pdf').then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { const f = new File([b], 'Пропись.pdf', { type: 'application/pdf' }); if (navigator.canShare({ files: [f] })) PROP_FILE[id] = f; }).catch(() => { delete PROP_FILE[id]; }); }
+function propLocalPrint(id){ const f = PROP_FILE[id]; if (f) { navigator.share({ files: [f] }).catch(() => {}); return; } window.open(new URL('propisi/' + id + '.pdf', document.baseURI).href, '_blank'); }
+function propPrintBox(id){ propLoad(id); const how = 'Откроется окно: выбери «Напечатать», потом принтер.';
+  if (FAM || TEST) return `<button class="btn big" data-act="proplocal" data-id="${id}">${icon('note')} Распечатать</button><p class="hint">${how}</p>`;
+  const P = PRN && PRN.sheet === id ? PRN : null, air = `<button class="btn ghost" data-act="proplocal" data-id="${id}">Печать с айпада</button><p class="hint">${how}</p>`;
+  const main = (t, ghost) => `<button class="btn big${ghost ? ' ghost' : ''}" data-act="propprint" data-id="${id}">${icon('note')} ${t}</button>`;
+  if (!P) return main('Распечатать') + '<p class="hint">Лист сразу выйдет из принтера.</p>';
+  if (P.st === 'send' || P.st === 'new') return `<p><b>${icon('hourglass')} Отправляю на принтер…</b></p>` + (P.slow ? air : '');
+  if (P.st === 'print') return `<p><b>${icon('hourglass')} Печатается. Иди к принтеру.</b></p>`;
+  if (P.st === 'done') return `<p><b>${icon('check')} Готово, забери лист из принтера.</b></p>` + main('Распечатать ещё раз', true);
+  const why = P.st === 'off' ? 'Компьютер, который печатает, сейчас выключен или спит. Попроси взрослых включить его или напечатай с айпада.' : P.st === 'limit' ? 'На сегодня уже много листов. Попроси взрослых.' : P.st === 'net' ? 'Нет связи. Проверь интернет.' : 'Принтер не отвечает. Попроси взрослых посмотреть, включён ли он и есть ли бумага.';
+  return `<p class="bad">${why}</p>` + main('Попробовать ещё раз', true) + air; }
+function propGet(q){ return fetch(S.cfg.sync + (S.cfg.sync.includes('?') ? '&' : '?') + q).then(r => r.json()); }
+function propShow(){ if (cur.view === 'prop') softRender(); }
+function propPrint(id){ if (PRN && (PRN.st === 'send' || PRN.st === 'new' || PRN.st === 'print')) return; const kid = cur.kid, J = PRN = { sheet: id, st: 'send', t: Date.now() }; render();
+  propGet('action=prq&op=add&sheet=' + id).then(j => { if (PRN !== J) return; if (!j || !j.ok) { J.st = j && j.st === 'limit' ? 'limit' : 'err'; propShow(); return; }
+    J.id = j.id; J.st = 'new'; ev(kid, 'пропись: печать', { subj: 'Прописи', unit: PROP[id] }); propPoll(J); propShow(); }).catch(() => { if (PRN === J) { J.st = 'net'; propShow(); } }); }
+/* Мак забирает лист за ~20 секунд. Не забрал за 75 — отменяем, чтобы лист не вышел неожиданно потом */
+function propPoll(J){ clearTimeout(PRN_T); PRN_T = setTimeout(() => { if (PRN !== J) return; const old = Date.now() - J.t, stop = J.st === 'new' && old > 75000;
+  propGet('action=prq&op=' + (stop ? 'cancel' : 'st') + '&id=' + J.id).then(j => { if (PRN !== J) return; const was = J.st + J.slow; if (j && j.ok) J.st = j.st; J.slow = J.st === 'new' && old > 40000;
+    if (was !== J.st + J.slow) propShow(); if ((J.st === 'new' && !stop) || J.st === 'print') { if (old < 300000) propPoll(J); else { J.st = 'err'; propShow(); } } }).catch(() => { if (PRN !== J) return; if (old < 300000) propPoll(J); else { J.st = 'net'; propShow(); } }); }, 5000); }
+
+/* --- фото --- */
+let PROP_BUSY = false;
+function propStore(){ if (TEST) return window.PROP_TESTPIC || null; try { return JSON.parse(localStorage.getItem(propKey()) || 'null'); } catch (e) { return null; } }
+function propSave(x){ if (TEST) { window.PROP_TESTPIC = x; return; } try { if (x) localStorage.setItem(propKey(), JSON.stringify(x)); else localStorage.removeItem(propKey()); } catch (e) { try { localStorage.removeItem(propKey()); } catch (z) {} } }
+function propPhoto(id){ const x = id && propStore(); return x && x.id === id && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.data) ? x.data : ''; }
+function propTake(input){ const kid = cur.kid, f = input.files && input.files[0]; if (!f || !kid || PROP_BUSY) return; const N = propNow(kid); if (!['new', 'redo', 'wait'].includes(N.st)) return;
+  PROP_BUSY = true; cur.propBad = ''; const fail = m => { PROP_BUSY = false; cur.propBad = m; cur.propTry = (cur.propTry || 0) + 1; if (cur.view === 'prop') render(); if (N.st === 'wait') alertMsg(m); };
+  bkPrep(f, 1800, .82, data => { if (!data) return fail('Не получилось открыть фото. Попробуй ещё раз.');
+    bkQuality(data, q => { if ((q.dark || q.blur) && (cur.propTry || 0) < 2) { ev(kid, 'пропись: фото не подошло', { subj: 'Прописи', unit: PROP[N.id], text: 'яркость ' + q.mean + ', резкость ' + q.lap }); return fail(q.dark ? 'Темно. Включи свет и сфотографируй ещё раз.' : 'Фото размытое. Подержи айпад неподвижно и сфотографируй ещё раз.'); }
+      bkPrep(f, 1000, .6, small => { PROP_BUSY = false; cur.propTry = 0; propSubmit(kid, N, data, small || ''); }); }); });
+  try { input.value = ''; } catch (e) {} if (cur.view === 'prop') render(); }
+function propSubmit(kid, N, data, small){ let t = N.t;
+  if (!t || !ptGet(t.id) || t.st === 'ok') { t = ptNew(kid, { kind: 'chore', title: 'Пропись: ' + PROP[N.id], pts: PROP_PTS[5] }); t.id = 'pr' + N.id + '_' + Date.now().toString(36); ptAll().push(t); }
+  t.st = 'wait'; t.note = ''; ptTouch(t); const R = propRec(kid); R[N.id] = Object.assign({}, R[N.id], { sent: U.today() });
+  propSave({ id: t.id, kid, data: small, up: FAM ? 1 : 0 }); ev(kid, 'пропись: сдан лист', { subj: 'Прописи', unit: PROP[N.id], text: t.id });
+  if (!FAM && !TEST) propUp(data); save(); render(); window.scrollTo(0, 0); alertMsg(FAM ? 'Лист сдан. Покажи его родителям' : 'Лист сдан, ждём оценку'); }
+/* Отправка (Уроки). Если приложение закрыли раньше времени — при следующем входе уйдёт уменьшенная копия */
+let PROP_UP = false;
+function propUp(data){ const x = propStore(); if (FAM || TEST || PROP_UP || !x || x.up || !S.cfg.sync || !navigator.onLine) return; const t = ptGet(x.id); if (!t || !KIDS[x.kid]) return; PROP_UP = true;
+  fetch(S.cfg.sync, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ photo: { kid: KIDS[x.kid].name, book: 'propisi', kind: 'пропись', task: x.id, note: t.title, n: ++BK_SEQ, data: data || x.data } }) })
+    .then(() => { PROP_UP = false; const y = propStore(); if (y && y.id === x.id && y.data === x.data) { y.up = 1; propSave(y); } else propUp(); }).catch(() => { PROP_UP = false; }); }
+setInterval(() => { if (cur.kid) propUp(); }, 30000);
+document.addEventListener('change', e => { const el = e.target; if (el && el.getAttribute && el.getAttribute('data-propsnap')) propTake(el); });
+
+/* --- оценка: кнопки родителя и строка «Указаний» --- */
+function propGrade(t, g, note, who){ g = Math.max(2, Math.min(5, Math.round(g))); note = String(note || '').trim().slice(0, 300); t.res = String(g);
+  if (g === 2) { t.st = 'new'; t.note = note || 'Пиши медленнее и ровнее.'; } else { t.st = 'ok'; t.pts = t.got = PROP_PTS[g]; t.note = note; }
+  ptTouch(t); ptEv(t.kid, t, 'пропись, оценка ' + (g === 2 ? '2, переделать' : g) + ' (' + who + ')' + (note ? ': ' + note : ''), g === 2 ? 0 : t.pts); }
+/* false — такого листа на этом устройстве ещё нет, строку попробуем позже */
+function propFromRow(kid, row){ const t = ptGet(String(row.subj || '').trim()); if (!t || t.kid !== kid || !propIs(t)) return false; if (t.st !== 'wait') return true;
+  const m = String(row.value || '').split('|'), g = parseInt(m[0], 10); if (!(g >= 1 && g <= 5)) return false; propGrade(t, g, m.slice(1).join('|'), 'проверка фото'); return true; }
+/* Начисление на устройстве ребёнка (вызывает ptPay): внутри дневного потолка, оценка — в историю */
+function propPaid(kid, t){ const R = propRec(kid), id = propSheet(t), g = parseInt(t.res, 10) || 5; R[id] = Object.assign({}, R[id], { d: U.today(), g, note: t.note || '' }); const x = propStore(); if (x && x.id === t.id) propSave(null);
+  return { p: piggyAdd(S.kids[kid], PROP_PTS[g] || 0), g }; }
+function propWaitRow(t){ const src = propPhoto(t.id);
+  return `<div class="ptrow propr"><div><b>${U.esc(t.title)}</b>${src ? `<img class="propmine" src="${src}" alt="Фото листа">` : `<br><span class="hint">${FAM ? 'Фото — на устройстве ребёнка. Можно посмотреть сам лист.' : 'Посмотрите лист или дождитесь вечерней проверки.'}</span>`}</div><div class="ptbtns">${[5, 4, 3].map(g => `<button class="btn small" data-act="propg" data-id="${t.id}" data-g="${g}">${g}</button>`).join('')}<button class="btn small ghost" data-act="propg" data-id="${t.id}" data-g="2">Переделать</button></div></div>`; }
+function propAct(act, b){ switch (act) {
+  case 'propopen': cur.propBad = ''; cur.propTry = 0; go('prop'); return true;
+  case 'propprint': propPrint(b.dataset.id); return true;
+  case 'proplocal': propLocalPrint(b.dataset.id); return true;
+  case 'propg': { const t = ptGet(b.dataset.id), g = +b.dataset.g; if (!t || t.st !== 'wait') return true; let n = ''; if (g === 2) { n = window.prompt('Что исправить? (можно оставить пустым)', ''); if (n === null) return true; } propGrade(t, g, n, 'родитель'); alertMsg(g === 2 ? 'Лист вернулся на переделку' : 'Оценка ' + g + ' поставлена'); render(); return true; } }
   return false; }
 
 /* ===== Иллюстрации на экранах (акварель, Gemini): картинки призов и шапки экранов. Нет файла — картинка просто не показывается. ===== */
@@ -12033,6 +12171,7 @@ function applyCfg(rows){ let fresh = false;
     else if (type.startsWith('врем')) { const t = U.today(), m = Math.round((Number(row.value) || 10) / 10) * 10; if (!K.xt || K.xt.d !== t) K.xt = { d: t, m: 0 }; K.xt.m = Math.max(0, Math.min(180, K.xt.m + m)); if (m > 0 && K.restForced && K.restUntil > Date.now()) { K.restUntil = 0; K.restForced = false; K.sess = Math.max(0, SESS_SECS + extraSecs(K) - m * 60); K.blkAt = Date.now(); } }
     else if (type.startsWith('выходн')) { const n = Math.round(Number(row.value)); if (n > 0) { K.offGrant = (K.offGrant || 0) + n; ev(kid, 'выходные', { text: `дано выходных: ${n}, осталось ${offLeft(K)}` }); } }
     else if (type.startsWith('каник')) vacSet(kid, !/^(выкл|нет|off|0|конец|стоп)/i.test(String(row.value || '').trim()));
+    else if (type.startsWith('пропис')) { if (!propFromRow(kid, row)) continue; }
     else if (type.startsWith('перер')) { K.restUntil = 0; K.blk = 0; K.sess = 0; K.ask = false; }
     else if (type.startsWith('цен')) { const n = Math.round(Number(row.value)), q = String(row.subj || '').toLowerCase().trim(); const nm = x => emoStrip(String(x.name)).toLowerCase().replace(/\s+/g, ''), qn = q.replace(/\s+/g, ''), sh = K.shop || []; const part = sh.filter(x => qn.length >= 4 && isNaN(Number(qn)) && nm(x).includes(qn)); const it = q && (sh.find(x => x.id.toLowerCase() === q) || sh.find(x => nm(x) === qn) || (part.length === 1 ? part[0] : null)); /* сначала точное совпадение id/названия; часть названия — только если однозначно и не число (Таблица превращает «5€» в 5) */ if (!it || !(n > 0)) continue; /* приза ещё нет на этом устройстве — попробуем при следующей загрузке */ it.price = n; ev(kid, 'цена приза', { unit: it.name, price: n }); }
     else if (type.startsWith('оцен')) regradeRow(kid, row);
@@ -12150,11 +12289,11 @@ function render(){
   if (cur.kid && S.kids[cur.kid] && cur.view !== 'parent') { ptPay(cur.kid); refundCheck(cur.kid); }
   cur.ds = cur.kid ? lessonDay(cur.kid) : U.today();
   if (typeof hpApply === 'function') hpApply();
-  let v = FAM && famGate() ? famGate() : !S.parentPin ? vSetup() : cur.view === 'pin' ? vPin() : cur.view === 'home' ? vHome() : cur.view === 'lesson' ? vLesson() : cur.view === 'prizes' ? vPrizes() : cur.view === 'shop' ? vShop() : cur.view === 'books' ? vBooks() : cur.view === 'book' ? vBook() : cur.view === 'bkadd' ? vBkAdd() : cur.view === 'parent' ? vParent() : cur.view === 'always' ? vAlways() : cur.view === 'poem' ? vPoem() : cur.view === 'hwfix' ? vHwFix() : cur.view === 'lib' ? vLib() : cur.view === 'ptask' ? vPTask() : cur.view === 'lvtest' ? vLvTest() : vLogin();
+  let v = FAM && famGate() ? famGate() : !S.parentPin ? vSetup() : cur.view === 'pin' ? vPin() : cur.view === 'home' ? vHome() : cur.view === 'lesson' ? vLesson() : cur.view === 'prizes' ? vPrizes() : cur.view === 'shop' ? vShop() : cur.view === 'books' ? vBooks() : cur.view === 'book' ? vBook() : cur.view === 'bkadd' ? vBkAdd() : cur.view === 'parent' ? vParent() : cur.view === 'always' ? vAlways() : cur.view === 'poem' ? vPoem() : cur.view === 'hwfix' ? vHwFix() : cur.view === 'lib' ? vLib() : cur.view === 'ptask' ? vPTask() : cur.view === 'prop' ? vProp() : cur.view === 'lvtest' ? vLvTest() : vLogin();
   if (!TEST && cur.kid && S.parentPin && cur.view !== 'parent' && cur.view !== 'pin' && sleepNow()) { try { if (RD && RD.active) pauseRead(); } catch (e) {} try { micStop(); } catch (e) {} try { libStop(); } catch (e) {} v = vSleep(); }
   else if (!TEST && cur.kid && S.parentPin && cur.view !== 'parent' && cur.view !== 'pin' && restLeft(cur.kid)) { try { if (RD && RD.active) pauseRead(); } catch (e) {} try { micStop(); } catch (e) {} try { libStop(); } catch (e) {} v = vRestScreen(cur.kid); }
   else if (!TEST && cur.kid && S.parentPin && cur.view !== 'parent' && cur.view !== 'pin' && restAsk(cur.kid) && !(RD && RD.active) && !(LR && LR.active)) v = vAsk(cur.kid);
-  document.body.className = cur.kid && ['home', 'lesson', 'shop', 'prizes', 'books', 'book', 'bkadd', 'always', 'hwfix', 'lib', 'lvtest'].includes(cur.view) ? LK(cur.kid) + (typeof lookBody === 'function' ? lookBody(cur.kid) : '') + (typeof hpBodyCls === 'function' ? hpBodyCls(cur.kid) : '') : '';
+  document.body.className = cur.kid && ['home', 'lesson', 'shop', 'prizes', 'books', 'book', 'bkadd', 'always', 'hwfix', 'lib', 'lvtest', 'prop'].includes(cur.view) ? LK(cur.kid) + (typeof lookBody === 'function' ? lookBody(cur.kid) : '') + (typeof hpBodyCls === 'function' ? hpBodyCls(cur.kid) : '') : '';
   document.body.setAttribute('data-v', cur.view || '');
   if (typeof lookVars === 'function') lookVars(document.body.className ? cur.kid : null);
   if (FAM) famBody();
@@ -12249,7 +12388,7 @@ function vHome(){
    <div class="prog tipc" data-tip="prog"><i style="width:${Math.round(done / subs.length * 100)}%"></i></div></section>
   ${ptHomeBtn(kid)}
   ${fineCard(kid)}${msgs.map(m => `<div class="note">✉ ${U.esc(noPapa(m.text))} <button class="link" data-act="seen" data-id="${m.id}">Прочитал(а)</button></div>`).join('')}
-  <section class="tiles">${typeof sylTile === 'function' ? sylTile(kid, D) : ''}${tiles}${poemTile(kid, D)}${extraTile(kid, D)}${proTile(kid, D)}${trainTile(kid, D)}</section>
+  <section class="tiles">${typeof sylTile === 'function' ? sylTile(kid, D) : ''}${tiles}${poemTile(kid, D)}${propTile(kid)}${extraTile(kid, D)}${proTile(kid, D)}${trainTile(kid, D)}</section>
   ${libCard(kid)}
   ${alwaysTiles(kid)}
   <p class="center"><button class="link" data-act="chpin">🔑 Поменять пароль</button></p>
@@ -12777,7 +12916,7 @@ function burnCheck(kid){ const K = S.kids[kid], t = U.today(); if (K.vac) return
   if (lost <= 0) { save(); return; }
   K.burnMsg = `Ты пропустил(а) занятия — сгорело ${agree(lost + ' баллов')} (${burnPct(missed)}%). Каждый следующий пропуск подряд — на 10% больше.`;
   ev(kid, 'баллы сгорели', { coins: K.coins, price: -lost, text: `пропущено дней: ${missed}` }); save(); }
-function burnWarn(kid){ const K = S.kids[kid], t = U.today(); if (K.vac || K.lastDone === t || K.coins <= 0 || dayWorked(kid, t)) return '';
+function burnWarn(kid){ const K = S.kids[kid], t = U.today(); if (K.vac || !K.lastDone || K.lastDone === t || K.coins <= 0 || dayWorked(kid, t)) return '';
   const n = Math.max(1, U.dayNum(t) - U.dayNum(K.lastDone)), pc = burnPct(n); return `<div class="note warn">⏳ Не закончишь сегодня все уроки — завтра сгорит ${pc}% баллов (${Math.ceil(K.coins * pc / 100)} из ${K.coins}).</div>`; }
 function timeCard(kid){ const K = S.kids[kid], bt = baseTime(kid);
   return `<div class="card timecard"><h2>Время на сегодня</h2><div class="tt2">${bt.list.filter(x => x.m > 0).map(x => `<span class="tipc" data-tip="base">${icon(baseIcon(x.name))} ${U.esc(x.name)} <b>${x.m} мин</b></span>`).join('')}<span class="tipc" data-tip="coins">⭐ Баллы <b>${K.coins}</b>&nbsp;(+1 минута за балл)</span></div>${piggyCard(kid)}</div>`; }
@@ -13234,7 +13373,7 @@ document.addEventListener('click', e => {
       save(); go(cur.prBack || 'home'); break; }
     case 'saveunits': for (const kd of kidIds()) for (const [k, c] of Object.entries(KIDS[kd].cur)) for (const tr of ['', '_alt']) { const el = document.getElementById(`sel_${kd}_${k}${tr}`); if (el) S.kids[kd].pos[k + tr] = +el.value; } save(); alertMsg('Темы сохранены'); break;
     case 'savesync': S.cfg.sync = document.getElementById('syncurl').value.trim(); save(); flush(); pull(); alertMsg('Сохранено'); break;
-    default: { if (ppAct(act, b)) break; if (typeof lookAct === 'function' && lookAct(act, b)) break; if (testAct(act, b)) break; if (lvAct(act, b)) break; if (spotAct(act, b)) break; if (libAct(act, b)) break; if (hwAct(act, b)) break; if (poemAct(act, b)) break; if (FAM && famAct(act, b)) break; if (ptAct(act, b)) break; const F = cur.view === 'always' && alwaysGet(cur.aid); if (F && F.act) F.act(act, b); }
+    default: { if (ppAct(act, b)) break; if (typeof lookAct === 'function' && lookAct(act, b)) break; if (testAct(act, b)) break; if (lvAct(act, b)) break; if (spotAct(act, b)) break; if (libAct(act, b)) break; if (hwAct(act, b)) break; if (poemAct(act, b)) break; if (FAM && famAct(act, b)) break; if (ptAct(act, b)) break; if (propAct(act, b)) break; const F = cur.view === 'always' && alwaysGet(cur.aid); if (F && F.act) F.act(act, b); }
   }
 });
 function alertMsg(t, ms){ const d = document.createElement('div'); d.className = 'toast'; try { t = String(t).replace(/\s*\p{Extended_Pictographic}\uFE0F?\s*/gu, '. ').replace(/^\.\s*|\.\s*$/g, '').replace(/([.!?…:])\.\s/g, '$1 '); } catch (e) {} d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2200); }
